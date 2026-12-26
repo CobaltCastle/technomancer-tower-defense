@@ -114,6 +114,27 @@ namespace Technomancer.Game
             }
         }
 
+        /// <summary>Adds a star: a white core with a small halo and four thin rays that fade out.</summary>
+        public void AddStar(Vector2 center, float radius, Color color)
+        {
+            Color white = color.Whiten(0.9f);
+            AddDisc(center, radius * 0.8f, white, color.Whiten(0.5f), radius * 0.7f, 14);
+            int c = _v.Count;
+            _v.Add(center); _c.Add(white);
+            Color32 tip = color.Whiten(0.5f).WithAlpha(0f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI * 0.25f;
+                bool ray = i % 2 == 0;
+                _v.Add(center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (radius * (ray ? 3f : 0.5f)));
+                if (ray) _c.Add(tip); else _c.Add(white);
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                _t.Add(c); _t.Add(c + 1 + i); _t.Add(c + 1 + (i + 1) % 8);
+            }
+        }
+
         public void AddTriangle(Vector2 a, Vector2 b, Vector2 c, Color color)
         {
             int i = _v.Count;
@@ -169,6 +190,11 @@ namespace Technomancer.Game
                 Color centre = color.Whiten(0.7f).WithAlpha(disc.alpha * color.a);
                 Color edge = color.WithAlpha(disc.alpha * 0.6f * color.a);
                 AddDisc(c, disc.radius * scale, centre, edge, disc.radius * scale * 1.2f, 20);
+            }
+            foreach (var star in def.stars)
+            {
+                float x = star.center.x * scale, y = star.center.y * scale;
+                AddStar(offset + new Vector2(x * cs - y * sn, x * sn + y * cs), star.radius * scale, color);
             }
         }
 

@@ -93,7 +93,7 @@ namespace Technomancer.Game
             Color c = Palette.ForTower(type).ToColor();
             float r = _session.Config.map.towerRadius;
             MeshObject.SetMesh(_ghostBase, ShapeMeshCache.Get(ShapeId.TowerBase, c.WithAlpha(0.75f), r, 0.02f, 0.054f));
-            MeshObject.SetMesh(_ghostHead, ShapeMeshCache.Get(ShapeLibrary.HeadFor(type), c.WithAlpha(0.8f), r, 0.027f, 0.06f));
+            MeshObject.SetMesh(_ghostHead, ShapeMeshCache.Get(ShapeLibrary.HeadFor(type), c.WithAlpha(0.8f), r, 0.027f, 0.032f, 0.2f, 0.35f));
             _ghostHead.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             _ghostRangeCached = -1f; // force refresh for the new tower type
             UpdateGhostVisual(def.range);

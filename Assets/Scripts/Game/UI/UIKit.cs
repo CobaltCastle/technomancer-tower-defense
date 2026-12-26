@@ -304,12 +304,12 @@ namespace Technomancer.Game
             SetType(type, sizeRef);
         }
 
-        public void SetType(TowerType type, float sizeRef)
+        public void SetType(TowerType type, float sizeRef, int level = 1)
         {
             Color c = Palette.ForTower(type).ToColor();
             float r = UILayout.S(sizeRef) * 0.5f;
             MeshObject.SetMesh(_base, ShapeMeshCache.Get(ShapeId.TowerBase, c.WithAlpha(0.8f), r, Mathf.Max(1.5f, r * 0.07f), Mathf.Max(2f, r * 0.16f), 0.2f));
-            MeshObject.SetMesh(_head, ShapeMeshCache.Get(ShapeLibrary.HeadFor(type), c, r, Mathf.Max(1.5f, r * 0.09f), Mathf.Max(2f, r * 0.18f)));
+            MeshObject.SetMesh(_head, ShapeMeshCache.Get(ShapeLibrary.HeadFor(type, level), c, r, Mathf.Max(1.5f, r * 0.09f), Mathf.Max(2f, r * 0.11f), 0.2f, 0.35f));
             _head.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
         }
 
