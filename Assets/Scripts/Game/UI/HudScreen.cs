@@ -193,12 +193,13 @@ namespace Technomancer.Game
             _bottom.SetRect(new Rect(bottom.xMin - S(4), bottom.yMin - S(4), bottom.width + S(8), bottom.height));
 
             float cy = top.center.y, x0 = top.xMin;
-            _waveIcon.SetShape(ShapeId.IconWave, C(Palette.Wave), 40f); _waveIcon.SetPosition(new Vector2(x0 + S(48), cy));
-            Cap(_waveValue, 34f); _waveValue.SetPosition(x0 + S(82), cy);
+            // Each value has its own slot and shrinks to fit it, so late-game numbers never reach the next icon.
+            _waveIcon.SetShape(ShapeId.IconWave, C(Palette.Wave), 40f); _waveIcon.SetPosition(new Vector2(x0 + S(44), cy));
+            Cap(_waveValue, 30f); _waveValue.SetPosition(x0 + S(72), cy); _waveValue.FitWidth(S(190));
             _livesIcon.SetShape(ShapeId.IconLives, C(Palette.Lives), 40f); _livesIcon.SetPosition(new Vector2(x0 + S(300), cy));
-            Cap(_livesValue, 38f); _livesValue.SetPosition(x0 + S(332), cy);
-            _creditsIcon.SetShape(ShapeId.IconCredits, C(Palette.Credits), 40f); _creditsIcon.SetPosition(new Vector2(x0 + S(450), cy));
-            Cap(_creditsValue, 38f); _creditsValue.SetPosition(x0 + S(482), cy);
+            Cap(_livesValue, 34f); _livesValue.SetPosition(x0 + S(328), cy); _livesValue.FitWidth(S(62));
+            _creditsIcon.SetShape(ShapeId.IconCredits, C(Palette.Credits), 40f); _creditsIcon.SetPosition(new Vector2(x0 + S(424), cy));
+            Cap(_creditsValue, 34f); _creditsValue.SetPosition(x0 + S(452), cy); _creditsValue.FitWidth(S(172));
             Cap(_scoreCaption, 15f); _scoreCaption.SetPosition(x0 + S(650), cy + S(22));
             Cap(_scoreValue, 28f); _scoreValue.SetPosition(x0 + S(650), cy - S(10));
             _scoreValue.FitWidth(S(190));
