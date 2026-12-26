@@ -103,6 +103,8 @@ namespace Technomancer.Game
         private string _text = "";
         private float _cap;
         private float _fitWidth;
+        private TextMesh[] _outline;
+        private float _outlinePerCap;
 
         public UILabel(Transform parent, string text, float capPx, Color color, TextAnchor anchor = TextAnchor.MiddleCenter, bool title = false, int sortOffset = 5)
             : base("Label", parent)
@@ -143,6 +145,7 @@ namespace Technomancer.Game
             int fontSize = Mathf.Clamp(Mathf.RoundToInt(capPx * 1.5f), 8, 220);
             _tm.fontSize = fontSize;
             _tm.characterSize = capPx / (UIFonts.CapPerSize(_title) * fontSize);
+            SyncOutline();
             ApplyFit();
         }
 
@@ -152,6 +155,7 @@ namespace Technomancer.Game
             if (text == _text) return;
             _text = text;
             _tm.text = text;
+            SyncOutline();
             ApplyFit();
         }
 
@@ -164,6 +168,53 @@ namespace Technomancer.Game
         {
             _tm.anchor = anchor;
             _tm.alignment = AlignmentFor(anchor);
+            SyncOutline();
+        }
+
+        /// <summary>
+        /// Adds a solid border so the label stays readable on any background. The width is a fraction of the cap height.
+        /// TextMesh has no outline of its own, so copies of the text are drawn in a ring behind it.
+        /// </summary>
+        public UILabel WithOutline(Color color, float widthPerCap)
+        {
+            const int copies = 16;
+            _outlinePerCap = widthPerCap;
+            if (_outline == null)
+            {
+                _outline = new TextMesh[copies];
+                for (int i = 0; i < copies; i++)
+                {
+                    var go = new GameObject("Outline") { layer = Layers.UI };
+                    go.transform.SetParent(T, false);
+                    var mr = go.AddComponent<MeshRenderer>();
+                    var tm = go.AddComponent<TextMesh>();
+                    tm.font = _tm.font;
+                    tm.richText = false;
+                    mr.sharedMaterial = _mr.sharedMaterial;
+                    mr.sortingOrder = _mr.sortingOrder - 1;
+                    _outline[i] = tm;
+                }
+            }
+            foreach (TextMesh tm in _outline) tm.color = color;
+            SyncOutline();
+            return this;
+        }
+
+        private void SyncOutline()
+        {
+            if (_outline == null) return;
+            float radius = _cap * _outlinePerCap;
+            for (int i = 0; i < _outline.Length; i++)
+            {
+                TextMesh tm = _outline[i];
+                tm.anchor = _tm.anchor;
+                tm.alignment = _tm.alignment;
+                tm.fontSize = _tm.fontSize;
+                tm.characterSize = _tm.characterSize;
+                tm.text = _text;
+                float a = i * Mathf.PI * 2f / _outline.Length;
+                tm.transform.localPosition = new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, 0f);
+            }
         }
 
         public void SetPosition(Vector2 px) => T.localPosition = new Vector3(px.x, px.y, 0f);
