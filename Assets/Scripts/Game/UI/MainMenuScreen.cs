@@ -15,8 +15,8 @@ namespace Technomancer.Game
             Color cyan = C(Palette.Wave);
             _emblem = new UIIcon(R, ShapeId.Hexagram, C(Palette.Sniper).WithAlpha(0.8f), 520f, 1);
             _emblemInner = new UIIcon(R, ShapeId.PortalEntrance, cyan.WithAlpha(0.7f), 300f, 2);
-            _title = Label("TECHNOMANCER", 64f, UIColors.White, TextAnchor.MiddleCenter, true);
-            _subtitle = Label("T O W E R   D E F E N S E", 30f, cyan);
+            _title = Label("TECHNOMANCER", 64f, UIColors.White, TextAnchor.MiddleCenter, true).WithOutline(Color.black, 0.11f);
+            _subtitle = Label("T O W E R   D E F E N S E", 30f, cyan).WithOutline(Color.black, 0.18f);
             _play = Button("PLAY", cyan, () => G.StartNewRun(), 44f).WithIcon(ShapeId.IconPlay, 46f, cyan);
             _scores = Button("HIGH SCORES", C(Palette.Credits), () => M.OpenHighScores(), 34f).WithIcon(ShapeId.IconWave, 40f, C(Palette.Credits));
             _settings = Button("SETTINGS", C(Palette.Thumper), () => M.OpenSettings(this), 34f).WithIcon(ShapeId.IconTarget, 40f, C(Palette.Thumper));
