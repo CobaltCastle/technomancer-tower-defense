@@ -22,11 +22,19 @@ namespace Technomancer.Core
         public float alpha;
     }
 
-    /// <summary>Vector artwork described as strokes and glowing discs.</summary>
+    /// <summary>A star of a constellation: a bright core with four fading rays.</summary>
+    public struct ShapeStar
+    {
+        public Vec2 center;
+        public float radius;
+    }
+
+    /// <summary>Vector artwork described as strokes, glowing discs and stars.</summary>
     public sealed class ShapeDef
     {
         public readonly List<ShapeStroke> strokes = new List<ShapeStroke>();
         public readonly List<ShapeDisc> discs = new List<ShapeDisc>();
+        public readonly List<ShapeStar> stars = new List<ShapeStar>();
 
         public ShapeDef Polygon(int sides, float radius, float rotationDeg = 0f, float width = 1f, float whiteness = 0f, Vec2 offset = default(Vec2))
         {
@@ -63,6 +71,13 @@ namespace Technomancer.Core
             return this;
         }
 
+        /// <summary>A star of a constellation.</summary>
+        public ShapeDef Star(Vec2 center, float radius = 0.09f)
+        {
+            stars.Add(new ShapeStar { center = center, radius = radius });
+            return this;
+        }
+
         /// <summary>Ring of small tick marks / glyph dashes (summoning circle detail).</summary>
         public ShapeDef Ticks(int count, float inner, float outer, float width = 0.7f, float rotationDeg = 0f)
         {
@@ -81,7 +96,12 @@ namespace Technomancer.Core
         EnemyStandard, EnemyScout, EnemyTank, EnemyArmored,
         // Tower bases and heads
         TowerBase, TowerGlyphRing,
-        HeadRailgun, HeadMachineGun, HeadBurst, HeadThumper, HeadLaser, HeadSniper,
+        HeadRailgun1, HeadRailgun2, HeadRailgun3,
+        HeadMachineGun1, HeadMachineGun2, HeadMachineGun3,
+        HeadBurst1, HeadBurst2, HeadBurst3,
+        HeadThumper1, HeadThumper2, HeadThumper3,
+        HeadLaser1, HeadLaser2, HeadLaser3,
+        HeadSniper1, HeadSniper2, HeadSniper3,
         // Specialisation emblems (orbiting markers)
         EmblemPathA, EmblemPathB,
         // Projectiles
@@ -121,16 +141,23 @@ namespace Technomancer.Core
             }
         }
 
-        public static ShapeId HeadFor(TowerType t)
+        /// <summary>The constellation of a tower at a level (1 to 3).</summary>
+        public static ShapeId HeadFor(TowerType t, int level = 1)
+        {
+            int step = Math.Max(1, Math.Min(3, level)) - 1;
+            return FirstHead(t) + step;
+        }
+
+        private static ShapeId FirstHead(TowerType t)
         {
             switch (t)
             {
-                case TowerType.Railgun: return ShapeId.HeadRailgun;
-                case TowerType.MachineGun: return ShapeId.HeadMachineGun;
-                case TowerType.Burst: return ShapeId.HeadBurst;
-                case TowerType.Thumper: return ShapeId.HeadThumper;
-                case TowerType.Laser: return ShapeId.HeadLaser;
-                default: return ShapeId.HeadSniper;
+                case TowerType.Railgun: return ShapeId.HeadRailgun1;
+                case TowerType.MachineGun: return ShapeId.HeadMachineGun1;
+                case TowerType.Burst: return ShapeId.HeadBurst1;
+                case TowerType.Thumper: return ShapeId.HeadThumper1;
+                case TowerType.Laser: return ShapeId.HeadLaser1;
+                default: return ShapeId.HeadSniper1;
             }
         }
 
@@ -192,48 +219,31 @@ namespace Technomancer.Core
                     d.Polygon(3, 0.72f, 270f, 0.55f);
                     d.Circle(0.62f, 0.4f, 0f, 32);
                     break;
-                case ShapeId.HeadRailgun: // twin rails with diamond core
-                    d.Line(V(-0.2f, 0.18f), V(1.05f, 0.18f), 1.1f);
-                    d.Line(V(-0.2f, -0.18f), V(1.05f, -0.18f), 1.1f);
-                    d.Polygon(4, 0.32f, 0f, 1f, 0.3f);
-                    d.Disc(0.17f, 0.95f);
-                    break;
-                case ShapeId.HeadMachineGun: // rotary triple barrel
-                    d.Circle(0.3f, 1f, 0.2f, 20);
-                    for (int i = -1; i <= 1; i++)
-                        d.Line(V(0.25f, i * 0.16f), V(0.85f, i * 0.16f), 0.8f);
-                    d.Disc(0.15f, 0.9f);
-                    break;
-                case ShapeId.HeadBurst: // three charge orbs and wide muzzle
-                    d.Path(false, 1f, 0f, V(0.2f, 0.36f), V(0.75f, 0.24f), V(0.75f, -0.24f), V(0.2f, -0.36f));
-                    for (int i = 0; i < 3; i++) d.Disc(0.13f, 0.9f, Vec2.FromAngleDegrees(i * 120f + 180f) * 0.28f);
-                    d.Polygon(3, 0.4f, 180f, 0.8f, 0.2f);
-                    break;
-                case ShapeId.HeadThumper: // hexagram resonator
-                    d.Polygon(3, 0.62f, 90f, 0.9f);
-                    d.Polygon(3, 0.62f, 270f, 0.9f);
-                    d.Circle(0.3f, 0.8f, 0.3f, 24);
-                    d.Disc(0.22f, 0.9f);
-                    break;
-                case ShapeId.HeadLaser: // prism lens with emitter
-                    d.Path(true, 1f, 0f, V(0.9f, 0f), V(0f, 0.32f), V(-0.35f, 0f), V(0f, -0.32f));
-                    d.Line(V(0f, 0f), V(1.05f, 0f), 0.7f, 0.5f);
-                    d.Disc(0.16f, 0.95f, V(0.05f, 0f));
-                    break;
-                case ShapeId.HeadSniper: // long barrel with scope ring
-                    d.Line(V(-0.3f, 0f), V(1.2f, 0f), 1f);
-                    d.Circle(0.28f, 0.8f, 0.2f, 24);
-                    d.Line(V(-0.28f, 0f), V(0.28f, 0f), 0.5f);
-                    d.Line(V(0f, -0.28f), V(0f, 0.28f), 0.5f);
-                    d.Disc(0.1f, 0.95f, V(1.15f, 0f));
-                    break;
+                case ShapeId.HeadRailgun1: Railgun(d, 1); break;
+                case ShapeId.HeadRailgun2: Railgun(d, 2); break;
+                case ShapeId.HeadRailgun3: Railgun(d, 3); break;
+                case ShapeId.HeadMachineGun1: MachineGun(d, 1); break;
+                case ShapeId.HeadMachineGun2: MachineGun(d, 2); break;
+                case ShapeId.HeadMachineGun3: MachineGun(d, 3); break;
+                case ShapeId.HeadBurst1: Burst(d, 1); break;
+                case ShapeId.HeadBurst2: Burst(d, 2); break;
+                case ShapeId.HeadBurst3: Burst(d, 3); break;
+                case ShapeId.HeadThumper1: Thumper(d, 1); break;
+                case ShapeId.HeadThumper2: Thumper(d, 2); break;
+                case ShapeId.HeadThumper3: Thumper(d, 3); break;
+                case ShapeId.HeadLaser1: Laser(d, 1); break;
+                case ShapeId.HeadLaser2: Laser(d, 2); break;
+                case ShapeId.HeadLaser3: Laser(d, 3); break;
+                case ShapeId.HeadSniper1: Sniper(d, 1); break;
+                case ShapeId.HeadSniper2: Sniper(d, 2); break;
+                case ShapeId.HeadSniper3: Sniper(d, 3); break;
                 case ShapeId.EmblemPathA: // orbiting triangles
                     for (int i = 0; i < 3; i++)
-                        d.Polygon(3, 0.14f, i * 120f, 0.8f, 0.4f, Vec2.FromAngleDegrees(i * 120f) * 1.22f);
+                        d.Polygon(3, 0.2f, i * 120f, 0.8f, 0.4f, Vec2.FromAngleDegrees(i * 120f) * 1.22f);
                     break;
                 case ShapeId.EmblemPathB: // orbiting diamonds
                     for (int i = 0; i < 4; i++)
-                        d.Polygon(4, 0.13f, i * 90f, 0.8f, 0.4f, Vec2.FromAngleDegrees(i * 90f + 45f) * 1.22f);
+                        d.Polygon(4, 0.16f, i * 90f, 0.8f, 0.4f, Vec2.FromAngleDegrees(i * 90f + 45f) * 1.22f);
                     break;
 
                 // ---------------------------------------------------------- Projectiles (length ~1)
@@ -336,6 +346,140 @@ namespace Technomancer.Core
                     throw new ArgumentOutOfRangeException(nameof(id));
             }
             return d;
+        }
+
+        // ------------------------------------------------------------------ Tower constellations
+        // Each tower head is a constellation: stars joined by thin links. Every level adds stars.
+
+        private const float LinkWidth = 0.6f;
+
+        /// <summary>Machine Gun: one barrel per level, fanned out from a single breech star.</summary>
+        private static void MachineGun(ShapeDef d, int level)
+        {
+            Vec2 breech = V(-0.45f, 0f);
+            for (int i = 0; i < level; i++)
+            {
+                float y = (i - (level - 1) * 0.5f) * 0.42f;
+                bool middle = level == 3 && i == 1;
+                Vec2 back = V(-0.02f, y), muzzle = V(middle ? 1f : 0.85f, y);
+                d.Path(false, LinkWidth, 0f, breech, back);
+                d.Line(back, muzzle, 1.5f, 0.1f);
+                d.Star(back).Star(muzzle);
+            }
+            d.Star(breech, 0.12f);
+        }
+
+        /// <summary>Burst: a cut gem that grows side facets, then a crown.</summary>
+        private static void Burst(ShapeDef d, int level)
+        {
+            Vec2 tail = V(-0.45f, 0f);
+            d.Path(true, LinkWidth, 0f, tail, V(0.2f, 0.36f), V(0.75f, 0.24f), V(0.75f, -0.24f), V(0.2f, -0.36f));
+            d.Line(V(0.2f, 0.36f), V(0.2f, -0.36f), LinkWidth);
+            d.Star(tail);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vec2 shoulder = V(0.2f, side * 0.36f), front = V(0.75f, side * 0.24f);
+                Vec2 wing = V(-0.12f, side * 0.68f), crown = V(0.6f, side * 0.68f);
+                d.Star(shoulder).Star(front);
+                if (level >= 2)
+                {
+                    d.Path(false, LinkWidth, 0f, tail, wing, shoulder);
+                    d.Star(wing);
+                }
+                if (level >= 3)
+                {
+                    d.Path(false, LinkWidth, 0f, wing, crown, front);
+                    d.Star(crown);
+                }
+            }
+            if (level >= 3) d.Star(V(0.2f, 0f), 0.12f);
+        }
+
+        /// <summary>Thumper: a hub inside rings of stars that spread outward like a shockwave.</summary>
+        private static void Thumper(ShapeDef d, int level)
+        {
+            const int n = 5;
+            d.Star(default(Vec2), 0.14f);
+            d.Polygon(n, 0.36f, 0f, LinkWidth);
+            for (int i = 0; i < n; i++)
+            {
+                Vec2 inner = Vec2.FromAngleDegrees(i * 72f) * 0.36f, next = Vec2.FromAngleDegrees(i * 72f + 72f) * 0.36f;
+                Vec2 point = Vec2.FromAngleDegrees(i * 72f + 36f) * 0.74f;
+                Vec2 outer = Vec2.FromAngleDegrees(i * 72f) * 0.94f, outerNext = Vec2.FromAngleDegrees(i * 72f + 72f) * 0.94f;
+                d.Star(inner);
+                if (level >= 2)
+                {
+                    d.Path(false, LinkWidth, 0f, inner, point, next);
+                    d.Star(point);
+                }
+                if (level >= 3)
+                {
+                    d.Path(false, LinkWidth, 0f, outer, point, outerNext);
+                    d.Star(outer);
+                }
+            }
+        }
+
+        /// <summary>Railgun: a diamond core with two wide rails; each level adds a coil between them.</summary>
+        private static void Railgun(ShapeDef d, int level)
+        {
+            const float y = 0.36f;
+            float tip = 0.8f + 0.1f * level;
+            d.Path(true, LinkWidth, 0f, V(-0.5f, 0f), V(-0.12f, y), V(0.2f, 0f), V(-0.12f, -y));
+            d.Star(V(-0.5f, 0f)).Star(V(0.2f, 0f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                d.Line(V(-0.12f, side * y), V(tip, side * y), 0.9f, 0.1f);
+                d.Star(V(-0.12f, side * y)).Star(V(tip, side * y));
+            }
+            for (int i = 0; i < level - 1; i++)
+            {
+                float x = 0.3f + i * 0.4f;
+                Vec2 coil = V(x + 0.22f, 0f);
+                d.Path(false, LinkWidth, 0f, V(x, y), coil, V(x, -y));
+                d.Star(V(x, y)).Star(coil).Star(V(x, -y));
+            }
+        }
+
+        /// <summary>Laser: a mirror arc of stars whose rays all converge on one focus star.</summary>
+        private static void Laser(ShapeDef d, int level)
+        {
+            Vec2 focus = V(0.95f, 0f);
+            int count = 1 + 2 * level;
+            float spread = level == 1 ? 55f : (level == 2 ? 80f : 105f);
+            var arc = new Vec2[count];
+            for (int i = 0; i < count; i++)
+            {
+                arc[i] = Vec2.FromAngleDegrees(180f + spread * (2f * i / (count - 1) - 1f)) * 0.62f;
+                d.Line(arc[i], focus, LinkWidth * 0.7f);
+                d.Star(arc[i]);
+            }
+            d.Path(false, LinkWidth, 0f, arc);
+            d.Star(focus, 0.14f);
+        }
+
+        /// <summary>Sniper: a long barrel crossed by a sight; adds a stock, then a full scope and front sight.</summary>
+        private static void Sniper(ShapeDef d, int level)
+        {
+            Vec2 stock = V(-0.4f, 0f), muzzle = V(1.25f, 0f);
+            d.Line(stock, muzzle, 0.9f, 0.1f);
+            d.Line(V(0f, 0.4f), V(0f, -0.4f), LinkWidth);
+            d.Star(stock).Star(V(0f, 0f)).Star(V(0f, 0.4f)).Star(V(0f, -0.4f)).Star(muzzle, 0.12f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if (level >= 2)
+                {
+                    d.Line(stock, V(-0.72f, side * 0.3f), LinkWidth);
+                    d.Star(V(-0.72f, side * 0.3f));
+                }
+                if (level >= 3)
+                {
+                    d.Path(false, LinkWidth, 0f, stock, V(0f, side * 0.4f), V(0.4f, 0f));
+                    d.Line(V(0.8f, 0f), V(0.62f, side * 0.3f), LinkWidth);
+                    d.Star(V(0.62f, side * 0.3f));
+                }
+            }
+            if (level >= 3) d.Star(V(0.4f, 0f)).Star(V(0.8f, 0f));
         }
     }
 }

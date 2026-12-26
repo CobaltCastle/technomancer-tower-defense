@@ -119,7 +119,7 @@ specializations, and level 3 enhances that choice. The pairs are Railgun Penetra
 Accelerator/Overpressure, Burst Fragmentation/Concentration, Thumper Resonance/Disruption, Laser
 Amplification/Diffraction and Sniper Executioner/Ballistic. The first tap on an upgrade previews its stats and
 cost, and the second tap buys it. Effects apply immediately. Each specialization is visible through its emblem,
-level pips and head shape. There is no respec. Selling refunds 70% of total investment.
+and each level adds stars to the tower's constellation. There is no respec. Selling refunds 70% of total investment.
 
 **Files.** `Core/Economy/UpgradeManager.cs`, `Core/Config/TowerDefinition.cs`, `Game/UI/HudScreen.cs` and
 `Game/Rendering/TowerController.cs`.

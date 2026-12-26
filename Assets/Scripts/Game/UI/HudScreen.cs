@@ -354,7 +354,7 @@ namespace Technomancer.Game
             Color towerColor = C(Palette.ForTower(t.Type));
             if (full)
             {
-                _infoIcon.SetType(t.Type, 90f);
+                _infoIcon.SetType(t.Type, 90f, t.Level);
                 _infoName.SetText(def.displayName.ToUpperInvariant());
                 _infoName.SetColor(towerColor);
             }

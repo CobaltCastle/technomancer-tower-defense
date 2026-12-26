@@ -37,7 +37,7 @@ namespace Technomancer.Core
         public static readonly Rgba Railgun = Rgba.Hex(0x00F6FF);      // cyan
         public static readonly Rgba MachineGun = Rgba.Hex(0xB4FF2A);   // lime
         public static readonly Rgba Burst = Rgba.Hex(0x4D5BFF);        // cobalt
-        public static readonly Rgba Thumper = Rgba.Hex(0x3CFFC0);      // aqua
+        public static readonly Rgba Thumper = Rgba.Hex(0x00AA8C);      // teal
         public static readonly Rgba Laser = Rgba.Hex(0x2E9BFF);        // electric blue
         public static readonly Rgba Sniper = Rgba.Hex(0xB45CFF);       // violet
 
