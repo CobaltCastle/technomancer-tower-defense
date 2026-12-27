@@ -70,8 +70,8 @@ hand-designed shape instead, which mixes angles, may curve and is exempt from th
    - Patterns: Serpentine (runs joined by bends), Spiral, Staircase, Loop (circles round and crosses itself), Weave
      (free-form, crosses itself one to three times) and Meander (free-form, never crosses itself). The pattern decides
      which way each corner turns. Leg lengths are drawn at random until the road fits.
-   - Shapes: Loops (a curving road with four or five loop-de-loops), Twist (a zigzag that comes back up mirrored, often
-     with a line down the middle), Hourglass, Arch, Switchback (slanted parallel runs), Triangles, Diamonds, Rune,
+   - Shapes: Loops (a wandering road with three to seven loop-de-loops of varying size), Twist (a zigzag that crosses
+     itself in two to five places as it comes back up mirrored, often with a line down the middle), Hourglass, Arch, Switchback (slanted parallel runs), Triangles, Diamonds, Rune,
      Lattice (one line woven into a net of diamonds) and Heart. Two overlapping closed outlines cannot be drawn in one
      go. So in Triangles the road crosses itself on one side of the overlap and swaps outlines on the other. In Hourglass
      and Diamonds the outlines meet in a small diamond of their own, and one line draws everything.

@@ -170,10 +170,40 @@ namespace Technomancer.Tests
                     if (map == null || !MapValidator.Validate(map, settings).IsValid) continue;
                     valid++;
                     Assert.AreEqual(RoadShapes.Names[shape], map.PatternName);
-                    if (map.PatternName == "Loops") Assert.That(map.CrossingCount, Is.InRange(4, 5));
                 }
                 Assert.Greater(valid, 3, RoadShapes.Names[shape]);
             }
+        }
+
+        [Test]
+        public void LoopsHaveThreeToSevenLoops()
+        {
+            CollectionAssert.AreEquivalent(new[] { 3, 4, 5, 6, 7 }, CountsOf("Loops", map => map.CrossingCount));
+        }
+
+        [Test]
+        public void TwistsHaveTwoToFiveTwists()
+        {
+            CollectionAssert.AreEquivalent(new[] { 2, 3, 4, 5 }, CountsOf("Twist", map =>
+            {
+                // Twists are the places where the road crosses itself. A line down the middle passes through them too.
+                var heights = new HashSet<int>();
+                foreach (float at in map.Underpasses) heights.Add((int)Math.Round(map.Road.Sample(at).y * 10f));
+                return heights.Count;
+            }));
+        }
+
+        private static HashSet<int> CountsOf(string shape, Func<MapData, int> count)
+        {
+            var settings = Cfg.map;
+            var gen = new MapGenerator(settings);
+            var counts = new HashSet<int>();
+            for (int i = 0; i < 60; i++)
+            {
+                var map = gen.BuildCandidate(Array.IndexOf(RoadShapes.Names, shape), 0, Rng.Derive(i, 7), i, 0);
+                if (map != null && MapValidator.Validate(map, settings).IsValid) counts.Add(count(map));
+            }
+            return counts;
         }
 
         [TestCase("Arch")]
