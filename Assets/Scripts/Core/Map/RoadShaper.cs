@@ -46,9 +46,10 @@ namespace Technomancer.Core
 
         /// <summary>
         /// The same rule for the free forms in <see cref="RoadShapes"/>, whose curves consist of many short legs.
-        /// Legs may come close to each other along one bend and around a crossing.
+        /// Legs may come close to each other along one bend and around a crossing. A road that grows leg by leg can skip
+        /// the distances between legs before <paramref name="firstNewLeg"/>, which were clear already.
         /// </summary>
-        public static bool ShapeSectionsClear(IList<Vec2> pts, MapSettings s)
+        public static bool ShapeSectionsClear(IList<Vec2> pts, MapSettings s, int firstNewLeg = 0)
         {
             float bend = 1.2f * s.minSectionSeparation, around = 2f * s.minSectionSeparation;
             int legs = pts.Count - 1;
@@ -68,9 +69,12 @@ namespace Technomancer.Core
                 }
             if (crossings.Count > s.maxShapeCrossings) return false;
             for (int i = 0; i < legs; i++)
-                for (int j = i + 2; j < legs; j++)
+                for (int j = Math.Max(i + 2, firstNewLeg); j < legs; j++)
                 {
                     if (walked[j] - walked[i + 1] < bend) continue;
+                    // Most legs are far apart, which their first points and lengths already show.
+                    float reach = s.minSectionSeparation + walked[i + 1] - walked[i] + walked[j + 1] - walked[j];
+                    if (Vec2.SqrDistance(pts[i], pts[j]) > reach * reach) continue;
                     if (MathUtil.SegmentSegmentDistance(pts[i], pts[i + 1], pts[j], pts[j + 1]) >= s.minSectionSeparation) continue;
                     bool atCrossing = false;
                     foreach (Vec2 x in crossings)

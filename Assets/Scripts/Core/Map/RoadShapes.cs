@@ -21,6 +21,8 @@ namespace Technomancer.Core
         private const float ClosingGap = 1.3f;
         /// <summary>Half the space between two corners that face each other along one straight side.</summary>
         private const float SideGap = 0.65f;
+        private const int MinLoops = 3, MaxLoops = 7;
+        private const int MinTwists = 2, MaxTwists = 5;
 
         /// <summary>Draws a shape, or returns null when no fitting one was found.</summary>
         public static PatternResult Create(int index, Rng rng, PatternCanvas c, MapSettings s)
@@ -58,24 +60,25 @@ namespace Technomancer.Core
         private static PatternResult Shape(bool interior) => new PatternResult { exitIsInterior = interior };
 
         /// <summary>
-        /// Zigzags down through one to three knots on the centre line and back up mirrored. Then it either runs
-        /// down the centre line through the knots, to end inside the bottom diamond, or leaves on the other side.
+        /// Zigzags down through two to five twists, where it meets the centre line, and back up mirrored. Then it either
+        /// runs down the centre line through the twists, to end inside the bottom diamond, or leaves on the other side.
         /// </summary>
         private static PatternResult Twist(Rng rng, PatternCanvas c)
         {
             bool spine = rng.Chance(0.7f);
-            int knots = rng.Chance(0.65f) ? 2 : rng.Chance(0.5f) ? 1 : 3;
+            int twists = rng.Range(MinTwists, MaxTwists + 1);
             float cx = 0.5f * c.w, top = c.h - rng.Range(0.1f, 0.8f), bottom = rng.Range(0f, 0.5f);
             float bottomCell = rng.Range(1.1f, 1.4f);
-            float unit = (top - bottom) / (1f + 2f * (knots - 1) + 2f * bottomCell);
-            // The same slope everywhere keeps the road straight through the knots.
-            float slope = Math.Min((float)Math.Tan(rng.Range(47f, 58f) * MathUtil.Deg2Rad), cx / (unit * bottomCell));
+            float unit = (top - bottom) / (1f + 2f * (twists - 1) + 2f * bottomCell);
+            // The same slope everywhere keeps the road straight through the twists. More twists make lower diamonds, so
+            // they get flatter slopes to stay wide enough. Above 60 degrees the corner to the centre line would be too sharp.
+            float slope = Math.Min((float)Math.Tan(rng.Range(39f + 4f * twists, spine ? 59f : 53f + 2.6f * twists) * MathUtil.Deg2Rad), cx / (unit * bottomCell));
             var p = Shape(spine).Start(-c.outside, top).To(cx - unit * slope, top);
             float side = 1f, y = top - unit;
             var corners = new List<Vec2>();
-            for (int k = 1; k <= knots; k++, side = -side, y -= 2f * unit)
+            for (int k = 1; k <= twists; k++, side = -side, y -= 2f * unit)
             {
-                float reach = k < knots ? unit : unit * bottomCell;
+                float reach = k < twists ? unit : unit * bottomCell;
                 corners.Add(new Vec2(side * reach * slope, y - reach));
             }
             foreach (Vec2 q in corners) p.To(cx + q.x, q.y);
@@ -83,8 +86,8 @@ namespace Technomancer.Core
             for (int i = corners.Count - 1; i >= 0; i--) p.To(cx - corners[i].x, corners[i].y);
             p.To(cx + unit * slope, top);
             if (!spine) return p.To(c.w + c.outside, top);
-            float lastKnot = top - unit - 2f * unit * (knots - 1);
-            return p.To(cx, top).To(cx, MathUtil.Lerp(lastKnot, bottom, rng.Range(0.5f, 0.6f)));
+            float lastTwist = top - unit - 2f * unit * (twists - 1);
+            return p.To(cx, top).To(cx, MathUtil.Lerp(lastTwist, bottom, rng.Range(0.5f, 0.6f)));
         }
 
         /// <summary>An hourglass drawn with two crossing diagonals. It ends inside the upper half.</summary>
@@ -263,39 +266,68 @@ namespace Technomancer.Core
             return p.To(last.x, Math.Max(0f, last.y - finish));
         }
 
-        /// <summary>A curving road with four or five loop-de-loops.</summary>
+        /// <summary>
+        /// A wandering road with three to seven loop-de-loops. The number of loops is drawn first and kept for many
+        /// tries, or roads with many loops, which rarely fit, would hardly ever appear.
+        /// </summary>
         private static PatternResult Loops(Rng rng, PatternCanvas c, MapSettings s)
         {
-            int loops = rng.Range(4, 6);
-            var p = Shape(true).Start(rng.Range(0.1f, 0.9f) * c.w, c.h + c.outside);
-            float heading = -90f;
-            p.Forward(heading, c.outside + rng.Range(0.2f, 1f));
+            int loops = rng.Range(MinLoops, MaxLoops + 1);
+            for (int tries = 0; tries < 60; tries++)
+            {
+                PatternResult p = LoopRoad(loops, rng, c, s);
+                if (p != null) return p;
+            }
+            return null;
+        }
+
+        private static PatternResult LoopRoad(int loops, Rng rng, PatternCanvas c, MapSettings s)
+        {
+            // Fewer loops leave room for bigger ones and for longer ways between them.
+            float room = (MaxLoops - loops) / (float)(MaxLoops - MinLoops);
+            float maxRadius = MathUtil.Lerp(1.05f, 1.9f, room), maxStretch = MathUtil.Lerp(1.2f, 3f, room);
+            var p = Shape(true);
+            float heading;
+            if (rng.Chance(0.6f))
+            {
+                p.Start(rng.Range(0.1f, 0.9f) * c.w, c.h + c.outside);
+                heading = -90f;
+            }
+            else
+            {
+                p.Start(-c.outside, rng.Range(0.1f, 0.9f) * c.h);
+                heading = 0f;
+            }
+            heading += rng.Range(-20f, 20f);
+            p.Forward(heading, c.outside + rng.Range(0.3f, 1.2f));
+            // The number of corners and the heading before each part, to go back to when the road gets stuck.
+            var counts = new int[loops + 1];
+            var headings = new float[loops + 1];
+            int stuck = 0;
             for (int k = 0; k <= loops; k++)
             {
                 bool placed = false;
-                int count = p.waypoints.Count;
-                float before = heading;
-                for (int tries = 0; tries < 25 && !placed; tries++)
+                int count = counts[k] = p.waypoints.Count;
+                float before = headings[k] = heading;
+                for (int tries = 0; tries < 12 && !placed; tries++)
                 {
                     p.waypoints.RemoveRange(count, p.waypoints.Count - count);
                     heading = before;
-                    if (k > 0) Curve(p, ref heading, rng.Range(-100f, 100f), rng.Range(1.3f, 2.8f));
+                    if (k > 0 || rng.Chance(0.5f)) Wander(p, ref heading, rng, maxStretch);
                     if (k == loops) p.Forward(heading, rng.Range(1f, 2f));
-                    else
-                    {
-                        // Two straights that cross, joined by most of a circle that touches both.
-                        float side = rng.Chance(0.5f) ? 1f : -1f, turn = rng.Range(235f, 295f), radius = rng.Range(0.85f, 1.35f);
-                        float tail = radius / (float)Math.Tan(0.5f * (turn - 180f) * MathUtil.Deg2Rad), lead = rng.Range(0.6f, 1f);
-                        p.Forward(heading, lead + tail);
-                        Curve(p, ref heading, side * turn, radius);
-                        p.Forward(heading, tail + lead);
-                    }
+                    else LoopDeLoop(p, ref heading, rng, maxRadius);
                     placed = true;
                     for (int i = count; i < p.waypoints.Count && placed; i++) placed = c.Contains(p.waypoints[i]);
-                    placed = placed && RoadShaper.ShapeSectionsClear(p.waypoints, s)
-                        && RoadOutline.Underpasses(p.waypoints).Count == Math.Min(k + 1, loops);
+                    placed = placed && CrossesExactly(p.waypoints, count - 1, k < loops ? 1 : 0)
+                        && RoadShaper.ShapeSectionsClear(p.waypoints, s, count - 1);
                 }
-                if (!placed) return null;
+                if (placed) continue;
+                if (++stuck > 6 * loops) return null;
+                // Redo the last one or two loops as well.
+                k = Math.Max(0, k - rng.Range(1, 3));
+                p.waypoints.RemoveRange(counts[k], p.waypoints.Count - counts[k]);
+                heading = headings[k];
+                k--;
             }
             float minX = c.w, maxX = 0f, minY = c.h, maxY = 0f;
             for (int i = 1; i < p.waypoints.Count; i++)
@@ -303,7 +335,47 @@ namespace Technomancer.Core
                 Vec2 q = p.waypoints[i];
                 minX = Math.Min(minX, q.x); maxX = Math.Max(maxX, q.x); minY = Math.Min(minY, q.y); maxY = Math.Max(maxY, q.y);
             }
-            return maxX - minX < 0.7f * c.w || maxY - minY < 0.8f * c.h ? null : p;
+            return maxX - minX < 0.7f * c.w || maxY - minY < 0.75f * c.h ? null : p;
+        }
+
+        /// <summary>Whether the legs from <paramref name="first"/> on cross each other and all earlier legs exactly this often.</summary>
+        private static bool CrossesExactly(List<Vec2> pts, int first, int times)
+        {
+            int found = 0;
+            for (int j = first; j < pts.Count - 1; j++)
+                for (int i = 0; i < j - 1; i++)
+                    if (MathUtil.SegmentsIntersect(pts[i], pts[i + 1], pts[j], pts[j + 1]) && ++found > times) return false;
+            return found == times;
+        }
+
+        /// <summary>The way to the next loop: one to three stretches, each a straight or a bend to either side.</summary>
+        private static void Wander(PatternResult p, ref float heading, Rng rng, float maxStretch)
+        {
+            int stretches = rng.Range(1, 4);
+            for (int i = 0; i < stretches; i++)
+            {
+                float length = rng.Range(0.6f, maxStretch);
+                if (rng.Chance(0.3f))
+                {
+                    p.Forward(heading, length);
+                    continue;
+                }
+                float radius = rng.Range(1f, 3.2f), turn = Math.Min(length / radius * MathUtil.Rad2Deg, 120f);
+                Curve(p, ref heading, rng.Chance(0.5f) ? turn : -turn, radius);
+            }
+        }
+
+        /// <summary>Two straights that cross, joined by a bend that gets tighter or wider on its way round.</summary>
+        private static void LoopDeLoop(PatternResult p, ref float heading, Rng rng, float maxRadius)
+        {
+            const int parts = 4;
+            float side = rng.Chance(0.5f) ? 1f : -1f, turn = rng.Range(225f, 310f);
+            float radius = rng.Range(0.8f, maxRadius), end = MathUtil.Clamp(radius * rng.Range(0.65f, 1.5f), 0.8f, maxRadius);
+            // From here a circle of the larger radius would touch both straights, so they reach their crossing.
+            float tail = Math.Max(radius, end) / (float)Math.Tan(0.5f * (turn - 180f) * MathUtil.Deg2Rad);
+            p.Forward(heading, tail + rng.Range(0.5f, 1.1f));
+            for (int i = 0; i < parts; i++) Curve(p, ref heading, side * turn / parts, MathUtil.Lerp(radius, end, i / (parts - 1f)));
+            p.Forward(heading, tail + rng.Range(0.5f, 1.1f));
         }
 
         /// <summary>Adds an arc as short straight steps.</summary>
