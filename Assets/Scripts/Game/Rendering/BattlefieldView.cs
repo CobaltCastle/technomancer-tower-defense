@@ -110,8 +110,8 @@ namespace Technomancer.Game
 
         private void OnEnemyKilled(Enemy e, Tower source)
         {
-            int shards = e.Type == EnemyType.Tank ? 16 : (e.Type == EnemyType.Armored ? 12 : (e.Type == EnemyType.Scout ? 6 : 9));
-            Effects.EnemyDeath(e.Position, Palette.ForEnemy(e.Type).ToColor(), e.Radius, shards);
+            int sparks = e.Type == EnemyType.Tank ? 70 : (e.Type == EnemyType.Armored ? 50 : (e.Type == EnemyType.Scout ? 28 : 40));
+            Effects.EnemyDeath(e.Position, e.Radius, sparks);
             ReleaseEnemy(e);
         }
 
@@ -125,7 +125,7 @@ namespace Technomancer.Game
         private void OnProjectileSpawned(Projectile p)
         {
             var view = _projectilePool.Count > 0 ? _projectilePool.Pop() : ProjectileController.Create(_projectileRoot);
-            view.Bind(p);
+            view.Bind(p, _session.Config.map.towerRadius);
             _projectiles[p] = view;
             _activeProjectiles.Add(view);
         }
@@ -139,7 +139,7 @@ namespace Technomancer.Game
             _projectilePool.Push(view);
         }
 
-        private void OnImpact(Vec2 at, float radius, TowerType type) => Effects.Impact(at, Palette.ForTower(type).ToColor(), radius);
+        private void OnImpact(Vec2 at, float radius, TowerType type) => Effects.Impact(at, Palette.ForShot(type).ToColor(), radius);
 
         private void OnTowerBuilt(Tower t)
         {
@@ -173,7 +173,7 @@ namespace Technomancer.Game
             if (t.Mode != AttackMode.Projectile) return;
             float size = t.Type == TowerType.MachineGun ? 0.15f : 0.26f;
             Vec2 muzzle = t.Position + Vec2.FromAngleDegrees(t.AimAngle) * (_session.Config.map.towerRadius * 1.1f);
-            Effects.Muzzle(muzzle, Palette.ForTower(t.Type).ToColor(), size);
+            Effects.Muzzle(muzzle, Palette.ForShot(t.Type).ToColor(), size);
         }
 
         private void OnWaveStarted(WavePlan plan) => Effects.WaveStart(_session.Map.Entrance);

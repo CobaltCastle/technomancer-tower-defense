@@ -8,6 +8,9 @@ namespace Technomancer.Core
         public int Id { get; internal set; }
         public TowerType SourceType { get; internal set; }
         public Specialization SourceSpecialization { get; internal set; }
+        /// <summary>Tower level and <see cref="Tower.ShotLanes"/> when the shot was fired.</summary>
+        public int SourceLevel { get; internal set; }
+        public int Lanes { get; internal set; }
         public Tower Source { get; internal set; }
         public Vec2 Position { get; internal set; }
         public Vec2 Velocity { get; internal set; }

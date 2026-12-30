@@ -97,6 +97,8 @@ namespace Technomancer.Core
                 world.Add(new Vec2(inner.xMin + u.x, inner.yMin + u.y));
             }
 
+            if (!pattern.exitIsInterior) EndAtBorder(world, field);
+
             var road = new RoadPath(RoadPath.Subdivide(world, SampleSpacing));
             var map = new MapData
             {
@@ -114,7 +116,7 @@ namespace Technomancer.Core
             };
             map.RoadIndex = new RoadSpatialIndex(road, field, 1f);
 
-            // --- Step 6: entrance and exit (where the road crosses the field border).
+            // --- Step 6: entrance (where the road crosses the field border) and exit (where it ends, at the core).
             AssignPortals(map);
             return map;
         }
@@ -133,32 +135,32 @@ namespace Technomancer.Core
             return p.ToY(-90f, -c.outside);
         }
 
-        private void AssignPortals(MapData map)
+        /// <summary>
+        /// Patterns lead an edge exit off screen. Cuts the last leg where it meets the field border, because the core
+        /// stands there and the road ends at the core.
+        /// </summary>
+        private static void EndAtBorder(List<Vec2> pts, Rect2 field)
+        {
+            Rect2 inside = field.Inset(1e-3f); // keeps the end within the field despite rounding
+            int last = pts.Count - 1;
+            Vec2 from = pts[last - 1], leg = pts[last] - from;
+            float t = 1f;
+            if (leg.x > 0f) t = Math.Min(t, (inside.xMax - from.x) / leg.x);
+            else if (leg.x < 0f) t = Math.Min(t, (inside.xMin - from.x) / leg.x);
+            if (leg.y > 0f) t = Math.Min(t, (inside.yMax - from.y) / leg.y);
+            else if (leg.y < 0f) t = Math.Min(t, (inside.yMin - from.y) / leg.y);
+            pts[last] = from + leg * t;
+        }
+
+        private static void AssignPortals(MapData map)
         {
             RoadPath road = map.Road;
-            Rect2 field = map.Field;
-            int first = -1, last = -1;
-            for (int i = 0; i < road.PointCount; i++)
-            {
-                if (field.Contains(road.Point(i)))
-                {
-                    if (first < 0) first = i;
-                    last = i;
-                }
-            }
-            if (first < 0) { first = 0; last = road.PointCount - 1; }
+            int first = 0;
+            while (first < road.PointCount - 1 && !map.Field.Contains(road.Point(first))) first++;
             map.EntranceDistance = road.DistanceAt(first);
             map.Entrance = road.Point(first);
-            if (map.ExitIsInterior)
-            {
-                map.ExitDistance = road.Length;
-                map.Exit = road.End;
-            }
-            else
-            {
-                map.ExitDistance = road.DistanceAt(last);
-                map.Exit = road.Point(last);
-            }
+            map.ExitDistance = road.Length;
+            map.Exit = road.End;
         }
     }
 }

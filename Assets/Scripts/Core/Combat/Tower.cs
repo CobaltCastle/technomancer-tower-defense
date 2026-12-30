@@ -48,6 +48,14 @@ namespace Technomancer.Core
         public TowerType Type => Definition.type;
         public AttackMode Mode => Definition.attackMode;
         public Vec2 Position { get; internal set; }
+
+        /// <summary>
+        /// How many bullets, missiles or beams are drawn side by side for each attack: one per level.
+        /// Purely visual. Together they are one attack that deals <see cref="TowerStats.damage"/> once.
+        /// </summary>
+        public int ShotLanes =>
+            Type == TowerType.MachineGun || Type == TowerType.Burst || Type == TowerType.Laser ? Level : 1;
+
         public int Level { get; internal set; } = 1;
         public Specialization Specialization { get; internal set; }
         public TargetPriority Priority { get; set; } = TargetPriority.First;

@@ -13,7 +13,8 @@ namespace Technomancer.Game
         private Tower _tower;
         private MapSettings _map;
         private MeshRenderer _base, _glyph, _head, _emblem, _range, _select;
-        private LineRenderer _beamOuter, _beamInner;
+        // One glow and one core line per beam; a laser fires one beam per level.
+        private LineRenderer[] _beamGlows, _beamCores;
         private Color _color;
         private float _glyphAngle, _headSpin;
         private bool _selected, _showRange;
@@ -56,13 +57,18 @@ namespace Technomancer.Game
 
             if (t.Mode == AttackMode.Beam)
             {
-                _beamOuter = CreateBeam("BeamGlow", _color.WithAlpha(0.45f), SortOrder.Beam);
-                _beamInner = CreateBeam("BeamCore", _color.Whiten(0.7f), SortOrder.Beam + 1);
+                _beamGlows = new LineRenderer[UpgradeManager.MaxLevel];
+                _beamCores = new LineRenderer[UpgradeManager.MaxLevel];
+                for (int i = 0; i < _beamGlows.Length; i++)
+                {
+                    _beamGlows[i] = CreateBeam("BeamGlow", SortOrder.Beam);
+                    _beamCores[i] = CreateBeam("BeamCore", SortOrder.Beam + 1);
+                }
             }
             Refresh();
         }
 
-        private LineRenderer CreateBeam(string name, Color c, int order)
+        private LineRenderer CreateBeam(string name, int order)
         {
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
@@ -70,8 +76,6 @@ namespace Technomancer.Game
             lr.sharedMaterial = MaterialLibrary.Additive;
             lr.useWorldSpace = true;
             lr.positionCount = 2;
-            lr.startColor = c;
-            lr.endColor = c.WithAlpha(c.a * 0.6f);
             lr.numCapVertices = 4;
             lr.sortingOrder = order;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -145,22 +149,38 @@ namespace Technomancer.Game
             if (_emblem.enabled) _emblem.transform.localRotation = Quaternion.Euler(0f, 0f, time * (t.Specialization == Specialization.PathA ? 50f : -40f));
             if (_select.enabled) _select.transform.localRotation = Quaternion.Euler(0f, 0f, time * 30f);
 
-            if (_beamOuter != null)
+            if (_beamGlows != null) SyncBeams(time, dir);
+        }
+
+        private void SyncBeams(float time, Vector3 dir)
+        {
+            const float glowWidth = 0.11f, coreWidth = 0.035f, colorCyclesPerSecond = 1.25f;
+            var t = _tower;
+            int lanes = t.ShotLanes;
+            // The beams spread over the width that takes damage, but never so close that they merge into one.
+            float gap = lanes > 1 ? Mathf.Max(_map.towerRadius * 0.225f, t.Stats.beamWidth * 0.8f / (lanes - 1)) : 0f;
+            Color color = Color.Lerp(Palette.LaserDark.ToColor(), Palette.LaserLight.ToColor(), 0.5f + 0.5f * Mathf.Sin(time * colorCyclesPerSecond * 2f * Mathf.PI));
+            Vector3 side = new Vector3(-dir.y, dir.x, 0f);
+            for (int i = 0; i < _beamGlows.Length; i++)
             {
-                bool on = t.BeamActive;
-                if (_beamOuter.enabled != on) { _beamOuter.enabled = on; _beamInner.enabled = on; }
-                if (on)
-                {
-                    Vector3 a = t.Position.ToV3() + dir * (_map.towerRadius * 0.9f);
-                    Vector3 b = t.BeamEnd.ToV3();
-                    float w = t.Stats.beamWidth;
-                    float flicker = 1f + 0.12f * Mathf.Sin(time * 60f) + 0.08f * Mathf.Sin(time * 37f);
-                    _beamOuter.SetPosition(0, a); _beamOuter.SetPosition(1, b);
-                    _beamInner.SetPosition(0, a); _beamInner.SetPosition(1, b);
-                    _beamOuter.startWidth = _beamOuter.endWidth = Mathf.Max(0.12f, w * 2.2f) * flicker;
-                    _beamInner.startWidth = _beamInner.endWidth = Mathf.Max(0.04f, w * 0.6f) * flicker;
-                }
+                LineRenderer glow = _beamGlows[i], core = _beamCores[i];
+                bool on = t.BeamActive && i < lanes;
+                if (glow.enabled != on) { glow.enabled = on; core.enabled = on; }
+                if (!on) continue;
+                Vector3 offset = side * ((i - (lanes - 1) * 0.5f) * gap);
+                Vector3 a = t.Position.ToV3() + dir * (_map.towerRadius * 0.9f) + offset;
+                Vector3 b = t.BeamEnd.ToV3() + offset;
+                SetBeam(glow, a, b, glowWidth, color.WithAlpha(0.3f));
+                SetBeam(core, a, b, coreWidth, color);
             }
+        }
+
+        private static void SetBeam(LineRenderer lr, Vector3 a, Vector3 b, float width, Color color)
+        {
+            lr.SetPosition(0, a);
+            lr.SetPosition(1, b);
+            lr.startWidth = lr.endWidth = width;
+            lr.startColor = lr.endColor = color;
         }
     }
 }

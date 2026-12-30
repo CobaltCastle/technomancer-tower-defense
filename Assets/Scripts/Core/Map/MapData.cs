@@ -12,11 +12,11 @@ namespace Technomancer.Core
         public RoadPath Road { get; internal set; }
         public RoadSpatialIndex RoadIndex { get; internal set; }
         public float RoadWidth { get; internal set; }
-        /// <summary>World-space corners of the road, including its two off-screen or core end points.</summary>
+        /// <summary>World-space corners of the road, from its off-screen start to the core.</summary>
         public List<Vec2> Waypoints { get; internal set; }
         /// <summary>Where the road crosses into the visible field.</summary>
         public Vec2 Entrance { get; internal set; }
-        /// <summary>Where enemies leave the field (edge crossing or interior core).</summary>
+        /// <summary>The core, where the road ends: on the field border or inside the field.</summary>
         public Vec2 Exit { get; internal set; }
         public bool ExitIsInterior { get; internal set; }
         /// <summary>Distance along the road at which enemies become visible.</summary>
