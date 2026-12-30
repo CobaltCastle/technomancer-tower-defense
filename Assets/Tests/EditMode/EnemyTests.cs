@@ -137,6 +137,25 @@ namespace Technomancer.Tests
         }
 
         [Test]
+        public void StrongestSlowWinsAndRunsOutOnTime()
+        {
+            var s = new GameSession(DefaultGameConfig.Create(), 3);
+            var e = s.DebugSpawn(EnemyType.Standard, 2f);
+            var strong = new DamageInfo { slowAmount = 0.5f, slowDuration = 1f };
+            var weak = new DamageInfo { slowAmount = 0.1f, slowDuration = 1f };
+            s.ApplyDamage(e, strong); // slows without dealing damage
+            Assert.AreEqual(e.MaxHealth, e.Health);
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.AreEqual(0.5f, e.SlowAmount, 1e-4f);
+                TestUtil.Run(s, 0.24f);
+                s.ApplyDamage(e, weak);
+            }
+            TestUtil.Run(s, 0.1f);
+            Assert.AreEqual(0f, e.SlowAmount, "weak slows must not keep a strong one going");
+        }
+
+        [Test]
         public void EnemiesArePooled()
         {
             var cfg = DefaultGameConfig.Create();

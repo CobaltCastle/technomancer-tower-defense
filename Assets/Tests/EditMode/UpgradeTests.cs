@@ -14,24 +14,45 @@ namespace Technomancer.Tests
             return s;
         }
 
+        // The DPS table of the balance script: level 1, level 2, path A and path B against one unarmored enemy.
+        // Sniper cycles are half a second shorter than in the script, which counts a pause after the last shot too.
+        [TestCase(TowerType.Autocannon, 16f, 32f, 40f, 40f)]
+        [TestCase(TowerType.Burst, 20.25f, 40.5f, 14f, 50f)]
+        [TestCase(TowerType.Thumper, 0f, 0f, 45f, 0f)]
+        [TestCase(TowerType.Railgun, 15f, 18.75f, 18.75f, 48.75f)]
+        [TestCase(TowerType.Laser, 8.235f, 16.47f, 16.47f, 22.703f)]
+        [TestCase(TowerType.Sniper, 22.857f, 45.714f, 53.333f, 64f)]
+        public void DamagePerSecondMatchesTheDesign(TowerType type, float l1, float l2, float a, float b)
+        {
+            var def = DefaultGameConfig.Create().Tower(type);
+            float Dps(int level, Specialization path) => UpgradeManager.ComputeStats(def, level, path).EstimatedDps(def.attackMode);
+            Assert.AreEqual(l1, Dps(1, Specialization.None), 0.01f);
+            Assert.AreEqual(l2, Dps(2, Specialization.None), 0.01f);
+            Assert.AreEqual(a, Dps(3, Specialization.PathA), 0.01f);
+            Assert.AreEqual(b, Dps(3, Specialization.PathB), 0.01f);
+        }
+
         [Test]
-        public void EveryTowerHasTwoDistinctFunctionalPaths()
+        public void EveryUpgradeChangesTheTower()
         {
             var cfg = DefaultGameConfig.Create();
+            Assert.IsEmpty(cfg.Validate());
             foreach (var def in cfg.towers)
             {
                 Assert.AreNotEqual(def.pathA.name, def.pathB.name);
-                foreach (var spec in new[] { Specialization.PathA, Specialization.PathB })
-                {
-                    var base1 = UpgradeManager.ComputeStats(def, 1, Specialization.None);
-                    var l2 = UpgradeManager.ComputeStats(def, 2, spec);
-                    var l3 = UpgradeManager.ComputeStats(def, 3, spec);
-                    Assert.IsFalse(StatsEqual(base1, l2), def.displayName + " " + spec + " level 2 must change stats");
-                    Assert.IsFalse(StatsEqual(l2, l3), def.displayName + " " + spec + " level 3 must change stats");
-                    Assert.Greater(Power(def, l3), Power(def, l2) * 0.999f, def.displayName + " " + spec + " L3 >= L2");
-                }
-                Assert.IsFalse(StatsEqual(UpgradeManager.ComputeStats(def, 2, Specialization.PathA), UpgradeManager.ComputeStats(def, 2, Specialization.PathB)));
+                Assert.AreNotEqual(def.stats, def.level2.stats, def.displayName);
+                Assert.AreNotEqual(def.level2.stats, def.pathA.stats, def.displayName);
+                Assert.AreNotEqual(def.level2.stats, def.pathB.stats, def.displayName);
+                Assert.AreNotEqual(def.pathA.stats, def.pathB.stats, def.displayName);
             }
+        }
+
+        [Test]
+        public void ValidationRejectsUpgradesWithoutStats()
+        {
+            var cfg = DefaultGameConfig.Create();
+            cfg.Tower(TowerType.Laser).pathB = new UpgradeLevel();
+            Assert.IsNotEmpty(cfg.Validate(), "config assets from before the level 2 rework must not load");
         }
 
         [Test]
@@ -40,7 +61,7 @@ namespace Technomancer.Tests
             var cfg = DefaultGameConfig.Create();
             CollectionAssert.AreEqual(new[]
             {
-                TowerType.MachineGun, TowerType.Burst, TowerType.Thumper,
+                TowerType.Autocannon, TowerType.Burst, TowerType.Thumper,
                 TowerType.Railgun, TowerType.Laser, TowerType.Sniper,
             }, cfg.TowerTypesByCost());
 
@@ -49,69 +70,47 @@ namespace Technomancer.Tests
             cfg.Tower(TowerType.Sniper).cost = 10;
             CollectionAssert.AreEqual(new[]
             {
-                TowerType.Sniper, TowerType.Railgun, TowerType.MachineGun,
+                TowerType.Sniper, TowerType.Railgun, TowerType.Autocannon,
                 TowerType.Burst, TowerType.Thumper, TowerType.Laser,
             }, cfg.TowerTypesByCost());
         }
 
-        // A crude power metric: dps * (1 + aoe + pierce + slow + width)
-        private static float Power(TowerDefinition def, TowerStats s) =>
-            s.EstimatedDps(def.attackMode) * (1f + s.aoeRadius + s.pierce + s.slowAmount + s.beamWidth + s.armorPierce * 0.05f + (s.executeMultiplier - 1f) * s.executeThreshold) * s.range;
-
-        private static bool StatsEqual(TowerStats a, TowerStats b) => a.Equals(b);
-
         [Test]
-        public void SpecializationSpecificEffects()
-        {
-            var c = DefaultGameConfig.Create();
-            TowerStats S(TowerType t, Specialization p, int l) => UpgradeManager.ComputeStats(c.Tower(t), l, p);
-            var rail = S(TowerType.Railgun, Specialization.None, 1);
-            Assert.Greater(S(TowerType.Railgun, Specialization.PathA, 2).pierce, rail.pierce);
-            Assert.Greater(S(TowerType.Railgun, Specialization.PathA, 2).armorPierce, rail.armorPierce);
-            Assert.Greater(S(TowerType.Railgun, Specialization.PathB, 2).damage, rail.damage);
-            Assert.Greater(S(TowerType.Railgun, Specialization.PathB, 2).cooldown, rail.cooldown);
-            Assert.Less(S(TowerType.MachineGun, Specialization.PathA, 3).cooldown, S(TowerType.MachineGun, Specialization.None, 1).cooldown);
-            Assert.Greater(S(TowerType.MachineGun, Specialization.PathB, 3).damage, S(TowerType.MachineGun, Specialization.None, 1).damage);
-            Assert.Greater(S(TowerType.Burst, Specialization.PathA, 2).aoeRadius, S(TowerType.Burst, Specialization.None, 1).aoeRadius);
-            Assert.Greater(S(TowerType.Burst, Specialization.PathB, 2).damage, S(TowerType.Burst, Specialization.PathA, 2).damage);
-            Assert.Greater(S(TowerType.Thumper, Specialization.PathA, 2).range, S(TowerType.Thumper, Specialization.None, 1).range);
-            Assert.Greater(S(TowerType.Thumper, Specialization.PathB, 2).slowAmount, 0f);
-            Assert.Greater(S(TowerType.Laser, Specialization.PathA, 2).damage, S(TowerType.Laser, Specialization.PathB, 2).damage);
-            Assert.Greater(S(TowerType.Laser, Specialization.PathB, 2).beamWidth, S(TowerType.Laser, Specialization.None, 1).beamWidth);
-            Assert.Greater(S(TowerType.Sniper, Specialization.PathA, 2).executeMultiplier, 1f);
-            Assert.Greater(S(TowerType.Sniper, Specialization.PathB, 2).pierce, 0);
-        }
-
-        [Test]
-        public void UpgradePathIsMutuallyExclusiveAndCapsAtLevelThree()
+        public void OnlyTheFinalUpgradeHasOptionsAndTheChoiceIsPermanent()
         {
             var s = Rich(out var t);
-            Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.PathB));
+            Assert.AreEqual(UpgradeResult.InvalidPath, s.TryUpgradeTower(t, Specialization.PathA), "nothing to choose at level 2");
+            Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.None));
             Assert.AreEqual(2, t.Level);
-            Assert.AreEqual(Specialization.PathB, t.Specialization);
-            Assert.AreEqual(UpgradeResult.WrongPath, s.TryUpgradeTower(t, Specialization.PathA));
+            Assert.AreEqual(Specialization.None, t.Specialization);
+            Assert.AreEqual(UpgradeResult.InvalidPath, s.TryUpgradeTower(t, Specialization.None), "level 3 needs a choice");
             Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.PathB));
             Assert.AreEqual(3, t.Level);
-            Assert.AreEqual(UpgradeResult.MaxLevel, s.TryUpgradeTower(t, Specialization.PathB));
-            Assert.AreEqual(UpgradeResult.InvalidPath, s.TryUpgradeTower(t, Specialization.None));
+            Assert.AreEqual(Specialization.PathB, t.Specialization);
+            Assert.AreEqual(UpgradeResult.MaxLevel, s.TryUpgradeTower(t, Specialization.PathA));
         }
 
         [Test]
         public void UpgradesCostCreditsAndApplyImmediately()
         {
-            var s = Rich(out var t, TowerType.MachineGun);
+            var s = Rich(out var t, TowerType.Autocannon);
             int before = s.Economy.Credits;
-            float cd = t.Stats.cooldown;
             var buffer = new UpgradeOption[2];
-            int n = s.Upgrades.GetOptions(t, buffer);
-            Assert.AreEqual(2, n, "inspect both specialisations before buying");
-            Assert.AreEqual(Specialization.PathA, buffer[0].path);
-            Assert.Less(buffer[0].upgradedStats.cooldown, buffer[0].currentStats.cooldown, "preview shows the effect");
-            Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.PathA));
-            Assert.AreEqual(before - buffer[0].cost, s.Economy.Credits);
-            Assert.Less(t.Stats.cooldown, cd);
             Assert.AreEqual(1, s.Upgrades.GetOptions(t, buffer));
-            Assert.AreEqual(3, buffer[0].targetLevel);
+            Assert.AreEqual(2, buffer[0].targetLevel);
+            Assert.Greater(buffer[0].upgradedStats.damage, buffer[0].currentStats.damage, "preview shows the effect");
+            Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, buffer[0].path));
+            Assert.AreEqual(before - buffer[0].cost, s.Economy.Credits);
+            Assert.AreEqual(buffer[0].upgradedStats, t.Stats);
+            Assert.AreEqual(2, s.Upgrades.GetOptions(t, buffer), "inspect both specialisations before buying");
+            Assert.AreEqual(Specialization.PathA, buffer[0].path);
+            Assert.AreEqual(Specialization.PathB, buffer[1].path);
+            Assert.AreEqual(3, buffer[1].targetLevel);
+            before = s.Economy.Credits;
+            Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, buffer[1].path));
+            Assert.AreEqual(before - buffer[1].cost, s.Economy.Credits);
+            Assert.AreEqual(buffer[1].upgradedStats, t.Stats);
+            Assert.AreEqual(0, s.Upgrades.GetOptions(t, buffer));
         }
 
         [Test]
@@ -120,10 +119,10 @@ namespace Technomancer.Tests
             var cfg = DefaultGameConfig.Create();
             var s = new GameSession(cfg, 9);
             var t = TestUtil.BuildNear(s, TowerType.Railgun, (s.Map.EntranceDistance + s.Map.ExitDistance) / 2f, out _);
-            while (s.Economy.Credits >= cfg.Tower(TowerType.Railgun).pathA.level2.cost)
+            while (s.Economy.Credits >= cfg.Tower(TowerType.Railgun).level2.cost)
                 s.Economy.TrySpend(1, CreditSink.TowerConstruction);
             int credits = s.Economy.Credits;
-            Assert.AreEqual(UpgradeResult.InsufficientCredits, s.TryUpgradeTower(t, Specialization.PathA));
+            Assert.AreEqual(UpgradeResult.InsufficientCredits, s.TryUpgradeTower(t, Specialization.None));
             Assert.AreEqual(1, t.Level);
             Assert.AreEqual(credits, s.Economy.Credits);
         }
@@ -132,10 +131,9 @@ namespace Technomancer.Tests
         public void SellingRefundsSeventyPercentOfTotalInvestment()
         {
             var s = Rich(out var t, TowerType.Sniper);
-            s.TryUpgradeTower(t, Specialization.PathA);
-            s.TryUpgradeTower(t, Specialization.PathA);
+            TestUtil.UpgradeTo(s, t, 3);
             var d = s.Config.Tower(TowerType.Sniper);
-            int invested = d.cost + d.pathA.level2.cost + d.pathA.level3.cost;
+            int invested = d.cost + d.level2.cost + d.pathA.cost;
             Assert.AreEqual(invested, t.Invested);
             int before = s.Economy.Credits;
             int refund = s.SellTower(t);

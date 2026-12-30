@@ -56,6 +56,7 @@ namespace Technomancer.Core
         private readonly EnemyGrid _grid;
         private readonly List<Enemy> _scratch = new List<Enemy>(64);
         private readonly List<Enemy> _scratch2 = new List<Enemy>(64);
+        private readonly List<Enemy> _beamHits = new List<Enemy>(64);
         private readonly Action<EnemyType, WavePlan> _spawnAction;
         private int _nextEnemyId = 1, _nextTowerId = 1, _nextProjectileId = 1;
 
@@ -96,6 +97,7 @@ namespace Technomancer.Core
             if (Phase == RunPhase.WaveActive) Waves.Update(dt, _spawnAction);
 
             UpdateEnemies(dt);
+            UpdateBurns(dt);
             if (Phase != RunPhase.Over)
             {
                 _grid.Rebuild(_enemies);
@@ -223,6 +225,34 @@ namespace Technomancer.Core
             }
         }
 
+        private const float BurnTickInterval = 0.5f;
+
+        /// <summary>Burns deal their damage in ticks. They ignore armor, which already applied to the hit that lit them.</summary>
+        private void UpdateBurns(float dt)
+        {
+            if (Phase == RunPhase.Over) return;
+            for (int i = 0; i < _enemies.Count; i++)
+            {
+                var e = _enemies[i];
+                if (!e.IsAlive || !e.IsBurning) continue;
+                e.BurnTickTimer += dt;
+                if (e.BurnTickTimer < BurnTickInterval) continue;
+                float elapsed = e.BurnTickTimer;
+                e.BurnTickTimer = 0f;
+                for (int k = e.Burns.Count - 1; k >= 0 && e.IsAlive; k--)
+                {
+                    var burn = e.Burns[k];
+                    var info = DamageInfo.Simple(burn.damagePerSecond * Math.Min(elapsed, burn.timeLeft));
+                    info.armorPierce = TowerStats.IgnoresArmor;
+                    info.source = burn.source;
+                    burn.timeLeft -= elapsed;
+                    if (burn.timeLeft > 1e-4f) e.Burns[k] = burn;
+                    else e.Burns.RemoveAt(k);
+                    ApplyDamage(e, info);
+                }
+            }
+        }
+
         /// <summary>Whether an enemy is on the visible field and may be targeted.</summary>
         public bool IsTargetable(Enemy e) =>
             e.IsAlive && e.Distance >= Map.EntranceDistance - e.Radius;
@@ -234,12 +264,17 @@ namespace Technomancer.Core
         public float ApplyDamage(Enemy e, in DamageInfo info)
         {
             if (e == null || !e.IsAlive) return 0f;
+            if (info.slowAmount > 0f) e.ApplySlow(info.slowAmount, info.slowDuration);
             float dmg = DamageCalculator.Compute(info, e);
             if (dmg <= 0f) return 0f;
             float applied = Math.Min(dmg, e.Health);
             e.Health -= dmg;
             e.TimeSinceHit = 0f;
-            if (info.slowAmount > 0f) e.ApplySlow(info.slowAmount, info.slowDuration);
+            if (info.burnDamagePerSecond > 0f && info.burnDuration > 0f)
+            {
+                if (!e.IsBurning) e.BurnTickTimer = 0f;
+                e.Burns.Add(new Enemy.Burn { damagePerSecond = info.burnDamagePerSecond, timeLeft = info.burnDuration, source = info.source });
+            }
             if (info.source != null) info.source.DamageDealt += applied;
             Events.RaiseEnemyDamaged(e, applied);
             if (e.Health <= 0f)
@@ -422,8 +457,9 @@ namespace Technomancer.Core
             p.Velocity = dir * s.projectileSpeed;
             p.Radius = s.projectileRadius;
             p.AoeRadius = s.aoeRadius;
-            p.AoeDamageFraction = s.aoeDamageFraction;
+            p.SplashDamage = s.splashDamage;
             p.PierceRemaining = s.pierce;
+            p.PierceFalloff = s.pierceFalloff;
             p.Lifetime = (s.range * 1.3f + 0.6f) / Math.Max(0.1f, s.projectileSpeed);
             p.IsAlive = true;
             p.HitCount = 0;
@@ -436,6 +472,8 @@ namespace Technomancer.Core
                 executeMultiplier = s.executeMultiplier,
                 slowAmount = s.slowAmount,
                 slowDuration = s.slowDuration,
+                burnDamagePerSecond = s.burnDamagePerSecond,
+                burnDuration = s.burnDuration,
                 source = t,
             };
             _projectiles.Add(p);
@@ -497,6 +535,9 @@ namespace Technomancer.Core
         /// </summary>
         private float BeamLength => 2f * (Map.Field.Width + Map.Field.Height);
 
+        private void TraceBeam(Tower t, TowerStats s) =>
+            t.BeamPointCount = BeamPath.Trace(Map.Field, t.Position, Vec2.FromAngleDegrees(t.AimAngle), s.beamReflections, BeamLength, t.BeamPoints);
+
         private void UpdateBeam(Tower t, TowerStats s, float dt, bool valid)
         {
             if (t.BeamActive)
@@ -509,8 +550,7 @@ namespace Technomancer.Core
                 }
                 else t.BeamIdleTimer += dt;
 
-                Vec2 dir = Vec2.FromAngleDegrees(t.AimAngle);
-                t.BeamEnd = t.Position + dir * BeamLength;
+                TraceBeam(t, s);
                 t.BeamTickTimer -= dt;
                 int guard = 0;
                 while (t.BeamTickTimer <= 0f && guard++ < 8)
@@ -530,7 +570,7 @@ namespace Technomancer.Core
                 t.BeamTimer = s.beamDuration;
                 t.BeamTickTimer = 0f;
                 t.BeamIdleTimer = 0f;
-                t.BeamEnd = t.Position + Vec2.FromAngleDegrees(t.AimAngle) * BeamLength;
+                TraceBeam(t, s);
                 t.TimeSinceFire = 0f;
                 Events.RaiseBeamStarted(t);
                 Events.RaiseTowerFired(t);
@@ -539,10 +579,7 @@ namespace Technomancer.Core
 
         private void BeamTick(Tower t, TowerStats s)
         {
-            Vec2 a = t.Position, b = t.BeamEnd;
             float halfWidth = s.beamWidth * 0.5f;
-            _scratch2.Clear();
-            _grid.QueryBox(a, b, halfWidth, _scratch2);
             var info = new DamageInfo
             {
                 amount = s.damage * s.beamTickInterval,
@@ -551,12 +588,21 @@ namespace Technomancer.Core
                 executeMultiplier = 1f,
                 source = t,
             };
-            for (int k = 0; k < _scratch2.Count; k++)
+            // Collect first, so that an enemy near a bounce or on two legs of the beam is hit once.
+            _beamHits.Clear();
+            for (int leg = 1; leg < t.BeamPointCount; leg++)
             {
-                var e = _scratch2[k];
-                if (!IsTargetable(e)) continue;
-                if (MathUtil.DistancePointSegment(e.Position, a, b) <= halfWidth + e.Radius) ApplyDamage(e, info);
+                Vec2 a = t.BeamPoints[leg - 1], b = t.BeamPoints[leg];
+                _scratch2.Clear();
+                _grid.QueryBox(a, b, halfWidth, _scratch2);
+                for (int k = 0; k < _scratch2.Count; k++)
+                {
+                    var e = _scratch2[k];
+                    if (!IsTargetable(e) || _beamHits.Contains(e)) continue;
+                    if (MathUtil.DistancePointSegment(e.Position, a, b) <= halfWidth + e.Radius) _beamHits.Add(e);
+                }
             }
+            for (int k = 0; k < _beamHits.Count; k++) ApplyDamage(_beamHits[k], info);
         }
 
         private void StopBeam(Tower t)
@@ -605,8 +651,9 @@ namespace Technomancer.Core
                         p.IsAlive = false;
                         break;
                     }
+                    var damage = p.NextHitDamage();
                     p.RecordHit(hit.Id);
-                    ApplyDamage(hit, p.Damage);
+                    ApplyDamage(hit, damage);
                     Events.RaiseProjectileImpact(impact, 0f, p.SourceType);
                     if (p.PierceRemaining > 0) p.PierceRemaining--;
                     else { p.IsAlive = false; p.Position = impact; }
@@ -623,11 +670,13 @@ namespace Technomancer.Core
         private void Explode(Projectile p, Enemy direct, Vec2 at)
         {
             p.Position = at;
-            ApplyDamage(direct, p.Damage);
+            var hit = p.Damage;
+            hit.amount += p.SplashDamage;
+            ApplyDamage(direct, hit);
             _scratch2.Clear();
             _grid.QueryCircle(at, p.AoeRadius, _scratch2);
             var splash = p.Damage;
-            splash.amount *= p.AoeDamageFraction;
+            splash.amount = p.SplashDamage;
             for (int k = 0; k < _scratch2.Count; k++)
             {
                 var e = _scratch2[k];

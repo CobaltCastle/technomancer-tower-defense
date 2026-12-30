@@ -44,6 +44,16 @@ namespace Technomancer.Tests
             for (int i = 0; i < steps; i++) s.Tick(Dt);
         }
 
+        /// <summary>Buys upgrades up to a level; <paramref name="path"/> is chosen at level 3.</summary>
+        public static void UpgradeTo(GameSession s, Tower t, int level, Specialization path = Specialization.PathA)
+        {
+            while (t.Level < level)
+            {
+                var r = s.TryUpgradeTower(t, t.Level == UpgradeManager.MaxLevel - 1 ? path : Specialization.None);
+                if (r != UpgradeResult.Success) throw new InvalidOperationException("Upgrade failed: " + r);
+            }
+        }
+
         /// <summary>Finds a buildable position whose distance to a road point is within [min, max].</summary>
         public static Vec2 SpotNearRoadPoint(GameSession s, Vec2 roadPoint, float maxDistance)
         {
@@ -65,7 +75,7 @@ namespace Technomancer.Tests
         public static Tower BuildNear(GameSession s, TowerType type, float roadDistance, out Vec2 roadPoint)
         {
             var map = s.Map;
-            float range = s.Config.Tower(type).range;
+            float range = s.Config.Tower(type).stats.range;
             for (float offset = 0f; offset < 20f; offset += 0.5f)
             {
                 foreach (float sign in new[] { 1f, -1f })

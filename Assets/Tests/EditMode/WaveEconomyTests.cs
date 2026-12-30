@@ -149,9 +149,9 @@ namespace Technomancer.Tests
             Vec2 spot = MapGenerationTests.FindBuildable(s);
             Assert.AreEqual(BuildResult.InsufficientCredits, s.TryBuildTower(TowerType.Sniper, spot, out _));
             Assert.AreEqual(60, s.Economy.Credits);
-            Assert.AreEqual(BuildResult.InvalidPlacement, s.TryBuildTower(TowerType.MachineGun, s.Map.Road.Sample(10f), out _));
-            Assert.AreEqual(BuildResult.Success, s.TryBuildTower(TowerType.MachineGun, spot, out _));
-            Assert.AreEqual(60 - cfg.Tower(TowerType.MachineGun).cost, s.Economy.Credits);
+            Assert.AreEqual(BuildResult.InvalidPlacement, s.TryBuildTower(TowerType.Autocannon, s.Map.Road.Sample(10f), out _));
+            Assert.AreEqual(BuildResult.Success, s.TryBuildTower(TowerType.Autocannon, spot, out _));
+            Assert.AreEqual(60 - cfg.Tower(TowerType.Autocannon).cost, s.Economy.Credits);
         }
 
         [Test]

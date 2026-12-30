@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Technomancer.Core;
 using UnityEngine;
 
@@ -13,8 +14,10 @@ namespace Technomancer.Game
         private Tower _tower;
         private MapSettings _map;
         private MeshRenderer _base, _glyph, _head, _emblem, _range, _select;
-        // One glow and one core line per beam; a laser fires one beam per level.
-        private LineRenderer[] _beamGlows, _beamCores;
+        // One glow and one core line per straight leg of each beam, created when first needed.
+        // A laser fires one beam per level, and each reflection adds a leg.
+        private readonly List<LineRenderer> _beamGlows = new List<LineRenderer>(), _beamCores = new List<LineRenderer>();
+        private Vec2[] _beamPoints;
         private Color _color;
         private float _glyphAngle, _headSpin;
         private bool _selected, _showRange;
@@ -55,16 +58,7 @@ namespace Technomancer.Game
             _select.enabled = false;
             _range.enabled = false;
 
-            if (t.Mode == AttackMode.Beam)
-            {
-                _beamGlows = new LineRenderer[UpgradeManager.MaxLevel];
-                _beamCores = new LineRenderer[UpgradeManager.MaxLevel];
-                for (int i = 0; i < _beamGlows.Length; i++)
-                {
-                    _beamGlows[i] = CreateBeam("BeamGlow", SortOrder.Beam);
-                    _beamCores[i] = CreateBeam("BeamCore", SortOrder.Beam + 1);
-                }
-            }
+            if (t.Mode == AttackMode.Beam) _beamPoints = new Vec2[BeamPath.MaxPoints];
             Refresh();
         }
 
@@ -136,7 +130,7 @@ namespace Technomancer.Game
                     _head.transform.localRotation = Quaternion.Euler(0f, 0f, _headSpin);
                     _head.transform.localScale = new Vector3(s, s, 1f);
                     break;
-                case TowerType.MachineGun:
+                case TowerType.Autocannon:
                     _head.transform.localRotation = Quaternion.Euler(0f, 0f, aim);
                     _head.transform.localPosition = -dir * 0.027f * _k * kick;
                     break;
@@ -149,7 +143,7 @@ namespace Technomancer.Game
             if (_emblem.enabled) _emblem.transform.localRotation = Quaternion.Euler(0f, 0f, time * (t.Specialization == Specialization.PathA ? 50f : -40f));
             if (_select.enabled) _select.transform.localRotation = Quaternion.Euler(0f, 0f, time * 30f);
 
-            if (_beamGlows != null) SyncBeams(time, dir);
+            if (_beamPoints != null) SyncBeams(time, dir);
         }
 
         private void SyncBeams(float time, Vector3 dir)
@@ -160,19 +154,28 @@ namespace Technomancer.Game
             // The beams spread over the width that takes damage, but never so close that they merge into one.
             float gap = lanes > 1 ? Mathf.Max(_map.towerRadius * 0.225f, t.Stats.beamWidth * 0.8f / (lanes - 1)) : 0f;
             Color color = Color.Lerp(Palette.LaserDark.ToColor(), Palette.LaserLight.ToColor(), 0.5f + 0.5f * Mathf.Sin(time * colorCyclesPerSecond * 2f * Mathf.PI));
-            Vector3 side = new Vector3(-dir.y, dir.x, 0f);
-            for (int i = 0; i < _beamGlows.Length; i++)
+            Vec2 aim = new Vec2(dir.x, dir.y), side = new Vec2(-dir.y, dir.x);
+            var field = new Rect2(0f, 0f, _map.fieldWidth, _map.fieldHeight);
+            int used = 0;
+            for (int i = 0; t.BeamActive && i < lanes; i++)
             {
-                LineRenderer glow = _beamGlows[i], core = _beamCores[i];
-                bool on = t.BeamActive && i < lanes;
-                if (glow.enabled != on) { glow.enabled = on; core.enabled = on; }
-                if (!on) continue;
-                Vector3 offset = side * ((i - (lanes - 1) * 0.5f) * gap);
-                Vector3 a = t.Position.ToV3() + dir * (_map.towerRadius * 0.9f) + offset;
-                Vector3 b = t.BeamEnd.ToV3() + offset;
-                SetBeam(glow, a, b, glowWidth, color.WithAlpha(0.3f));
-                SetBeam(core, a, b, coreWidth, color);
+                // Each beam bounces on its own, so that the beams stay parallel and end at the same edges.
+                Vec2 start = t.Position + aim * (_map.towerRadius * 0.9f) + side * ((i - (lanes - 1) * 0.5f) * gap);
+                int points = BeamPath.Trace(field, start, aim, t.Stats.beamReflections, 2f * (_map.fieldWidth + _map.fieldHeight), _beamPoints);
+                for (int leg = 1; leg < points; leg++, used++)
+                {
+                    if (used == _beamGlows.Count)
+                    {
+                        _beamGlows.Add(CreateBeam("BeamGlow", SortOrder.Beam));
+                        _beamCores.Add(CreateBeam("BeamCore", SortOrder.Beam + 1));
+                    }
+                    Vector3 a = _beamPoints[leg - 1].ToV3(), b = _beamPoints[leg].ToV3();
+                    SetBeam(_beamGlows[used], a, b, glowWidth, color.WithAlpha(0.3f));
+                    SetBeam(_beamCores[used], a, b, coreWidth, color);
+                    _beamGlows[used].enabled = _beamCores[used].enabled = true;
+                }
             }
+            for (int i = used; i < _beamGlows.Count; i++) _beamGlows[i].enabled = _beamCores[i].enabled = false;
         }
 
         private static void SetBeam(LineRenderer lr, Vector3 a, Vector3 b, float width, Color color)

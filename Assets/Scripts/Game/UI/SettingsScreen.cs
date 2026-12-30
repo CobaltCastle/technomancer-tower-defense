@@ -29,14 +29,14 @@ namespace Technomancer.Game
 
             _sfxLabel = new UILabel(R, "SOUND EFFECTS", S(42f), UIColors.White, TextAnchor.MiddleLeft, false, 6);
             _sfxValue = new UILabel(R, "", S(40f), UIColors.Dim, TextAnchor.MiddleRight, false, 6);
-            _sfx = new UISlider(R, C(Palette.MachineGun));
+            _sfx = new UISlider(R, C(Palette.Autocannon));
             _sfx.OnChanged = v =>
             {
                 G.Settings.sfxVolume = v; G.Settings.sfxMuted = false; ApplyLive();
                 if (Time.unscaledTime - _lastSfxPreview > 0.12f) { _lastSfxPreview = Time.unscaledTime; M.Click(); }
             };
             Interactives.Add(_sfx);
-            _sfxMute = Button("MUTE", C(Palette.MachineGun), () => { G.Settings.sfxMuted = !G.Settings.sfxMuted; Commit(); }, 40f);
+            _sfxMute = Button("MUTE", C(Palette.Autocannon), () => { G.Settings.sfxMuted = !G.Settings.sfxMuted; Commit(); }, 40f);
 
             _rangesLabel = new UILabel(R, "SHOW ALL TOWER RANGES", S(40f), UIColors.White, TextAnchor.MiddleLeft, false, 6);
             _ranges = Button("OFF", C(Palette.Sniper), () => { G.Settings.showAllRanges = !G.Settings.showAllRanges; Commit(); }, 40f);

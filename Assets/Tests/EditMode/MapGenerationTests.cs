@@ -393,7 +393,7 @@ namespace Technomancer.Tests
             // Find a valid spot, build, and verify overlap rejection.
             Vec2 spot = FindBuildable(session);
             Assert.AreEqual(PlacementResult.Valid, session.CheckPlacement(spot));
-            Assert.AreEqual(BuildResult.Success, session.TryBuildTower(TowerType.MachineGun, spot, out _));
+            Assert.AreEqual(BuildResult.Success, session.TryBuildTower(TowerType.Autocannon, spot, out _));
             int overlapChecks = 0;
             for (int a = 0; a < 12; a++)
             {
@@ -424,7 +424,7 @@ namespace Technomancer.Tests
             var session = new GameSession(cfg, 42);
             Assert.AreEqual(cfg.map.roadWidth * 0.5f + r, session.Placement.MinRoadDistance, 1e-5f);
             Vec2 spot = FindBuildable(session);
-            session.TryBuildTower(TowerType.MachineGun, spot, out _);
+            session.TryBuildTower(TowerType.Autocannon, spot, out _);
             int touching = 0;
             for (int a = 0; a < 72; a++)
             {

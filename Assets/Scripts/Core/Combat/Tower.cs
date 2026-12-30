@@ -1,30 +1,61 @@
+using System;
+
 namespace Technomancer.Core
 {
-    /// <summary>Effective (post-upgrade) combat statistics of a tower.</summary>
+    /// <summary>Combat statistics of a tower at one level.</summary>
+    [Serializable]
     public struct TowerStats
     {
+        /// <summary>Armor pierce of attacks that ignore armor completely.</summary>
+        public const float IgnoresArmor = 1000f;
+
+        /// <summary>Direct damage per projectile, per pulse, or per second for beams. 0 for towers that only slow.</summary>
         public float damage;
+        /// <summary>Targeting / effect radius in world units.</summary>
         public float range;
+        /// <summary>Seconds between bursts (or between shots when shotsPerBurst == 1, or between beams/pulses).</summary>
         public float cooldown;
         public int shotsPerBurst;
+        /// <summary>Seconds between shots inside a burst.</summary>
         public float shotInterval;
         public float projectileSpeed;
         public float projectileRadius;
+        /// <summary>Radius of the explosion on impact. 0 for shots that do not explode.</summary>
         public float aoeRadius;
-        public float aoeDamageFraction;
+        /// <summary>Damage to every enemy in the explosion. The enemy that was hit takes it on top of the direct damage.</summary>
+        public float splashDamage;
+        /// <summary>Additional enemies a projectile passes through.</summary>
         public int pierce;
+        /// <summary>Fraction of the damage dealt to the 2nd, 3rd... enemy in the shot's path. Enemies past the end take full damage.</summary>
+        public float[] pierceFalloff;
         public float armorPierce;
+        /// <summary>Each hit starts its own burn, so burns stack. Burns ignore armor.</summary>
+        public float burnDamagePerSecond;
+        public float burnDuration;
         public float beamDuration;
         public float beamWidth;
         public float beamTickInterval;
+        /// <summary>How many times the beam bounces off the edges of the battlefield.</summary>
+        public int beamReflections;
+        /// <summary>Fractional movement slow applied to hit enemies (0..0.9).</summary>
         public float slowAmount;
         public float slowDuration;
+        /// <summary>Enemies at or below this health fraction take executeMultiplier damage.</summary>
         public float executeThreshold;
         public float executeMultiplier;
+        /// <summary>Degrees per second the turret head can rotate. 0 = instant.</summary>
         public float turnSpeed;
+        /// <summary>Maximum aim error in degrees before the tower will fire.</summary>
         public float aimTolerance;
 
-        /// <summary>Rough sustained single-target damage per second, for UI comparisons.</summary>
+        public TowerStats Clone()
+        {
+            var c = this;
+            c.pierceFalloff = (float[])pierceFalloff?.Clone();
+            return c;
+        }
+
+        /// <summary>Rough sustained damage per second against one enemy, with burns at their full stack.</summary>
         public float EstimatedDps(AttackMode mode)
         {
             switch (mode)
@@ -35,7 +66,7 @@ namespace Technomancer.Core
                     return damage / cooldown;
                 default:
                     float cycle = cooldown + shotInterval * (shotsPerBurst - 1);
-                    return damage * shotsPerBurst / cycle;
+                    return (damage + splashDamage + burnDamagePerSecond * burnDuration) * shotsPerBurst / cycle;
             }
         }
     }
@@ -50,11 +81,11 @@ namespace Technomancer.Core
         public Vec2 Position { get; internal set; }
 
         /// <summary>
-        /// How many bullets, missiles or beams are drawn side by side for each attack: one per level.
+        /// How many bullets or beams are drawn side by side for each attack: one per level.
         /// Purely visual. Together they are one attack that deals <see cref="TowerStats.damage"/> once.
         /// </summary>
         public int ShotLanes =>
-            Type == TowerType.MachineGun || Type == TowerType.Burst || Type == TowerType.Laser ? Level : 1;
+            Type == TowerType.Autocannon || Type == TowerType.Laser ? Level : 1;
 
         public int Level { get; internal set; } = 1;
         public Specialization Specialization { get; internal set; }
@@ -80,7 +111,9 @@ namespace Technomancer.Core
         internal float BeamTimer;
         internal float BeamTickTimer;
         internal float BeamIdleTimer;
-        public Vec2 BeamEnd { get; internal set; }
+        /// <summary>Corners of the beam from the tower to its end, valid while <see cref="BeamActive"/>.</summary>
+        public Vec2[] BeamPoints { get; } = new Vec2[BeamPath.MaxPoints];
+        public int BeamPointCount { get; internal set; }
 
         /// <summary>Seconds since the last shot/pulse/beam start (for recoil animation).</summary>
         public float TimeSinceFire { get; internal set; } = 999f;

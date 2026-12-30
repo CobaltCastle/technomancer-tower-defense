@@ -106,7 +106,7 @@ namespace Technomancer.Core
         // Tower bases and heads
         TowerBase, TowerGlyphRing,
         HeadRailgun1, HeadRailgun2, HeadRailgun3,
-        HeadMachineGun1, HeadMachineGun2, HeadMachineGun3,
+        HeadAutocannon1, HeadAutocannon2, HeadAutocannon3,
         HeadBurst1, HeadBurst2, HeadBurst3,
         HeadThumper1, HeadThumper2, HeadThumper3,
         HeadLaser1, HeadLaser2, HeadLaser3,
@@ -114,7 +114,7 @@ namespace Technomancer.Core
         // Specialisation emblems (orbiting markers)
         EmblemPathA, EmblemPathB,
         // Projectiles
-        ProjRailgun, ProjMachineGun, ProjBurst, ProjSniper,
+        ProjRailgun, ProjAutocannon, ProjBurst, ProjSniper,
         // World
         PortalEntrance, PortalExit, Chevron, Ring, RingThin, Disc, Hexagram, Square,
         // Icons
@@ -162,7 +162,7 @@ namespace Technomancer.Core
             switch (t)
             {
                 case TowerType.Railgun: return ShapeId.HeadRailgun1;
-                case TowerType.MachineGun: return ShapeId.HeadMachineGun1;
+                case TowerType.Autocannon: return ShapeId.HeadAutocannon1;
                 case TowerType.Burst: return ShapeId.HeadBurst1;
                 case TowerType.Thumper: return ShapeId.HeadThumper1;
                 case TowerType.Laser: return ShapeId.HeadLaser1;
@@ -177,7 +177,7 @@ namespace Technomancer.Core
                 case TowerType.Railgun: return ShapeId.ProjRailgun;
                 case TowerType.Burst: return ShapeId.ProjBurst;
                 case TowerType.Sniper: return ShapeId.ProjSniper;
-                default: return ShapeId.ProjMachineGun;
+                default: return ShapeId.ProjAutocannon;
             }
         }
 
@@ -231,9 +231,9 @@ namespace Technomancer.Core
                 case ShapeId.HeadRailgun1: Railgun(d, 1); break;
                 case ShapeId.HeadRailgun2: Railgun(d, 2); break;
                 case ShapeId.HeadRailgun3: Railgun(d, 3); break;
-                case ShapeId.HeadMachineGun1: MachineGun(d, 1); break;
-                case ShapeId.HeadMachineGun2: MachineGun(d, 2); break;
-                case ShapeId.HeadMachineGun3: MachineGun(d, 3); break;
+                case ShapeId.HeadAutocannon1: Autocannon(d, 1); break;
+                case ShapeId.HeadAutocannon2: Autocannon(d, 2); break;
+                case ShapeId.HeadAutocannon3: Autocannon(d, 3); break;
                 case ShapeId.HeadBurst1: Burst(d, 1); break;
                 case ShapeId.HeadBurst2: Burst(d, 2); break;
                 case ShapeId.HeadBurst3: Burst(d, 3); break;
@@ -259,7 +259,7 @@ namespace Technomancer.Core
                 case ShapeId.ProjRailgun: // arrowhead with a notched back
                     d.Path(true, 0.8f, 0.4f, V(0.6f, 0f), V(-0.45f, 0.42f), V(-0.2f, 0f), V(-0.45f, -0.42f)).Filled(0.75f);
                     break;
-                case ShapeId.ProjMachineGun: // sphere
+                case ShapeId.ProjAutocannon: // sphere
                     d.Circle(0.3f, 0.6f, 0f, 16);
                     d.Disc(0.3f, 1f);
                     break;
@@ -375,16 +375,16 @@ namespace Technomancer.Core
         // Each tower head is a constellation: stars joined by thin links. Every level adds stars.
 
         private const float LinkWidth = 0.6f;
-        /// <summary>Distance between Machine Gun barrels, relative to the tower radius.</summary>
-        public const float MachineGunBarrelSpacing = 0.42f;
+        /// <summary>Distance between Autocannon barrels, relative to the tower radius.</summary>
+        public const float AutocannonBarrelSpacing = 0.42f;
 
-        /// <summary>Machine Gun: one barrel per level, fanned out from a single breech star.</summary>
-        private static void MachineGun(ShapeDef d, int level)
+        /// <summary>Autocannon: one barrel per level, fanned out from a single breech star.</summary>
+        private static void Autocannon(ShapeDef d, int level)
         {
             Vec2 breech = V(-0.45f, 0f);
             for (int i = 0; i < level; i++)
             {
-                float y = (i - (level - 1) * 0.5f) * MachineGunBarrelSpacing;
+                float y = (i - (level - 1) * 0.5f) * AutocannonBarrelSpacing;
                 bool middle = level == 3 && i == 1;
                 Vec2 back = V(-0.02f, y), muzzle = V(middle ? 1f : 0.85f, y);
                 d.Path(false, LinkWidth, 0f, breech, back);

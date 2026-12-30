@@ -30,7 +30,7 @@ public static class Sim
 
     static readonly TowerType[] MixedOrder =
     {
-        TowerType.MachineGun, TowerType.Burst, TowerType.MachineGun, TowerType.Railgun, TowerType.Thumper,
+        TowerType.Autocannon, TowerType.Burst, TowerType.Autocannon, TowerType.Railgun, TowerType.Thumper,
         TowerType.Sniper, TowerType.Laser, TowerType.Burst, TowerType.Railgun, TowerType.Sniper, TowerType.Thumper, TowerType.Laser,
     };
 
@@ -80,13 +80,13 @@ public static class Sim
                     foreach (var t in candidates)
                     {
                         if (!paths.TryGetValue(t, out var p)) { p = rng.Chance(0.5f) ? Specialization.PathA : Specialization.PathB; paths[t] = p; }
-                        if (s.TryUpgradeTower(t, p) == UpgradeResult.Success) { upgraded = true; break; }
+                        if (s.TryUpgradeTower(t, t.Level == 1 ? Specialization.None : p) == UpgradeResult.Success) { upgraded = true; break; }
                     }
                     if (upgraded) continue;
                 }
                 var def = cfg.Tower(next);
                 if (s.Economy.Credits < def.cost) return;
-                var cov = Coverage(def.range);
+                var cov = Coverage(def.stats.range);
                 int best = -1; float bestScore = 0;
                 for (int i = 0; i < spots.Count; i++)
                 {

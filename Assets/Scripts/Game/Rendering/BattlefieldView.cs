@@ -171,7 +171,7 @@ namespace Technomancer.Game
         private void OnTowerFired(Tower t)
         {
             if (t.Mode != AttackMode.Projectile) return;
-            float size = t.Type == TowerType.MachineGun ? 0.15f : 0.26f;
+            float size = t.Type == TowerType.Autocannon ? 0.15f : 0.26f;
             Vec2 muzzle = t.Position + Vec2.FromAngleDegrees(t.AimAngle) * (_session.Config.map.towerRadius * 1.1f);
             Effects.Muzzle(muzzle, Palette.ForShot(t.Type).ToColor(), size);
         }

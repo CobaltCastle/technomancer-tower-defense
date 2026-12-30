@@ -16,7 +16,7 @@ namespace Technomancer.Core
             switch (id)
             {
                 case SoundId.Railgun: return Railgun(sampleRate, noise);
-                case SoundId.MachineGun: return MachineGun(sampleRate, noise);
+                case SoundId.Autocannon: return Autocannon(sampleRate, noise);
                 case SoundId.Burst: return BurstShot(sampleRate, noise);
                 case SoundId.Thumper: return Thump(sampleRate, noise);
                 case SoundId.Laser: return LaserHum(sampleRate, noise);
@@ -82,7 +82,7 @@ namespace Technomancer.Core
             return b;
         }
 
-        private static float[] MachineGun(int sr, Rng n)
+        private static float[] Autocannon(int sr, Rng n)
         {
             var b = Buffer(sr, 0.07f);
             float phase = 0f, hp = 0f, prev = 0f;
