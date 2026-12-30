@@ -13,5 +13,6 @@ First complete version.
 - Procedurally synthesized synthwave soundtrack and sound effects, with separate music and SFX volume and mute
 - App icon: a constellation tower on a rune-ringed summoning circle (vector source in docs/app-icon.svg)
 - Neon vector rendering, particle effects, and portrait UI scaled to any aspect ratio and safe area
+- Large, heavy text on every screen, which wraps or shrinks to fit instead of overlapping
 - Checksummed save file with backup recovery; scores and statistics can be reset
 - Fully offline, with no ads, purchases, accounts or tracking
