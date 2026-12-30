@@ -21,7 +21,9 @@ namespace Technomancer.EditorTools
         public const int VersionCode = 1;
         public const string ScenePath = "Assets/Scenes/Main.unity";
         public const string IconPath = "Assets/Art/AppIcon.png";
-        private const string AppliedKey = "Technomancer.ProjectSetup.Applied.v1";
+        public const string IconForegroundPath = "Assets/Art/AppIconForeground.png";
+        public const string IconBackgroundPath = "Assets/Art/AppIconBackground.png";
+        private const string AppliedKey = "Technomancer.ProjectSetup.Applied.v2";
 
         static ProjectSetup()
         {
@@ -120,19 +122,50 @@ namespace Technomancer.EditorTools
 
         private static void ApplyIcon()
         {
-            var importer = AssetImporter.GetAtPath(IconPath) as TextureImporter;
-            if (importer == null) { Debug.LogWarning("[Technomancer] App icon not found at " + IconPath); return; }
-            if (importer.textureCompression != TextureImporterCompression.Uncompressed || importer.mipmapEnabled)
+            // The default icon covers the legacy (pre-Android 8) sizes.
+            var icon = LoadIcon(IconPath);
+            if (icon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { icon });
+            ApplyAdaptiveIcon();
+        }
+
+        /// <summary>
+        /// Sets the layered icon used since Android 8. Without one, launchers shrink the square icon
+        /// and put it inside a white circle.
+        /// </summary>
+        private static void ApplyAdaptiveIcon()
+        {
+            var background = LoadIcon(IconBackgroundPath);
+            var foreground = LoadIcon(IconForegroundPath);
+            if (background == null || foreground == null) return;
+
+            // The adaptive kind is the only one with layers. Finding it that way avoids a compile-time
+            // dependency on UnityEditor.Android, which exists only with the Android module installed.
+            bool applied = false;
+            foreach (var kind in PlayerSettings.GetSupportedIconKindsForPlatform(BuildTargetGroup.Android))
+            {
+                var icons = PlayerSettings.GetPlatformIcons(BuildTargetGroup.Android, kind);
+                if (icons.Length == 0 || icons[0].maxLayerCount < 2) continue;
+                foreach (var platformIcon in icons) platformIcon.SetTextures(background, foreground);
+                PlayerSettings.SetPlatformIcons(BuildTargetGroup.Android, kind, icons);
+                applied = true;
+            }
+            if (applied) Debug.Log("[Technomancer] Adaptive app icon applied.");
+            else Debug.LogWarning("[Technomancer] Adaptive app icon not applied; is the Android module installed?");
+        }
+
+        private static Texture2D LoadIcon(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) { Debug.LogWarning("[Technomancer] App icon not found at " + path); return null; }
+            if (importer.textureCompression != TextureImporterCompression.Uncompressed || importer.mipmapEnabled
+                || !importer.alphaIsTransparency)
             {
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true; // Keeps the foreground's glow free of dark fringes.
                 importer.SaveAndReimport();
             }
-            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
-            if (icon == null) return;
-            // The default icon is used for every Android icon size (legacy, round and adaptive
-            // fallback) unless a platform-specific override is set in Player Settings.
-            PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { icon });
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
     }
 }

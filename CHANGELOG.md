@@ -11,7 +11,8 @@ First complete version.
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses
 - Scoring, local top 10 with map seeds, and lifetime statistics including per-tower usage
 - Procedurally synthesized synthwave soundtrack and sound effects, with separate music and SFX volume and mute
-- App icon: a constellation tower on a rune-ringed summoning circle (vector source in docs/app-icon.svg)
+- App icon: a constellation tower on a rune-ringed summoning circle (vector source in docs/app-icon.svg),
+  with separate background and foreground layers so it fills the launcher's icon shape on Android 8 and later
 - Neon vector rendering, particle effects, and portrait UI scaled to any aspect ratio and safe area
 - Checksummed save file with backup recovery; scores and statistics can be reset
 - Fully offline, with no ads, purchases, accounts or tracking
