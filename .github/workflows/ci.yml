@@ -36,6 +36,11 @@ jobs:
       (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) ||
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 90
+    # A Unity Personal account has few seats: run one Unity job at a time, never cancelling one
+    # mid-build, so every seat is returned.
+    concurrency:
+      group: unity-license-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
       contents: read
     outputs:
@@ -44,19 +49,21 @@ jobs:
     env:
       IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
-      - name: Check for a Unity license
+      # Unity Personal is activated from the account itself (email and password), so no license file is needed.
+      - name: Check for Unity account secrets
         id: license
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -n "$UNITY_LICENSE" ]; then
+          if [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           elif [ "$IS_RELEASE" = "true" ]; then
-            echo "::error::A release tag needs an APK, but the UNITY_LICENSE secret is not set. See README \"Continuous integration\"."
+            echo "::error::A release tag needs an APK, but the UNITY_EMAIL and UNITY_PASSWORD secrets are not set. See README \"Continuous integration\"."
             exit 1
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::APK build skipped: add the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets to enable it. See README \"Continuous integration\"."
+            echo "::warning::APK build skipped: add the UNITY_EMAIL and UNITY_PASSWORD secrets to enable it. See README \"Continuous integration\"."
           fi
 
       - uses: actions/checkout@v4
@@ -113,9 +120,10 @@ jobs:
 
       - name: Build APK
         if: steps.license.outputs.present == 'true'
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
+        # No UNITY_LICENSE here on purpose: with only the email and password, GameCI activates a
+        # Personal seat through Unity's licensing client and returns it when the build ends.
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
