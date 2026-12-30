@@ -124,6 +124,8 @@ namespace Technomancer.Core
             /// <summary>Draw every leg length independently instead of keeping bends and runs regular.</summary>
             public bool irregular;
             public bool mustNotCross;
+            /// <summary>Range of the height of the first corner, as a fraction of the field height.</summary>
+            public float startMin = 0.65f, startMax = 0.97f;
             /// <summary>End inside the field instead of at an edge.</summary>
             public bool interiorExit;
             /// <summary>Shortest leg, as a multiple of the shortest one allowed.</summary>
@@ -220,7 +222,8 @@ namespace Technomancer.Core
             int count = rng.Range(s.minTurns, s.maxTurns + 1);
             int circle = rng.Range((225 + angle - 1) / angle, 300 / angle + 1);
             if (circle > count) return null;
-            var p = new Plan { name = "Loop", mustCross = true, irregular = angle >= 60 };
+            // The first corner is low enough for the loop to cross the first leg clear of the entrance.
+            var p = new Plan { name = "Loop", mustCross = true, irregular = angle >= 60, startMin = 0.45f, startMax = 0.75f };
             p.Bend(circle, 1);
             int side = -1;
             while (p.turns.Count < count)
@@ -278,7 +281,7 @@ namespace Technomancer.Core
             float heading = Down, minX = 0f, maxX = 0f;
             int crossings = 0;
             // The sideways position is still open: only the width of the road matters until it is complete.
-            p.Start(0f, c.h + c.outside).ToY(Down, rng.Range(0.65f, 0.97f) * c.h);
+            p.Start(0f, c.h + c.outside).ToY(Down, rng.Range(plan.startMin, plan.startMax) * c.h);
             float minY = pts[1].y, maxY = minY;
             for (int t = 0; t < plan.turns.Count - 1; t++)
             {
@@ -352,7 +355,8 @@ namespace Technomancer.Core
             var p = new PatternResult { name = "Spiral", exitIsInterior = true };
             float l = rng.Range(0f, 0.05f) * c.w, r = rng.Range(0.95f, 1f) * c.w;
             float b = rng.Range(0f, 0.05f) * c.h, t = rng.Range(0.9f, 0.97f) * c.h;
-            float gx = rng.Range(0.19f, 0.25f) * c.w, gy = rng.Range(0.14f, 0.2f) * c.h;
+            // A tower fits between the rings.
+            float gx = rng.Range(0.225f, 0.25f) * c.w, gy = rng.Range(0.145f, 0.2f) * c.h;
             var full = new PatternResult().Start(l, c.h + c.outside)
                 .ToY(Down, b).ToX(Right, r).ToY(Up, t).ToX(Left, l + gx).ToY(Down, b + gy).ToX(Right, r - gx)
                 .ToY(Up, t - gy).ToX(Left, l + 2f * gx).ToY(Down, MathUtil.Lerp(b + 2f * gy, t - gy - 1.5f, rng.NextFloat())).waypoints;

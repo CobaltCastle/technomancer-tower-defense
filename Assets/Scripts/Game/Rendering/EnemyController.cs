@@ -14,8 +14,8 @@ namespace Technomancer.Game
         private Enemy _enemy;
         private float _baseScale;
         private float _spin;
-        private const float BarWidth = 0.37f;
-        private const float BarHeight = 0.05f;
+        private const float BarWidth = 0.58f;
+        private const float BarHeight = 0.08f;
 
         public Enemy Enemy => _enemy;
 
@@ -38,13 +38,13 @@ namespace Technomancer.Game
             Color color = Palette.ForEnemy(e.Type).ToColor();
             float r = e.Radius;
             ShapeId shape = ShapeLibrary.ForEnemy(e.Type);
-            _normalMesh = ShapeMeshCache.Get(shape, color, r, 0.03f, 0.067f);
-            _flashMesh = ShapeMeshCache.Get(shape, Color.white, r * 1.05f, 0.04f, 0.094f, 0.8f, 0.8f);
+            _normalMesh = ShapeMeshCache.Get(shape, color, r, 0.047f, 0.105f);
+            _flashMesh = ShapeMeshCache.Get(shape, Color.white, r * 1.05f, 0.063f, 0.148f, 0.8f, 0.8f);
             MeshObject.SetMesh(_body, _normalMesh);
             MeshObject.SetMesh(_barFill, QuadMeshes.Get(color.WithAlpha(0.95f)));
             _baseScale = 1f;
             _spin = Random.value * 360f;
-            float barY = r + 0.1f;
+            float barY = r + 0.16f;
             _barBack.transform.localPosition = new Vector3(-BarWidth * 0.5f, barY, 0f);
             _barBack.transform.localScale = new Vector3(BarWidth, BarHeight, 1f);
             _barFill.transform.localPosition = new Vector3(-BarWidth * 0.5f, barY, 0f);

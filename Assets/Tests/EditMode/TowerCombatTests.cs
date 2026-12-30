@@ -183,7 +183,7 @@ namespace Technomancer.Tests
             var s = Setup(TowerType.Burst, out var t, out float d);
             var a = s.DebugSpawn(EnemyType.Standard, d);
             var b = s.DebugSpawn(EnemyType.Standard, d + 0.3f);  // inside the blast
-            var far = s.DebugSpawn(EnemyType.Standard, d + 4f); // outside AOE
+            var far = s.DebugSpawn(EnemyType.Standard, d - 4f); // outside AOE, and never the first target
             float farHealth = far.Health;
             TestUtil.Run(s, 1.2f);
             Assert.Less(a.Health, a.MaxHealth);

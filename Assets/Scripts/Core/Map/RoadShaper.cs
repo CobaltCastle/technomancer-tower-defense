@@ -71,10 +71,11 @@ namespace Technomancer.Core
             for (int i = 0; i < legs; i++)
                 for (int j = Math.Max(i + 2, firstNewLeg); j < legs; j++)
                 {
-                    if (walked[j] - walked[i + 1] < bend) continue;
                     // Most legs are far apart, which their first points and lengths already show.
                     float reach = s.minSectionSeparation + walked[i + 1] - walked[i] + walked[j + 1] - walked[j];
                     if (Vec2.SqrDistance(pts[i], pts[j]) > reach * reach) continue;
+                    if (TooCloseSideBySide(pts[i], pts[i + 1], pts[j], pts[j + 1], s.roadWidth + 2f * s.towerRadius)) return false;
+                    if (walked[j] - walked[i + 1] < bend) continue;
                     if (MathUtil.SegmentSegmentDistance(pts[i], pts[i + 1], pts[j], pts[j + 1]) >= s.minSectionSeparation) continue;
                     bool atCrossing = false;
                     foreach (Vec2 x in crossings)
@@ -83,6 +84,19 @@ namespace Technomancer.Core
                     if (!atCrossing) return false;
                 }
             return true;
+        }
+
+        /// <summary>
+        /// Whether two legs run parallel (within 3 degrees) next to each other with less than the given distance between
+        /// their centre lines. This holds even along bends and around crossings, so a tower always fits in between.
+        /// </summary>
+        private static bool TooCloseSideBySide(Vec2 a, Vec2 b, Vec2 c, Vec2 d, float distance)
+        {
+            Vec2 along = (b - a).Normalized;
+            if (Math.Abs(Vec2.Cross(along, (d - c).Normalized)) > 0.053f) return false;
+            float from = Vec2.Dot(c - a, along), to = Vec2.Dot(d - a, along);
+            bool beside = Math.Min(Vec2.Distance(a, b), Math.Max(from, to)) - Math.Max(0f, Math.Min(from, to)) > 0.05f;
+            return beside && Math.Abs(Vec2.Cross(along, c - a)) < distance;
         }
 
         private static float AcuteAngle(Vec2 u, Vec2 v)

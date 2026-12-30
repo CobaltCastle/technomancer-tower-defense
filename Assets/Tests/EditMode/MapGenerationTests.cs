@@ -78,8 +78,8 @@ namespace Technomancer.Tests
         public void EveryTurnOnAPatternMapUsesTheSameAllowedAngle()
         {
             var cfg = Cfg;
-            Assert.AreEqual(8, cfg.map.minTurns);
-            Assert.AreEqual(16, cfg.map.maxTurns);
+            Assert.AreEqual(6, cfg.map.minTurns);
+            Assert.AreEqual(12, cfg.map.maxTurns);
             var gen = new MapGenerator(cfg.map);
             var angles = new HashSet<int>();
             var counts = new HashSet<int>();
@@ -87,7 +87,7 @@ namespace Technomancer.Tests
             {
                 var map = gen.Generate(seed);
                 if (map.IsShape) continue;
-                Assert.That(map.TurnCount, Is.InRange(8, 16), "seed " + seed);
+                Assert.That(map.TurnCount, Is.InRange(6, 12), "seed " + seed);
                 counts.Add(map.TurnCount);
                 // Measure the turns on the road that enemies follow, not only on the stored corners.
                 var road = map.Road;
@@ -104,7 +104,7 @@ namespace Technomancer.Tests
                 angles.Add(map.TurnAngle);
             }
             CollectionAssert.AreEquivalent(new[] { 30, 60, 75, 90 }, angles);
-            Assert.AreEqual(9, counts.Count, "every turn count from 8 to 16 should occur");
+            Assert.AreEqual(7, counts.Count, "every turn count from 6 to 12 should occur");
         }
 
         [Test]
@@ -124,6 +124,39 @@ namespace Technomancer.Tests
             Assert.Less(good, 300, "some plain maps are kept for variety");
             Assert.Greater(sharp, 130);
             Assert.Greater(crossing, 120);
+        }
+
+        [Test]
+        public void RoadsAreAsWideAsTowers()
+        {
+            var settings = Cfg.map;
+            Assert.AreEqual(2f * settings.towerRadius, settings.roadWidth, 1e-4f);
+        }
+
+        [Test]
+        public void ATowerFitsBetweenParallelRoads()
+        {
+            var settings = Cfg.map;
+            float needed = settings.roadWidth + 2f * settings.towerRadius;
+            Assert.Greater(settings.minSectionSeparation, needed);
+            var gen = new MapGenerator(settings);
+            for (int seed = 1; seed <= 500; seed++)
+            {
+                var map = gen.Generate(seed);
+                var pts = map.Waypoints;
+                for (int i = 0; i < pts.Count - 1; i++)
+                    for (int j = i + 2; j < pts.Count - 1; j++)
+                    {
+                        Vec2 along = (pts[i + 1] - pts[i]).Normalized, other = (pts[j + 1] - pts[j]).Normalized;
+                        if (Math.Abs(Vec2.Cross(along, other)) > 0.05f) continue; // more than 3 degrees apart
+                        // Only stretches that lie side by side count, not legs that follow each other.
+                        float a = Vec2.Dot(pts[j] - pts[i], along), b = Vec2.Dot(pts[j + 1] - pts[i], along);
+                        float beside = Math.Min(Vec2.Distance(pts[i], pts[i + 1]), Math.Max(a, b)) - Math.Max(0f, Math.Min(a, b));
+                        if (beside < 0.1f) continue;
+                        float gap = Math.Abs(Vec2.Cross(along, pts[j] - pts[i]));
+                        Assert.GreaterOrEqual(gap, needed - 0.01f, "seed " + seed + " " + map.PatternName + " legs " + i + " and " + j);
+                    }
+            }
         }
 
         [Test]
@@ -178,9 +211,9 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void LoopsHaveThreeToSevenLoops()
+        public void LoopsHaveThreeToFiveLoops()
         {
-            CollectionAssert.AreEquivalent(new[] { 3, 4, 5, 6, 7 }, CountsOf("Loops", map => map.CrossingCount));
+            CollectionAssert.AreEquivalent(new[] { 3, 4, 5 }, CountsOf("Loops", map => map.CrossingCount));
         }
 
         [Test]
@@ -256,9 +289,9 @@ namespace Technomancer.Tests
         public void ShapeRoadsThatRunTooCloseAreRejected()
         {
             var settings = Cfg.map;
-            var apart = new List<Vec2> { new Vec2(0f, 0f), new Vec2(8f, 0f), new Vec2(8f, 2f), new Vec2(0f, 2f) };
+            var apart = new List<Vec2> { new Vec2(0f, 0f), new Vec2(8f, 0f), new Vec2(8f, 2.5f), new Vec2(0f, 2.5f) };
             Assert.IsTrue(RoadShaper.ShapeSectionsClear(apart, settings));
-            var close = new List<Vec2> { new Vec2(0f, 0f), new Vec2(8f, 0f), new Vec2(8f, 2f), new Vec2(0f, 0.6f) };
+            var close = new List<Vec2> { new Vec2(0f, 0f), new Vec2(8f, 0f), new Vec2(8f, 2.5f), new Vec2(0f, 0.6f) };
             Assert.IsFalse(RoadShaper.ShapeSectionsClear(close, settings));
         }
 

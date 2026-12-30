@@ -173,8 +173,8 @@ namespace Technomancer.Game
         public void Escape(Vec2 at)
         {
             Color c = Palette.CoreSparks.ToColor();
-            Sparks(at, c, 0.6f, 2.4f, 0.1f, 110);
-            Emit(_glows, at.ToV3(), Vector3.zero, 2f, 0.35f, c.WithAlpha(0.7f));
+            Sparks(at, c, 0.9f, 2.7f, 0.1f, 110);
+            Emit(_glows, at.ToV3(), Vector3.zero, 2.6f, 0.35f, c.WithAlpha(0.7f));
         }
 
         public void WaveStart(Vec2 at)
