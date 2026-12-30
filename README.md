@@ -133,29 +133,31 @@ Repository secrets (**Settings → Secrets and variables → Actions**):
 
 | Secret | Purpose |
 |---|---|
-| `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD` | Required for the APK build. Get the license file with GameCI's [activation guide](https://game.ci/docs/github/activation). Without them the build is skipped with a warning (and a tag build fails). |
+| `UNITY_EMAIL`, `UNITY_PASSWORD` | Required for the APK build: the login of the Unity account CI uses. Without them the build is skipped with a warning (and a tag build fails). |
 | `ANDROID_KEYSTORE_BASE64` | Optional release keystore, base64-encoded (`base64 -w0 release.keystore`). Without it the APK is signed with the debug key. |
 | `ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS` | Passwords and alias for that keystore. |
 
 #### Setting up a free Unity Personal license
 
-This is a one-time step. No renewal workflow is needed: on every build GameCI reads the license serial from
-`UNITY_LICENSE` and activates a fresh seat with `UNITY_EMAIL` and `UNITY_PASSWORD`, so the file going stale
-doesn't stop CI. (Unity no longer supports the old manual `.alf` to `.ulf` activation for Personal licenses,
-and GameCI has deprecated its `unity-request-activation-file` action.)
+No license file is needed. On every build, GameCI signs in with `UNITY_EMAIL` and `UNITY_PASSWORD`,
+activates a Unity Personal seat through Unity's licensing client, and returns the seat when the build ends.
+Nothing has to be renewed. (Newer Unity Hub versions no longer write a `Unity_lic.ulf` file, and Unity has
+removed manual license activation for Personal seats, so don't set `UNITY_LICENSE`: GameCI would try that
+file first.)
 
-1. Install [Unity Hub](https://unity.com/download) and sign in with the Unity account CI should use.
-2. In Unity Hub, open **Preferences → Licenses → Add → Get a free personal license**.
-3. Find the license file (the folders are hidden). It works on any OS and Unity version:
-   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
-   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
-   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
-4. Add the repository secrets `UNITY_LICENSE` (the whole contents of that file), `UNITY_EMAIL` and `UNITY_PASSWORD`.
-5. Sign out of Unity Hub on that machine, which returns the Personal seat.
-6. Start **Actions → CI → Run workflow** on `main` and check that the `TechnomancerTD-Android-apk` artifact appears.
+1. Use a Unity account that signs in with an email and password. An account that signs in with Google, Apple
+   or Facebook has no password; set one at [id.unity.com](https://id.unity.com), or create a separate account for CI.
+2. Turn off two-factor authentication for that account. A build can't answer a verification code, so a
+   dedicated CI-only Unity account is the safest choice.
+3. Make sure the account has accepted the Unity Personal license once, for example by signing in to Unity Hub
+   and choosing **Preferences → Licenses → Add → Get a free personal license**. Then sign out of Unity Hub
+   so that machine doesn't hold the seat.
+4. Add the repository secrets `UNITY_EMAIL` and `UNITY_PASSWORD`.
+5. Start **Actions → CI → Run workflow** on `main` and check that the `TechnomancerTD-Android-apk` artifact appears.
 
-The command-line activation used in CI may not get past two-factor sign-in. If the account uses an authenticator
-app and activation fails, use a separate Unity account for CI without it.
+If activation fails, the build log says why: wrong password, a two-factor or new-device check (Unity may email
+a confirmation the first time it sees a GitHub runner), or no free seat. A seat leaked by a killed job can be
+released at [id.unity.com](https://id.unity.com).
 
 ## Tuning
 
