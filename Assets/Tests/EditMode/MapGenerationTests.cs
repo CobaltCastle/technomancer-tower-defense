@@ -66,8 +66,10 @@ namespace Technomancer.Tests
                 Assert.IsFalse(map.Field.Contains(road.Start), "entrance must start off-screen");
                 for (int i = 1; i < road.PointCount; i++)
                     Assert.LessOrEqual(Vec2.Distance(road.Point(i - 1), road.Point(i)), MapGenerator.SampleSpacing * 1.6f);
-                if (map.ExitIsInterior) Assert.IsTrue(map.Field.Contains(road.End));
-                else Assert.IsFalse(map.Field.Contains(road.End));
+                Assert.IsTrue(map.Field.Contains(road.End), "the road must end at the core, not run on off-screen");
+                Assert.AreEqual(road.End, map.Exit);
+                Assert.AreEqual(road.Length, map.ExitDistance);
+                if (!map.ExitIsInterior) Assert.IsFalse(map.Field.Inset(0.01f).Contains(road.End), "edge exits lie on the border");
                 Assert.Less(map.EntranceDistance, map.ExitDistance);
             }
         }
@@ -216,7 +218,10 @@ namespace Technomancer.Tests
             {
                 var map = gen.BuildCandidate(Array.IndexOf(RoadShapes.Names, name), 0, Rng.Derive(i, 7), i, 0);
                 var pts = map.Waypoints;
-                for (int k = 0; k < pts.Count; k++)
+                // The road starts off-screen but ends at the core on the border, so its end mirrors a point on the first leg.
+                var mirroredEnd = new Vec2(settings.fieldWidth - map.Exit.x, map.Exit.y);
+                Assert.AreEqual(0f, MathUtil.DistancePointSegment(mirroredEnd, pts[0], pts[1]), 1e-3f);
+                for (int k = 1; k < pts.Count - 1; k++)
                 {
                     Vec2 other = pts[pts.Count - 1 - k];
                     Assert.AreEqual(settings.fieldWidth, pts[k].x + other.x, 1e-3f);

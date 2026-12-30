@@ -5,7 +5,7 @@ namespace Technomancer.Game
     /// <summary>Creates and caches the handful of materials used by the whole game.</summary>
     public static class MaterialLibrary
     {
-        private static Material _additive, _alpha, _particleDot, _particleRing, _particleShard;
+        private static Material _additive, _alpha, _particleDot, _particleRing, _particleShard, _particleSpark;
         private static Texture2D _dotTex, _ringTex, _shardTex;
 
         private static Shader FindShader(string name)
@@ -75,6 +75,16 @@ namespace Technomancer.Game
                     _particleShard.mainTexture = ShardTexture;
                 }
                 return _particleShard;
+            }
+        }
+
+        /// <summary>Untextured, so its particles are crisp squares.</summary>
+        public static Material ParticleSpark
+        {
+            get
+            {
+                if (_particleSpark == null) _particleSpark = new Material(FindShader("Technomancer/NeonAdditive")) { name = "ParticleSpark" };
+                return _particleSpark;
             }
         }
 

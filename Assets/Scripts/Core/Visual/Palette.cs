@@ -47,6 +47,10 @@ namespace Technomancer.Core
         public static readonly Rgba Tank = Rgba.Hex(0xFF1F4B);         // crimson
         public static readonly Rgba Armored = Rgba.Hex(0xFF8A1F);      // orange
 
+        // Explosions
+        public static readonly Rgba EnemySparks = Rgba.Hex(0x1FE0FF);  // bright cyan blue
+        public static readonly Rgba CoreSparks = Rgba.Hex(0xFF2A2A);   // red
+
         // Interface
         public static readonly Rgba Lives = Rgba.Hex(0xFF7A85);        // light red
         public static readonly Rgba Credits = Rgba.Hex(0xFFC93C);      // gold
