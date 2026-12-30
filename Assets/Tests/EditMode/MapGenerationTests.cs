@@ -412,6 +412,25 @@ namespace Technomancer.Tests
         }
 
         [Test]
+        public void TowersMayTouchTheRoadAndEachOtherButNotOverlap()
+        {
+            var cfg = Cfg;
+            float r = cfg.map.towerRadius;
+            var session = new GameSession(cfg, 42);
+            Assert.AreEqual(cfg.map.roadWidth * 0.5f + r, session.Placement.MinRoadDistance, 1e-5f);
+            Vec2 spot = FindBuildable(session);
+            session.TryBuildTower(TowerType.MachineGun, spot, out _);
+            int touching = 0;
+            for (int a = 0; a < 72; a++)
+            {
+                Vec2 dir = Vec2.FromAngleDegrees(a * 5f);
+                Assert.AreNotEqual(PlacementResult.Valid, session.CheckPlacement(spot + dir * (2f * r - 0.01f)));
+                if (session.CheckPlacement(spot + dir * (2f * r)) == PlacementResult.Valid) touching++;
+            }
+            Assert.Greater(touching, 0);
+        }
+
+        [Test]
         public void SpatialIndexMatchesBruteForceDistance()
         {
             var cfg = Cfg;

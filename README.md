@@ -53,8 +53,9 @@ turns 8 to 16 times, always by the same angle. Others are special shapes, such a
 road crosses itself, enemies always go straight on. Each one that escapes costs a life. You start with 20 lives, and the run ends when they run out. Waves are endless. Survive as long as you can
 and chase a place on your local top 10.
 
-- **Build:** tap a tower in the bottom tray, then tap a spot beside the road. The ghost turns red where
-  you can't build. Tap the ghost again or press BUILD to place it.
+- **Build:** drag a tower from the bottom tray and drop it anywhere that isn't on the road, a portal or
+  another tower. The tower floats above your finger and shows its range, and turns red where you can't build.
+  Drop it back on the tray to cancel. You can also tap a tower, tap a spot, then tap the ghost or press BUILD.
 - **Inspect / upgrade / sell:** tap a tower. Level 2 asks you to choose one of two specializations. That
   choice is permanent for the tower, and Level 3 enhances it. Tap an upgrade to preview its stats before you buy.
   Selling refunds 70% of everything invested.
@@ -110,7 +111,7 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 89 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks
