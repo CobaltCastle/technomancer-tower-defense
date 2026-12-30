@@ -16,13 +16,13 @@ namespace Technomancer.Game
             _emblem = new UIIcon(R, ShapeId.Hexagram, C(Palette.Sniper).WithAlpha(0.8f), 520f, 1);
             _emblemInner = new UIIcon(R, ShapeId.PortalEntrance, cyan.WithAlpha(0.7f), 300f, 2);
             _title = Label("TECHNOMANCER", 64f, UIColors.White, TextAnchor.MiddleCenter, true).WithOutline(Color.black, 0.11f);
-            _subtitle = Label("T O W E R   D E F E N S E", 30f, cyan).WithOutline(Color.black, 0.18f);
-            _play = Button("PLAY", cyan, () => G.StartNewRun(), 44f).WithIcon(ShapeId.IconPlay, 46f, cyan);
-            _scores = Button("HIGH SCORES", C(Palette.Credits), () => M.OpenHighScores(), 34f).WithIcon(ShapeId.IconWave, 40f, C(Palette.Credits));
-            _settings = Button("SETTINGS", C(Palette.Thumper), () => M.OpenSettings(this), 34f).WithIcon(ShapeId.IconTarget, 40f, C(Palette.Thumper));
-            _exit = Button("EXIT", C(Palette.Lives), () => Application.Quit(), 34f).WithIcon(ShapeId.IconClose, 36f, C(Palette.Lives));
-            _footer = Label("Free & open source  ·  No ads  ·  No tracking  ·  Fully offline", 20f, UIColors.Dim);
-            _version = Label("v" + Application.version, 18f, UIColors.Dim);
+            _subtitle = Label("T O W E R   D E F E N S E", 42f, cyan).WithOutline(Color.black, 0.18f);
+            _play = Button("PLAY", cyan, () => G.StartNewRun(), 60f).WithIcon(ShapeId.IconPlay, 60f, cyan);
+            _scores = Button("HIGH SCORES", C(Palette.Credits), () => M.OpenHighScores(), 48f).WithIcon(ShapeId.IconWave, 54f, C(Palette.Credits));
+            _settings = Button("SETTINGS", C(Palette.Thumper), () => M.OpenSettings(this), 48f).WithIcon(ShapeId.IconTarget, 54f, C(Palette.Thumper));
+            _exit = Button("EXIT", C(Palette.Lives), () => Application.Quit(), 48f).WithIcon(ShapeId.IconClose, 48f, C(Palette.Lives));
+            _footer = Label("Free & open source  ·  No ads  ·  No tracking  ·  Fully offline", 32f, UIColors.Dim);
+            _version = Label("v" + Application.version, 30f, UIColors.Dim);
         }
 
         private static bool ExitSupported =>
@@ -37,10 +37,10 @@ namespace Technomancer.Game
             _emblem.SetPosition(new Vector2(cx, titleY - S(10)));
             _emblemInner.SetShape(ShapeId.PortalEntrance, C(Palette.Wave).WithAlpha(0.7f), 320f);
             _emblemInner.SetPosition(new Vector2(cx, titleY - S(10)));
-            Cap(_title, 64f); _title.SetPosition(cx, titleY + S(30)); _title.FitWidth(s.width * 0.92f);
-            Cap(_subtitle, 30f); _subtitle.SetPosition(cx, titleY - S(50)); _subtitle.FitWidth(s.width * 0.9f);
+            Cap(_title, 72f); _title.SetPosition(cx, titleY + S(34)); _title.FitWidth(s.width * 0.95f);
+            Cap(_subtitle, 42f); _subtitle.SetPosition(cx, titleY - S(62)); _subtitle.FitWidth(s.width * 0.9f);
 
-            float bw = S(620), bh = S(120), gap = S(30);
+            float bw = S(720), bh = S(136), gap = S(26);
             float y = s.yMin + s.height * 0.5f - bh;
             _play.SetRect(new Rect(cx - bw * 0.5f, y, bw, bh * 1.1f));
             y -= bh + gap;
@@ -51,8 +51,8 @@ namespace Technomancer.Game
             _exit.SetRect(new Rect(cx - bw * 0.5f, y, bw, bh));
             _exit.SetVisible(ExitSupported);
 
-            Cap(_footer, 20f); _footer.SetPosition(cx, s.yMin + S(80)); _footer.FitWidth(s.width * 0.94f);
-            Cap(_version, 18f); _version.SetPosition(cx, s.yMin + S(40));
+            Cap(_footer, 32f); _footer.SetPosition(cx, s.yMin + S(130)); _footer.Wrap(s.width * 0.94f, 2);
+            Cap(_version, 30f); _version.SetPosition(cx, s.yMin + S(50));
         }
 
         public override void Tick(float dt)
@@ -82,8 +82,8 @@ namespace Technomancer.Game
             Modal = true;
             _overlay = new UIPanel(R, UIColors.Overlay, Color.clear, 0f, 0f, 0);
             _panel = new UIPanel(R, UIColors.PanelFill, UIColors.PanelOutline, 24f, 2.5f, 2);
-            _title = new UILabel(R, "PAUSED", S(56f), UIColors.White, TextAnchor.MiddleCenter, true, 6);
-            _info = new UILabel(R, "", S(22f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
+            _title = new UILabel(R, "PAUSED", S(68f), UIColors.White, TextAnchor.MiddleCenter, true, 6);
+            _info = new UILabel(R, "", S(36f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
             Color cyan = C(Palette.Wave);
             _resume = PanelButton("RESUME", cyan, () => G.Flow.Resume());
             _restart = PanelButton("RESTART", C(Palette.Credits), () =>
@@ -95,19 +95,19 @@ namespace Technomancer.Game
 
         protected override int SortBase => 40;
 
-        private UIButton PanelButton(string text, Color accent, System.Action action) => Button(text, accent, action, 36f);
+        private UIButton PanelButton(string text, Color accent, System.Action action) => Button(text, accent, action, 52f);
 
         public override void Layout()
         {
             Rect s = Safe;
             _overlay.SetRect(new Rect(0, 0, Screen.width, Screen.height));
-            float w = S(720), h = S(860);
+            float w = S(900), h = S(980);
             Rect p = new Rect(s.center.x - w * 0.5f, s.center.y - h * 0.5f, w, h);
             _panel.SetRect(p);
-            Cap(_title, 56f); _title.SetPosition(p.center.x, p.yMax - S(90));
-            Cap(_info, 22f); _info.SetPosition(p.center.x, p.yMax - S(160));
-            float bw = S(560), bh = S(110), gap = S(28);
-            float y = p.yMax - S(320);
+            Cap(_title, 68f); _title.SetPosition(p.center.x, p.yMax - S(100));
+            Cap(_info, 36f); _info.SetPosition(p.center.x, p.yMax - S(222)); _info.Wrap(w * 0.92f, 2);
+            float bw = S(740), bh = S(136), gap = S(26);
+            float y = p.yMax - S(440);
             foreach (var b in new[] { _resume, _restart, _settings, _menu })
             {
                 b.SetRect(new Rect(p.center.x - bw * 0.5f, y, bw, bh));
@@ -142,10 +142,10 @@ namespace Technomancer.Game
             Modal = true;
             _overlay = new UIPanel(R, UIColors.Overlay, Color.clear, 0f, 0f, 0);
             _panel = new UIPanel(R, UIColors.PanelFill, C(Palette.Lives).WithAlpha(0.7f), 24f, 2.5f, 2);
-            _title = new UILabel(R, "", S(40f), UIColors.White, TextAnchor.MiddleCenter, false, 6);
-            _body = new UILabel(R, "", S(24f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
-            _cancel = Button("CANCEL", UIColors.White, Hide, 32f);
-            _ok = Button("CONFIRM", C(Palette.Lives), () => { Hide(); _onConfirm?.Invoke(); }, 32f);
+            _title = new UILabel(R, "", S(56f), UIColors.White, TextAnchor.MiddleCenter, false, 6);
+            _body = new UILabel(R, "", S(38f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
+            _cancel = Button("CANCEL", UIColors.White, Hide, 46f);
+            _ok = Button("CONFIRM", C(Palette.Lives), () => { Hide(); _onConfirm?.Invoke(); }, 46f);
         }
 
         public void Open(string title, string body, string confirmLabel, System.Action onConfirm)
@@ -162,12 +162,12 @@ namespace Technomancer.Game
         {
             Rect s = Safe;
             _overlay.SetRect(new Rect(0, 0, Screen.width, Screen.height));
-            float w = S(820), h = S(440);
+            float w = S(980), h = S(560);
             Rect p = new Rect(s.center.x - w * 0.5f, s.center.y - h * 0.5f, w, h);
             _panel.SetRect(p);
-            Cap(_title, 40f); _title.SetPosition(p.center.x, p.yMax - S(90)); _title.FitWidth(w * 0.9f);
-            Cap(_body, 24f); _body.SetPosition(p.center.x, p.yMax - S(170)); _body.FitWidth(w * 0.9f);
-            float bw = S(330), bh = S(110);
+            Cap(_title, 56f); _title.SetPosition(p.center.x, p.yMax - S(95)); _title.FitWidth(w * 0.92f);
+            Cap(_body, 38f); _body.SetPosition(p.center.x, p.yMax - S(250)); _body.Wrap(w * 0.92f, 3);
+            float bw = S(420), bh = S(136);
             _cancel.SetRect(new Rect(p.center.x - bw - S(15), p.yMin + S(40), bw, bh));
             _ok.SetRect(new Rect(p.center.x + S(15), p.yMin + S(40), bw, bh));
         }
