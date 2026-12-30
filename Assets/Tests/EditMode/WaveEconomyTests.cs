@@ -43,7 +43,9 @@ namespace Technomancer.Tests
             }
             Assert.Greater(gen.Generate(30).TotalEnemies, gen.Generate(5).TotalEnemies * 2);
             Assert.Greater(gen.HealthMultiplierFor(30), gen.HealthMultiplierFor(10));
-            Assert.Less(gen.HealthMultiplierFor(50), 10f, "avoid excessive health inflation");
+            Assert.AreEqual(1f, gen.HealthMultiplierFor(1), 1e-4f);
+            Assert.AreEqual(3.925f, gen.HealthMultiplierFor(10), 1e-3f);
+            Assert.AreEqual(17.8f, gen.HealthMultiplierFor(25), 1e-3f, "an average run should end around wave 20 to 25");
             Assert.Greater(gen.BudgetFor(50) / gen.BudgetFor(1), gen.HealthMultiplierFor(50), "quantity grows faster than health");
             Assert.LessOrEqual(gen.SpeedMultiplierFor(500), cfg.waves.maxSpeedMultiplier);
             // Composition shifts toward tougher enemies.
