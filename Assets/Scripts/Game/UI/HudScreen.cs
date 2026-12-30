@@ -78,6 +78,9 @@ namespace Technomancer.Game
                 var def = G.Config.Tower(type);
                 var b = Button(def.displayName.ToUpperInvariant(), C(Palette.ForTower(type)), () => OnTowerButton(type), 27f, _buildGroup.transform)
                     .WithTowerIcon(type, 104f).WithSubLabel(def.cost.ToString(), 36f, gold);
+                b.OnDragStart = () => { M.Click(); G.Placement.BeginDrag(type); };
+                b.OnDragMove = pos => G.Placement.DragTo(pos, G.Pointer.IsTouch);
+                b.OnDragEnd = dropped => { if (dropped) G.Placement.Drop(); else G.Placement.CancelDrag(); };
                 _towerBtns[i] = b;
             }
 
@@ -261,7 +264,8 @@ namespace Technomancer.Game
             if (_session == null || G.Session != _session) return;
             var p = G.Placement;
             bool over = G.Flow.State == GameState.GameOver;
-            bool placing = p.Mode == InteractionMode.Placing && !over;
+            // While a tower is dragged the build bar stays, with its status line showing where the tower can go.
+            bool placing = p.Mode == InteractionMode.Placing && !p.Dragging && !over;
             bool info = !placing && p.Selected != null && !over;
             _placeGroup.SetActive(placing);
             _infoGroup.SetActive(info);
@@ -310,15 +314,24 @@ namespace Technomancer.Game
             else switch (p.GhostResult)
             {
                 case PlacementResult.Valid: hint = "Valid position. " + StatsLine(def.attackMode, UpgradeManager.ComputeStats(def, 1, Specialization.None)); break;
-                case PlacementResult.OnRoad: hint = "Cannot build on the road."; break;
-                case PlacementResult.TooCloseToRoad: hint = "Too close to the road."; break;
-                case PlacementResult.OverlapsTower: hint = "Overlaps another tower."; break;
-                case PlacementResult.BlockedByPortal: hint = "Too close to a portal."; break;
-                default: hint = "Outside the battlefield."; break;
+                case PlacementResult.OutOfBounds: hint = "Outside the battlefield."; break;
+                default: hint = BlockedHint(p.GhostResult); break;
             }
             _placeDesc.SetText(hint);
             _placeDesc.SetColor(p.HasGhostPosition && !p.GhostValid ? C(Palette.Invalid) : UIColors.White);
             _buildBtn.Interactable = p.GhostValid && _session.Economy.CanAfford(def.cost);
+        }
+
+        private static string BlockedHint(PlacementResult r)
+        {
+            switch (r)
+            {
+                case PlacementResult.OnRoad: return "Cannot build on the road.";
+                case PlacementResult.TooCloseToRoad: return "Overlaps the road.";
+                case PlacementResult.OverlapsTower: return "Overlaps another tower.";
+                case PlacementResult.BlockedByPortal: return "Too close to a portal.";
+                default: return "Drag onto the battlefield.";
+            }
         }
 
         private string StatsLine(AttackMode mode, TowerStats s)
@@ -431,7 +444,7 @@ namespace Technomancer.Game
                 _lastCredits = s.Economy.Credits;
                 _creditsValue.SetText(Thousands(s.Economy.Credits));
                 RefreshBuildBar();
-                if (G.Placement.Mode == InteractionMode.Placing) RefreshPlacement();
+                if (_placeGroup.activeSelf) RefreshPlacement();
                 if (G.Placement.Selected != null) RefreshInfo(false);
             }
             if (s.WaveNumber != _lastWave)
@@ -452,12 +465,17 @@ namespace Technomancer.Game
 
             _speedBtn.SetText(G.Flow.GameSpeed.ToString("0") + "x");
 
-            if (_buildGroup.activeSelf)
+            var place = G.Placement;
+            bool blocked = place.Dragging && place.HasGhostPosition && !place.GhostValid && place.GhostResult != PlacementResult.OutOfBounds;
+            _status.SetColor(blocked ? C(Palette.Invalid) : UIColors.White);
+            if (_buildGroup.activeSelf && place.Dragging)
+                _status.SetText(place.GhostValid ? "Release to build." : BlockedHint(place.GhostResult));
+            else if (_buildGroup.activeSelf)
             {
                 switch (s.Phase)
                 {
                     case RunPhase.Preparing:
-                        _status.SetText("Build your defenses, then start wave 1.");
+                        _status.SetText("Drag towers onto the field, then start wave 1.");
                         break;
                     case RunPhase.WaveActive:
                         var plan = s.Waves.CurrentPlan;

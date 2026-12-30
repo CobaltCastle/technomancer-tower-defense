@@ -8,9 +8,9 @@ namespace Technomancer.Core
         public float fieldWidth = 10f;
         public float fieldHeight = 15f;
         public float roadWidth = 0.536f;
-        /// <summary>Extra no-build boundary around the road edge.</summary>
-        public float placementMargin = 0.134f;
-        public float towerRadius = 0.281f;
+        /// <summary>Extra no-build boundary around the road edge. At 0, towers may touch the road but not overlap it.</summary>
+        public float placementMargin = 0f;
+        public float towerRadius = 0.562f;
         /// <summary>Distance between the field border and the outermost road centre line.</summary>
         public float edgeMargin = 0.6f;
         public float minRoadLength = 22f;

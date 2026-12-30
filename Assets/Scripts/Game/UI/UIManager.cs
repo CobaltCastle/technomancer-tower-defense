@@ -60,7 +60,8 @@ namespace Technomancer.Game
 
         public void OnStateChanged(GameState from, GameState to)
         {
-            CancelCapture();
+            // A wave starting or ending must not interrupt a tower that is being dragged.
+            if (!Game.Flow.States.IsSimulating || !Hud.IsVisible) CancelCapture();
             Confirm.Hide();
             switch (to)
             {
@@ -183,8 +184,8 @@ namespace Technomancer.Game
                 {
                     var c = _captured;
                     _captured = null;
-                    bool inside = c.IsInteractable && c.Hit(input.Position) && !input.Cancelled;
-                    c.PointerUp(input.Position, inside);
+                    if (input.Cancelled) c.PointerCancel();
+                    else c.PointerUp(input.Position, c.IsInteractable && c.Hit(input.Position));
                 }
                 bool consumed = _pointerDownOnUi;
                 _pointerDownOnUi = false;

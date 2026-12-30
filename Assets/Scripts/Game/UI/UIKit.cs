@@ -461,7 +461,15 @@ namespace Technomancer.Game
         public Action OnClick;
         public Rect Rect { get; private set; }
 
-        private bool _interactable = true, _pressed, _selected;
+        /// <summary>Optional drag handlers. A drag starts once the pointer has moved a little while holding the button.</summary>
+        public Action OnDragStart;
+        public Action<Vector2> OnDragMove;
+        /// <summary>Called with true when dropped outside the button, and false when the drag was called off.</summary>
+        public Action<bool> OnDragEnd;
+        private const float DragThreshold = 24f; // reference pixels
+
+        private bool _interactable = true, _pressed, _selected, _dragging;
+        private Vector2 _downPosition;
         private Color _accent;
 
         public UIButton(Transform parent, string text, Color accent, float capRef = 30f, Action onClick = null) : base("Button", parent)
@@ -588,9 +596,15 @@ namespace Technomancer.Game
         // IInteractive
         public bool IsInteractable => _interactable && IsShown;
         public bool Hit(Vector2 p) => Rect.Contains(p);
-        public void PointerDown(Vector2 p) { _pressed = true; ApplyVisual(); }
+        public void PointerDown(Vector2 p) { _pressed = true; _downPosition = p; ApplyVisual(); }
         public void PointerDrag(Vector2 p)
         {
+            if (!_dragging && OnDragStart != null && (p - _downPosition).magnitude > UILayout.S(DragThreshold))
+            {
+                _dragging = true;
+                OnDragStart();
+            }
+            if (_dragging) OnDragMove?.Invoke(p);
             bool inside = Hit(p);
             if (inside != _pressed) { _pressed = inside; ApplyVisual(); }
         }
@@ -598,9 +612,22 @@ namespace Technomancer.Game
         {
             _pressed = false;
             ApplyVisual();
+            if (_dragging)
+            {
+                if (!inside) OnDragMove?.Invoke(p);
+                EndDrag(!inside);
+            }
+            // A drag that ends on the button itself was only an unsteady tap.
             if (inside) OnClick?.Invoke();
         }
-        public void PointerCancel() { _pressed = false; ApplyVisual(); }
+        public void PointerCancel() { _pressed = false; ApplyVisual(); EndDrag(false); }
+
+        private void EndDrag(bool dropped)
+        {
+            if (!_dragging) return;
+            _dragging = false;
+            OnDragEnd?.Invoke(dropped);
+        }
     }
 
     public sealed class UISlider : UIElement, IInteractive

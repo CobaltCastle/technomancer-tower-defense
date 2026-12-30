@@ -23,6 +23,11 @@ namespace Technomancer.Game
 
         public Tower Tower => _tower;
 
+        /// <summary>Line widths and recoil below are tuned for a tower of this radius and grow with the tower.</summary>
+        private const float DesignRadius = 0.281f;
+        public static float StrokeScale(float towerRadius) => towerRadius / DesignRadius;
+        private float _k = 1f;
+
         public static TowerController Create(Transform parent, Tower t, MapSettings map)
         {
             var go = new GameObject("Tower " + t.Type);
@@ -39,13 +44,14 @@ namespace Technomancer.Game
             _mpb = new MaterialPropertyBlock();
             _color = Palette.ForTower(t.Type).ToColor();
             float r = map.towerRadius;
+            _k = StrokeScale(r);
             transform.position = t.Position.ToV3();
-            _base = MeshObject.Create("Base", transform, ShapeMeshCache.Get(ShapeId.TowerBase, _color.WithAlpha(0.85f), r, 0.02f, 0.054f, 0.2f), MaterialLibrary.Additive, SortOrder.TowerBase);
-            _glyph = MeshObject.Create("Glyph", transform, ShapeMeshCache.Get(ShapeId.TowerGlyphRing, _color.WithAlpha(0.55f), r, 0.017f, 0.04f, 0.1f), MaterialLibrary.Additive, SortOrder.TowerBase + 1);
+            _base = MeshObject.Create("Base", transform, ShapeMeshCache.Get(ShapeId.TowerBase, _color.WithAlpha(0.85f), r, 0.02f * _k, 0.054f * _k, 0.2f), MaterialLibrary.Additive, SortOrder.TowerBase);
+            _glyph = MeshObject.Create("Glyph", transform, ShapeMeshCache.Get(ShapeId.TowerGlyphRing, _color.WithAlpha(0.55f), r, 0.017f * _k, 0.04f * _k, 0.1f), MaterialLibrary.Additive, SortOrder.TowerBase + 1);
             _head = MeshObject.Create("Head", transform, null, MaterialLibrary.Additive, SortOrder.TowerHead);
             _emblem = MeshObject.Create("Emblem", transform, null, MaterialLibrary.Additive, SortOrder.TowerHead + 1);
             _range = MeshObject.Create("Range", transform, null, MaterialLibrary.Additive, SortOrder.Range);
-            _select = MeshObject.Create("Select", transform, ShapeMeshCache.Get(ShapeId.PortalEntrance, Palette.White.ToColor().WithAlpha(0.7f), r * 1.35f, 0.016f, 0.04f), MaterialLibrary.Additive, SortOrder.Range + 1);
+            _select = MeshObject.Create("Select", transform, ShapeMeshCache.Get(ShapeId.PortalEntrance, Palette.White.ToColor().WithAlpha(0.7f), r * 1.35f, 0.016f * _k, 0.04f * _k), MaterialLibrary.Additive, SortOrder.Range + 1);
             _select.enabled = false;
             _range.enabled = false;
 
@@ -89,9 +95,9 @@ namespace Technomancer.Game
                 _emblem.enabled = true;
                 ShapeId id = t.Specialization == Specialization.PathA ? ShapeId.EmblemPathA : ShapeId.EmblemPathB;
                 Color c = t.Specialization == Specialization.PathA ? _color.Whiten(0.45f) : _color;
-                MeshObject.SetMesh(_emblem, ShapeMeshCache.Get(id, c, r * (t.Level >= 3 ? 1.08f : 1f), t.Level >= 3 ? 0.024f : 0.02f, 0.028f, 0.4f, 0.7f));
+                MeshObject.SetMesh(_emblem, ShapeMeshCache.Get(id, c, r * (t.Level >= 3 ? 1.08f : 1f), (t.Level >= 3 ? 0.024f : 0.02f) * _k, 0.028f * _k, 0.4f, 0.7f));
             }
-            MeshObject.SetMesh(_head, ShapeMeshCache.Get(ShapeLibrary.HeadFor(t.Type, t.Level), _color, r, 0.027f, 0.032f, 0.2f, 0.35f));
+            MeshObject.SetMesh(_head, ShapeMeshCache.Get(ShapeLibrary.HeadFor(t.Type, t.Level), _color, r, 0.027f * _k, 0.032f * _k, 0.2f, 0.35f));
             MeshObject.SetMesh(_range, ShapeMeshCache.Get(ShapeId.RingThin, Palette.White.ToColor().WithAlpha(0.45f), t.Stats.range, 0.025f, 0.08f, 0.3f, 0.4f));
         }
 
@@ -132,11 +138,11 @@ namespace Technomancer.Game
                     break;
                 case TowerType.MachineGun:
                     _head.transform.localRotation = Quaternion.Euler(0f, 0f, aim);
-                    _head.transform.localPosition = -dir * 0.027f * kick;
+                    _head.transform.localPosition = -dir * 0.027f * _k * kick;
                     break;
                 default:
                     _head.transform.localRotation = Quaternion.Euler(0f, 0f, aim);
-                    _head.transform.localPosition = -dir * 0.06f * kick;
+                    _head.transform.localPosition = -dir * 0.06f * _k * kick;
                     break;
             }
 
@@ -152,7 +158,7 @@ namespace Technomancer.Game
             var t = _tower;
             int lanes = t.ShotLanes;
             // The beams spread over the width that takes damage, but never so close that they merge into one.
-            float gap = lanes > 1 ? Mathf.Max(_map.towerRadius * 0.45f, t.Stats.beamWidth * 0.8f / (lanes - 1)) : 0f;
+            float gap = lanes > 1 ? Mathf.Max(_map.towerRadius * 0.225f, t.Stats.beamWidth * 0.8f / (lanes - 1)) : 0f;
             Color color = Color.Lerp(Palette.LaserDark.ToColor(), Palette.LaserLight.ToColor(), 0.5f + 0.5f * Mathf.Sin(time * colorCyclesPerSecond * 2f * Mathf.PI));
             Vector3 side = new Vector3(-dir.y, dir.x, 0f);
             for (int i = 0; i < _beamGlows.Length; i++)

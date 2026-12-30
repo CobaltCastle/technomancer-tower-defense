@@ -25,6 +25,7 @@ namespace Technomancer.Game
         public SettingsData Settings => Flow.Save.Data.settings;
 
         private readonly PointerInput _pointer = new PointerInput();
+        public PointerInput Pointer => _pointer;
 
         private void Awake()
         {
