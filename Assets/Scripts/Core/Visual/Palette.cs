@@ -41,6 +41,11 @@ namespace Technomancer.Core
         public static readonly Rgba Laser = Rgba.Hex(0x2E9BFF);        // electric blue
         public static readonly Rgba Sniper = Rgba.Hex(0xB45CFF);       // violet
 
+        // Attacks
+        public static readonly Rgba MachineGunAmmo = Rgba.Hex(0x1FFF4A); // green
+        public static readonly Rgba LaserDark = Rgba.Hex(0x0A38FF);      // dark blue
+        public static readonly Rgba LaserLight = Rgba.Hex(0x3FA9FF);     // light blue
+
         // Enemies
         public static readonly Rgba Standard = Rgba.Hex(0xFFE53B);     // yellow
         public static readonly Rgba Scout = Rgba.Hex(0xFF2BD6);        // magenta
@@ -74,6 +79,9 @@ namespace Technomancer.Core
                 default: return Sniper;
             }
         }
+
+        /// <summary>Colour of a tower's shots, muzzle flashes and impacts.</summary>
+        public static Rgba ForShot(TowerType t) => t == TowerType.MachineGun ? MachineGunAmmo : ForTower(t);
 
         public static Rgba ForEnemy(EnemyType t)
         {

@@ -69,7 +69,7 @@ namespace Technomancer.Core
             type = TowerType.Railgun, displayName = "Railgun", role = "Heavy precision weapon",
             attackMode = AttackMode.Projectile, cost = 70,
             range = 2.9f, damage = 48f, shotsPerBurst = 1, shotInterval = 0f, cooldown = 3f,
-            projectileSpeed = 32f, projectileRadius = 0.08f, pierce = 0, armorPierce = 2f,
+            projectileSpeed = 13f, projectileRadius = 0.08f, pierce = 0, armorPierce = 2f,
             turnSpeed = 300f, aimTolerance = 4f,
             pathA = new SpecializationDefinition
             {
@@ -93,7 +93,7 @@ namespace Technomancer.Core
         {
             type = TowerType.MachineGun, displayName = "Machine Gun", role = "Rapid sustained fire",
             attackMode = AttackMode.Projectile, cost = 45,
-            range = 2.7f, damage = 3.2f, shotsPerBurst = 1, shotInterval = 0f, cooldown = 0.135f,
+            range = 2.7f, damage = 3.2f, shotsPerBurst = 1, shotInterval = 0f, cooldown = 1f / 6f,
             projectileSpeed = 15f, projectileRadius = 0.05f, turnSpeed = 720f, aimTolerance = 10f,
             pathA = new SpecializationDefinition
             {
@@ -177,10 +177,10 @@ namespace Technomancer.Core
             },
             pathB = new SpecializationDefinition
             {
-                name = "Diffraction", description = "A much wider beam that sweeps entire columns.",
-                level2 = Lvl(70, "Beam 2.5x wider, +15% damage",
+                name = "Diffraction", description = "Spreads the beams apart to sweep entire columns.",
+                level2 = Lvl(70, "Beams spread 2.5x wider, +15% damage",
                     new StatModifiers { beamWidthMultiplier = 2.5f, damageMultiplier = 1.15f }),
-                level3 = Lvl(125, "Beam 4x wider, +45% damage",
+                level3 = Lvl(125, "Beams spread 4x wider, +45% damage",
                     new StatModifiers { beamWidthMultiplier = 4f, damageMultiplier = 1.45f }),
             },
         };
@@ -190,7 +190,7 @@ namespace Technomancer.Core
             type = TowerType.Sniper, displayName = "Sniper", role = "High-damage long-range attacks",
             attackMode = AttackMode.Projectile, cost = 95,
             range = 4.9f, damage = 18f, shotsPerBurst = 6, shotInterval = 0.5f, cooldown = 5f,
-            projectileSpeed = 38f, projectileRadius = 0.06f, armorPierce = 2f, turnSpeed = 360f, aimTolerance = 5f,
+            projectileSpeed = 14f, projectileRadius = 0.06f, armorPierce = 2f, turnSpeed = 360f, aimTolerance = 5f,
             pathA = new SpecializationDefinition
             {
                 name = "Executioner", description = "Finishes off weakened targets with devastating hits.",
@@ -201,7 +201,7 @@ namespace Technomancer.Core
             },
             pathB = new SpecializationDefinition
             {
-                name = "Ballistic", description = "High-velocity rounds penetrate through lines of enemies.",
+                name = "Ballistic", description = "Heavy rounds penetrate through lines of enemies.",
                 level2 = Lvl(75, "Pierces 2 enemies, +15% damage",
                     new StatModifiers { pierceBonus = 2, damageMultiplier = 1.15f }),
                 level3 = Lvl(135, "Pierces 4 enemies, +35% damage, +2 armor pierce",

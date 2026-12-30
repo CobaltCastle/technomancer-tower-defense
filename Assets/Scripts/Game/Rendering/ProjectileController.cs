@@ -18,20 +18,27 @@ namespace Technomancer.Game
             return c;
         }
 
-        public void Bind(Projectile p)
+        public void Bind(Projectile p, float towerRadius)
         {
             _p = p;
-            Color color = Palette.ForTower(p.SourceType).ToColor();
-            float scale;
+            Color color = Palette.ForShot(p.SourceType).ToColor();
+            // Railgun and Sniper shots grow with each level; Machine Gun and Burst fire more of them side by side.
+            float growth = 1f + 0.4f * (p.SourceLevel - 1);
+            float scale, laneSpacing = 0f;
             switch (p.SourceType)
             {
-                case TowerType.Railgun: scale = 0.21f; break;
-                case TowerType.Sniper: scale = 0.2f; break;
-                case TowerType.Burst: scale = 0.3f + p.AoeRadius * 0.13f; break;
-                default: scale = 0.15f; break;
+                case TowerType.Railgun: scale = 0.26f * growth; break;
+                case TowerType.Sniper: scale = 0.24f * growth; break;
+                case TowerType.Burst:
+                    scale = 0.3f + p.AoeRadius * 0.13f;
+                    laneSpacing = scale * 0.75f;
+                    break;
+                default:
+                    scale = 0.17f;
+                    laneSpacing = Mathf.Max(scale, towerRadius * ShapeLibrary.MachineGunBarrelSpacing); // one line of bullets per barrel
+                    break;
             }
-            if (p.SourceSpecialization != Specialization.None) scale *= 1.15f;
-            MeshObject.SetMesh(_r, ShapeMeshCache.Get(ShapeLibrary.ProjectileFor(p.SourceType), color, scale, 0.034f, 0.054f, 0.5f, 0.6f));
+            MeshObject.SetMesh(_r, ShapeMeshCache.Get(ShapeLibrary.ProjectileFor(p.SourceType), color, scale, 0.028f, 0.054f, 0.5f, 0.6f, p.Lanes, laneSpacing));
             gameObject.SetActive(true);
             Sync();
         }

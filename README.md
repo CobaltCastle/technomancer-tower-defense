@@ -58,6 +58,8 @@ and chase a place on your local top 10.
 - **Inspect / upgrade / sell:** tap a tower. Level 2 asks you to choose one of two specializations. That
   choice is permanent for the tower, and Level 3 enhances it. Tap an upgrade to preview its stats before you buy.
   Selling refunds 70% of everything invested.
+- **Attacks grow with level:** the Machine Gun, Burst and Laser fire one more line of bullets, missile or beam at each
+  level, and Railgun and Sniper shots get bigger. The damage is what the upgrade text says, not multiplied per bullet.
 - **Targeting:** cycle a tower between First, Last, Strongest, Weakest and Closest.
 - **Waves:** start the next wave early for bonus credits and score. Use 1×/2×/3× speed and pause any time.
 - **Back button:** cancels placement, deselects, pauses, or backs out of menus.
@@ -110,7 +112,7 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 89 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # 117 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks
