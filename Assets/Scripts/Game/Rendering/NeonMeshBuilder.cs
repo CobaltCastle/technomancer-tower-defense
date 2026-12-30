@@ -144,6 +144,15 @@ namespace Technomancer.Game
             _t.Add(i); _t.Add(i + 1); _t.Add(i + 2);
         }
 
+        /// <summary>Fills a closed outline with triangles around the average of its points.</summary>
+        private void AddFill(List<Vector2> pts, Color color)
+        {
+            Vector2 centre = Vector2.zero;
+            for (int i = 0; i < pts.Count; i++) centre += pts[i];
+            centre /= pts.Count;
+            for (int i = 0; i < pts.Count; i++) AddTriangle(centre, pts[i], pts[(i + 1) % pts.Count], color);
+        }
+
         /// <summary>Axis aligned filled rectangle (for UI panels, bars).</summary>
         public void AddRect(Rect r, Color color)
         {
@@ -178,6 +187,7 @@ namespace Technomancer.Game
                     float x = p.x * scale, y = p.y * scale;
                     _pts.Add(offset + new Vector2(x * cs - y * sn, x * sn + y * cs));
                 }
+                if (stroke.fill > 0f) AddFill(_pts, color.WithAlpha(stroke.fill * color.a));
                 Color core = color.Whiten(Mathf.Clamp01(coreWhiteness + stroke.whiteness));
                 core.a = color.a;
                 Color glow = color.WithAlpha(glowAlpha * color.a);
@@ -216,13 +226,15 @@ namespace Technomancer.Game
         private static readonly Dictionary<string, Mesh> Cache = new Dictionary<string, Mesh>();
         private static readonly NeonMeshBuilder Builder = new NeonMeshBuilder();
 
-        public static Mesh Get(ShapeId id, Color color, float scale, float lineWidth, float glowWidth, float coreWhiteness = 0.35f, float glowAlpha = 0.55f)
+        /// <summary><paramref name="lanes"/> copies are drawn side by side, <paramref name="laneSpacing"/> apart across the forward axis.</summary>
+        public static Mesh Get(ShapeId id, Color color, float scale, float lineWidth, float glowWidth, float coreWhiteness = 0.35f, float glowAlpha = 0.55f, int lanes = 1, float laneSpacing = 0f)
         {
             string key = ((int)id).ToString() + "|" + ColorUtility.ToHtmlStringRGBA(color) + "|" + scale.ToString("0.###") + "|" +
-                         lineWidth.ToString("0.####") + "|" + glowWidth.ToString("0.####") + "|" + coreWhiteness.ToString("0.##") + "|" + glowAlpha.ToString("0.##");
+                         lineWidth.ToString("0.####") + "|" + glowWidth.ToString("0.####") + "|" + coreWhiteness.ToString("0.##") + "|" + glowAlpha.ToString("0.##") + "|" + lanes.ToString() + "|" + laneSpacing.ToString("0.###");
             if (Cache.TryGetValue(key, out var mesh) && mesh != null) return mesh;
             Builder.Clear();
-            Builder.AddShape(ShapeLibrary.Get(id), Vector2.zero, scale, 0f, color, lineWidth, glowWidth, coreWhiteness, glowAlpha);
+            for (int i = 0; i < lanes; i++)
+                Builder.AddShape(ShapeLibrary.Get(id), new Vector2(0f, (i - (lanes - 1) * 0.5f) * laneSpacing), scale, 0f, color, lineWidth, glowWidth, coreWhiteness, glowAlpha);
             mesh = Builder.ToMesh(null, id.ToString());
             mesh.UploadMeshData(true);
             Cache[key] = mesh;

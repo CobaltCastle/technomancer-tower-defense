@@ -365,6 +365,8 @@ namespace Technomancer.Core
             t.TargetId = target != null ? target.Id : 0;
         }
 
+        private float MuzzleDistance => Config.map.towerRadius * 0.8f;
+
         private Vec2 PredictPosition(Enemy e, float seconds)
         {
             return Map.Road.Sample(e.Distance + e.CurrentSpeed * seconds);
@@ -383,8 +385,13 @@ namespace Technomancer.Core
             Vec2 aimPoint = Vec2.Zero;
             if (valid)
             {
-                float dist = Vec2.Distance(t.Position, t.Target.Position);
-                aimPoint = PredictPosition(t.Target, dist / Math.Max(1f, s.projectileSpeed));
+                // Each pass uses the flight time to the previous estimate, so slow shots still lead fast enemies.
+                aimPoint = t.Target.Position;
+                for (int k = 0; k < 3; k++)
+                {
+                    float flight = Math.Max(0f, Vec2.Distance(t.Position, aimPoint) - MuzzleDistance);
+                    aimPoint = PredictPosition(t.Target, flight / Math.Max(1f, s.projectileSpeed));
+                }
                 aimed = AimAt(t, s, aimPoint, dt);
             }
 
@@ -409,7 +416,9 @@ namespace Technomancer.Core
             p.Source = t;
             p.SourceType = t.Type;
             p.SourceSpecialization = t.Specialization;
-            p.Position = t.Position + dir * (Config.map.towerRadius * 0.8f);
+            p.SourceLevel = t.Level;
+            p.Lanes = t.ShotLanes;
+            p.Position = t.Position + dir * MuzzleDistance;
             p.Velocity = dir * s.projectileSpeed;
             p.Radius = s.projectileRadius;
             p.AoeRadius = s.aoeRadius;
@@ -482,6 +491,12 @@ namespace Technomancer.Core
             Events.RaiseTowerFired(t);
         }
 
+        /// <summary>
+        /// Beams have no visible end: they run past the edge of the screen and damage everything they cross.
+        /// The tower's range only limits which enemies it aims at.
+        /// </summary>
+        private float BeamLength => 2f * (Map.Field.Width + Map.Field.Height);
+
         private void UpdateBeam(Tower t, TowerStats s, float dt, bool valid)
         {
             if (t.BeamActive)
@@ -495,7 +510,7 @@ namespace Technomancer.Core
                 else t.BeamIdleTimer += dt;
 
                 Vec2 dir = Vec2.FromAngleDegrees(t.AimAngle);
-                t.BeamEnd = t.Position + dir * s.range;
+                t.BeamEnd = t.Position + dir * BeamLength;
                 t.BeamTickTimer -= dt;
                 int guard = 0;
                 while (t.BeamTickTimer <= 0f && guard++ < 8)
@@ -515,7 +530,7 @@ namespace Technomancer.Core
                 t.BeamTimer = s.beamDuration;
                 t.BeamTickTimer = 0f;
                 t.BeamIdleTimer = 0f;
-                t.BeamEnd = t.Position + Vec2.FromAngleDegrees(t.AimAngle) * s.range;
+                t.BeamEnd = t.Position + Vec2.FromAngleDegrees(t.AimAngle) * BeamLength;
                 t.TimeSinceFire = 0f;
                 Events.RaiseBeamStarted(t);
                 Events.RaiseTowerFired(t);

@@ -68,14 +68,93 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void MachineGunFiresFiveToTenShotsPerSecond()
+        public void MachineGunFiresSixShotsPerSecond()
         {
             var s = Setup(TowerType.MachineGun, out var t, out float d);
             s.DebugSpawn(EnemyType.Tank, d);
             var times = RecordFireTimes(s, t);
             TestUtil.Run(s, 10f);
             float rate = (times.Count - 1) / (times[times.Count - 1] - times[0]);
-            Assert.That(rate, Is.InRange(5f, 10f));
+            Assert.AreEqual(6f, rate, 0.05f);
+        }
+
+        [TestCase(TowerType.MachineGun, true)]
+        [TestCase(TowerType.Burst, true)]
+        [TestCase(TowerType.Laser, true)]
+        [TestCase(TowerType.Railgun, false)]
+        [TestCase(TowerType.Sniper, false)]
+        public void AttacksGainOneLanePerLevelWithoutExtraProjectiles(TowerType type, bool gainsLanes)
+        {
+            var s = Setup(type, out var t, out float d);
+            s.DebugSpawn(EnemyType.Tank, d);
+            int fired = 0, spawned = 0;
+            s.Events.TowerFired += _ => fired++;
+            s.Events.ProjectileSpawned += p =>
+            {
+                spawned++;
+                Assert.AreEqual(t.Level, p.SourceLevel);
+                Assert.AreEqual(t.ShotLanes, p.Lanes);
+            };
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.AreEqual(gainsLanes ? level : 1, t.ShotLanes);
+                TestUtil.Run(s, 12f);
+                if (level < 3) Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.PathA));
+            }
+            Assert.Greater(fired, 0);
+            Assert.AreEqual(t.Mode == AttackMode.Beam ? 0 : fired, spawned, "the lanes of a shot are one projectile");
+        }
+
+        [Test]
+        public void LaserBeamDamagesEnemiesBeyondItsRange()
+        {
+            int checkedMaps = 0;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var s = new GameSession(TestUtil.StationaryEnemies(), seed);
+                var t = TestUtil.BuildNear(s, TowerType.Laser, (s.Map.EntranceDistance + s.Map.ExitDistance) * 0.5f, out var roadPoint);
+                s.DebugSpawn(EnemyType.Tank, RoadDistanceNear(s, roadPoint));
+                for (int i = 0; i < 300 && !t.BeamActive; i++) TestUtil.Run(s, TestUtil.Dt);
+                TestUtil.Run(s, 0.3f); // it fires within its aim tolerance, then finishes turning
+                Assert.IsTrue(t.BeamActive);
+                Assert.IsFalse(s.Map.Field.Contains(t.BeamEnd), "the beam ends off the field");
+                // Look for road that the beam crosses outside the tower's range.
+                for (float x = s.Map.EntranceDistance; x < s.Map.ExitDistance; x += 0.05f)
+                {
+                    Vec2 p = s.Map.Road.Sample(x);
+                    if (Vec2.Distance(p, t.Position) < t.Stats.range + 0.5f) continue;
+                    if (MathUtil.DistancePointSegment(p, t.Position, t.BeamEnd) > 0.05f) continue;
+                    var far = s.DebugSpawn(EnemyType.Tank, x);
+                    TestUtil.Run(s, 0.5f);
+                    Assert.Less(far.Health, far.MaxHealth, "seed " + seed);
+                    checkedMaps++;
+                    break;
+                }
+            }
+            Assert.Greater(checkedMaps, 0);
+        }
+
+        [TestCase(TowerType.Railgun)]
+        [TestCase(TowerType.Sniper)]
+        public void SlowShotsStillHitTheFastestEnemies(TowerType type)
+        {
+            int shots = 0, hits = 0;
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var cfg = DefaultGameConfig.Create();
+                cfg.economy.startingCredits = 100000;
+                cfg.economy.startingLives = 100000;
+                cfg.Enemy(EnemyType.Scout).maxHealth = 1e6f;
+                var s = new GameSession(cfg, seed);
+                TestUtil.BuildNear(s, type, (s.Map.EntranceDistance + s.Map.ExitDistance) * 0.5f, out _);
+                s.Events.ProjectileSpawned += _ => shots++;
+                s.Events.ProjectileImpact += (at, r, source) => hits++;
+                s.DebugSpawn(EnemyType.Scout, s.Map.EntranceDistance);
+                TestUtil.Run(s, 40f);
+            }
+            TestContext.WriteLine(type + ": " + hits + " of " + shots);
+            Assert.Greater(shots, 20);
+            Assert.GreaterOrEqual(hits, shots * 0.95f);
         }
 
         [Test]

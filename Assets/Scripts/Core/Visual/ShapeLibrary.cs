@@ -12,6 +12,8 @@ namespace Technomancer.Core
         public float width = 1f;
         /// <summary>Blend toward white for highlight strokes (0..1).</summary>
         public float whiteness;
+        /// <summary>Opacity of the filled interior (0 = outline only).</summary>
+        public float fill;
     }
 
     /// <summary>A filled disc (glowing core).</summary>
@@ -75,6 +77,13 @@ namespace Technomancer.Core
         public ShapeDef Star(Vec2 center, float radius = 0.09f)
         {
             stars.Add(new ShapeStar { center = center, radius = radius });
+            return this;
+        }
+
+        /// <summary>Fills the last stroke. The outline must be visible in full from the average of its points.</summary>
+        public ShapeDef Filled(float alpha)
+        {
+            strokes[strokes.Count - 1].fill = alpha;
             return this;
         }
 
@@ -247,20 +256,21 @@ namespace Technomancer.Core
                     break;
 
                 // ---------------------------------------------------------- Projectiles (length ~1)
-                case ShapeId.ProjRailgun:
-                    d.Line(V(-1.6f, 0f), V(0.4f, 0f), 1.4f, 0.5f);
-                    d.Disc(0.16f, 1f, V(0.3f, 0f));
+                case ShapeId.ProjRailgun: // arrowhead with a notched back
+                    d.Path(true, 0.8f, 0.4f, V(0.6f, 0f), V(-0.45f, 0.42f), V(-0.2f, 0f), V(-0.45f, -0.42f)).Filled(0.75f);
                     break;
-                case ShapeId.ProjMachineGun:
-                    d.Line(V(-0.4f, 0f), V(0.3f, 0f), 1.2f, 0.4f);
+                case ShapeId.ProjMachineGun: // sphere
+                    d.Circle(0.3f, 0.6f, 0f, 16);
+                    d.Disc(0.3f, 1f);
                     break;
-                case ShapeId.ProjBurst:
-                    d.Circle(0.22f, 1f, 0.3f, 12);
-                    d.Disc(0.18f, 1f);
+                case ShapeId.ProjBurst: // missile: pointed body, two swept fins, exhaust
+                    d.Path(true, 0.8f, 0.3f, V(0.55f, 0f), V(0.3f, 0.14f), V(-0.35f, 0.14f), V(-0.35f, -0.14f), V(0.3f, -0.14f)).Filled(0.7f);
+                    d.Path(false, 0.7f, 0.1f, V(-0.05f, 0.14f), V(-0.45f, 0.32f), V(-0.35f, 0.14f));
+                    d.Path(false, 0.7f, 0.1f, V(-0.05f, -0.14f), V(-0.45f, -0.32f), V(-0.35f, -0.14f));
+                    d.Disc(0.1f, 0.9f, V(-0.5f, 0f));
                     break;
-                case ShapeId.ProjSniper:
-                    d.Line(V(-1.2f, 0f), V(0.3f, 0f), 0.9f, 0.6f);
-                    d.Disc(0.09f, 1f, V(0.25f, 0f));
+                case ShapeId.ProjSniper: // tear drop: round front, tail trailing behind
+                    Teardrop(d);
                     break;
 
                 // ---------------------------------------------------------- World
@@ -348,10 +358,25 @@ namespace Technomancer.Core
             return d;
         }
 
+        private static void Teardrop(ShapeDef d)
+        {
+            const float radius = 0.3f, tail = 0.95f;
+            // The straight sides leave the tail and touch the round front at a tangent.
+            float open = (float)(Math.Acos(radius / tail) * 180.0 / Math.PI);
+            const int segments = 16;
+            var pts = new Vec2[segments + 2];
+            pts[0] = V(-tail, 0f);
+            for (int i = 0; i <= segments; i++)
+                pts[i + 1] = Vec2.FromAngleDegrees(180f + open + (360f - 2f * open) * i / segments) * radius;
+            d.Path(true, 0.7f, 0.4f, pts).Filled(0.75f);
+        }
+
         // ------------------------------------------------------------------ Tower constellations
         // Each tower head is a constellation: stars joined by thin links. Every level adds stars.
 
         private const float LinkWidth = 0.6f;
+        /// <summary>Distance between Machine Gun barrels, relative to the tower radius.</summary>
+        public const float MachineGunBarrelSpacing = 0.42f;
 
         /// <summary>Machine Gun: one barrel per level, fanned out from a single breech star.</summary>
         private static void MachineGun(ShapeDef d, int level)
@@ -359,7 +384,7 @@ namespace Technomancer.Core
             Vec2 breech = V(-0.45f, 0f);
             for (int i = 0; i < level; i++)
             {
-                float y = (i - (level - 1) * 0.5f) * 0.42f;
+                float y = (i - (level - 1) * 0.5f) * MachineGunBarrelSpacing;
                 bool middle = level == 3 && i == 1;
                 Vec2 back = V(-0.02f, y), muzzle = V(middle ? 1f : 0.85f, y);
                 d.Path(false, LinkWidth, 0f, breech, back);

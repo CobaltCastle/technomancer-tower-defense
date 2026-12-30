@@ -96,7 +96,7 @@ stopping spawns, single reward on death, armor behavior, armor pierce and execut
 ## Phase 5: Towers
 
 **Summary.** There are six towers matching the relative stats in the spec. Railgun is a slow heavy shot.
-Machine Gun fires 7.4 shots per second. Burst fires 3 shots 0.5 s apart with splash, then has a 3 s cooldown.
+Machine Gun fires 6 shots per second. Burst fires 3 shots 0.5 s apart with splash, then has a 3 s cooldown.
 Thumper is a radial pulse. Laser is a sustained piercing beam with a 7.5 s recharge. Sniper fires 6-shot
 bursts 0.5 s apart with a 5 s cooldown. Towers auto-target with First, Last, Strongest, Weakest or Closest,
 and re-evaluate targets every 0.15 s instead of every frame. Projectiles use swept collision so they never
