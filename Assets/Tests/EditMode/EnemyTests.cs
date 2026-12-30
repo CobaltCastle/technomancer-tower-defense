@@ -40,7 +40,7 @@ namespace Technomancer.Tests
             var cfg = DefaultGameConfig.Create();
             var s = new GameSession(cfg, 3);
             int escaped = 0;
-            s.Events.EnemyEscaped += _ => escaped++;
+            s.Events.EnemyEscaped += e => { escaped++; Assert.AreEqual(s.Map.Exit, e.Position, "enemies vanish at the core"); };
             s.DebugSpawn(EnemyType.Scout, s.Map.Road.Length - 0.5f);
             TestUtil.Run(s, 1f);
             Assert.AreEqual(1, escaped);

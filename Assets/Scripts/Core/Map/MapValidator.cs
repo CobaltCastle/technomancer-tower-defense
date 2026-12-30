@@ -40,7 +40,7 @@ namespace Technomancer.Core
                 }
             }
 
-            // Exactly one entrance and one exit: the road may cross the field border only once each way.
+            // Exactly one entrance: the road crosses the field border once, and ends at the core without leaving again.
             int crossings = 0;
             bool prevInside = field.Contains(road.Point(0));
             if (prevInside) result.Errors.Add("Road starts inside the field (no off-screen entrance)");
@@ -50,13 +50,12 @@ namespace Technomancer.Core
                 if (inside != prevInside) crossings++;
                 prevInside = inside;
             }
-            int expectedCrossings = map.ExitIsInterior ? 1 : 2;
-            if (crossings != expectedCrossings)
-                result.Errors.Add("Road crosses the field border " + crossings + " times (expected " + expectedCrossings + ")");
+            if (crossings != 1)
+                result.Errors.Add("Road crosses the field border " + crossings + " times (expected 1)");
             if (map.ExitIsInterior && !field.Inset(s.portalRadius).Contains(road.End))
                 result.Errors.Add("Interior exit too close to the border");
-            if (!map.ExitIsInterior && field.Contains(road.End))
-                result.Errors.Add("Edge exit ends inside the field");
+            if (!map.ExitIsInterior && field.Inset(0.01f).Contains(road.End))
+                result.Errors.Add("Edge exit is not on the border");
 
             // Screen bounds: while on the field the whole road width must be visible.
             Rect2 visible = field.Inset(half);
@@ -127,7 +126,9 @@ namespace Technomancer.Core
                 break;
             }
             float minLeg = RoadShaper.MinLeg(map.TurnAngle, s);
-            for (int i = 0; i < pts.Count - 1; i++)
+            // An edge exit cuts the last leg short. The portal clearance keeps its corner away from the core.
+            int fullLegs = map.ExitIsInterior ? pts.Count - 1 : pts.Count - 2;
+            for (int i = 0; i < fullLegs; i++)
             {
                 if (Vec2.Distance(pts[i], pts[i + 1]) >= minLeg - 1e-3f) continue;
                 result.Errors.Add("Leg too short near " + pts[i]);

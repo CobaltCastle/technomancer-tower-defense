@@ -225,7 +225,7 @@ namespace Technomancer.Core
 
         /// <summary>Whether an enemy is on the visible field and may be targeted.</summary>
         public bool IsTargetable(Enemy e) =>
-            e.IsAlive && e.Distance >= Map.EntranceDistance - e.Radius && (Map.ExitIsInterior || e.Distance <= Map.ExitDistance + e.Radius);
+            e.IsAlive && e.Distance >= Map.EntranceDistance - e.Radius;
 
         /// <summary>
         /// The single entry point for damage. Applies the central damage formula, attributes kills,

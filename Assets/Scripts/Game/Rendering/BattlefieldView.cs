@@ -110,8 +110,8 @@ namespace Technomancer.Game
 
         private void OnEnemyKilled(Enemy e, Tower source)
         {
-            int shards = e.Type == EnemyType.Tank ? 16 : (e.Type == EnemyType.Armored ? 12 : (e.Type == EnemyType.Scout ? 6 : 9));
-            Effects.EnemyDeath(e.Position, Palette.ForEnemy(e.Type).ToColor(), e.Radius, shards);
+            int sparks = e.Type == EnemyType.Tank ? 70 : (e.Type == EnemyType.Armored ? 50 : (e.Type == EnemyType.Scout ? 28 : 40));
+            Effects.EnemyDeath(e.Position, e.Radius, sparks);
             ReleaseEnemy(e);
         }
 

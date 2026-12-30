@@ -4,20 +4,35 @@ using UnityEngine;
 namespace Technomancer.Game
 {
     /// <summary>
-    /// All transient combat effects, rendered with three shared, pooled particle systems
-    /// (shards, glows, rings). Emitting is allocation free and keeps draw calls constant
+    /// All transient combat effects, rendered with four shared, pooled particle systems
+    /// (shards, glows, rings, sparks). Emitting is allocation free and keeps draw calls constant
     /// no matter how many effects are active.
     /// </summary>
     public sealed class EffectsController : MonoBehaviour
     {
-        private ParticleSystem _shards, _glows, _rings;
+        private ParticleSystem _shards, _glows, _rings, _sparks;
         private ParticleSystem.EmitParams _p;
+        /// <summary>Launch speed per unit of distance that a spark covers before drag stops it.</summary>
+        private const float SparkSpeed = 4f;
 
         public void Init()
         {
             _shards = CreateSystem("Shards", MaterialLibrary.ParticleShard, 1200, true);
             _glows = CreateSystem("Glows", MaterialLibrary.ParticleDot, 600, false);
             _rings = CreateSystem("Rings", MaterialLibrary.ParticleRing, 200, false, growing: true);
+            _sparks = CreateSystem("Sparks", MaterialLibrary.ParticleSpark, 3000, false);
+            var drag = _sparks.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.limit = 0f;
+            drag.dampen = 0.12f;
+            // Sparks stay bright and keep their size while they drift, then fade out quickly.
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            var sparkColor = _sparks.colorOverLifetime;
+            sparkColor.color = new ParticleSystem.MinMaxGradient(fade);
+            var sparkSize = _sparks.sizeOverLifetime;
+            sparkSize.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.7f));
             _p = new ParticleSystem.EmitParams();
         }
 
@@ -83,19 +98,27 @@ namespace Technomancer.Game
             ps.Emit(_p, 1);
         }
 
-        /// <summary>Geometric disintegration: shards fly out, a glow flash and an expanding ring.</summary>
-        public void EnemyDeath(Vec2 at, Color color, float radius, int shardCount)
+        /// <summary>
+        /// A burst of small square sparks of varying brightness that scatter over a disc, slow down and fade.
+        /// They come to rest between <paramref name="inner"/> and <paramref name="outer"/> from the centre.
+        /// </summary>
+        private void Sparks(Vec2 at, Color color, float inner, float outer, float size, int count)
         {
             Vector3 p = at.ToV3();
-            for (int i = 0; i < shardCount; i++)
+            for (int i = 0; i < count; i++)
             {
-                float a = (i + Random.value * 0.6f) * Mathf.PI * 2f / shardCount;
-                float speed = Random.Range(1.2f, 3.2f) * (0.6f + radius);
-                Emit(_shards, p, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * speed, Random.Range(0.06f, 0.12f) * (1f + radius), Random.Range(0.3f, 0.55f), color.Whiten(Random.value * 0.4f));
+                // The square root spreads the sparks evenly over the disc instead of bunching them in the middle.
+                float angle = Random.value * Mathf.PI * 2f;
+                float speed = Mathf.Sqrt(Mathf.Lerp(inner * inner, outer * outer, Random.value)) * SparkSpeed;
+                float brightness = Random.Range(0.35f, 1f);
+                Emit(_sparks, p, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * speed, size * Random.Range(0.8f, 1.2f),
+                    Random.Range(0.6f, 1.2f), new Color(color.r * brightness, color.g * brightness, color.b * brightness, 1f));
             }
-            Emit(_glows, p, Vector3.zero, radius * 5f, 0.25f, color.WithAlpha(0.9f));
-            Emit(_rings, p, Vector3.zero, radius * 4.5f, 0.35f, color.WithAlpha(0.8f));
         }
+
+        /// <summary>The enemy bursts into blue sparks; bigger enemies make bigger bursts.</summary>
+        public void EnemyDeath(Vec2 at, float radius, int sparkCount) =>
+            Sparks(at, Palette.EnemySparks.ToColor(), 0f, 0.9f + 3.5f * radius, 0.07f, sparkCount);
 
         public void Impact(Vec2 at, Color color, float aoeRadius)
         {
@@ -146,10 +169,11 @@ namespace Technomancer.Game
             }
         }
 
+        /// <summary>An enemy reached the core: red sparks burst out of it.</summary>
         public void Escape(Vec2 at)
         {
-            Color c = Palette.Lives.ToColor();
-            Emit(_rings, at.ToV3(), Vector3.zero, 2.4f, 0.5f, c);
+            Color c = Palette.CoreSparks.ToColor();
+            Sparks(at, c, 0.6f, 2.4f, 0.1f, 110);
             Emit(_glows, at.ToV3(), Vector3.zero, 2f, 0.35f, c.WithAlpha(0.7f));
         }
 
@@ -164,6 +188,7 @@ namespace Technomancer.Game
             _shards.Clear();
             _glows.Clear();
             _rings.Clear();
+            _sparks.Clear();
         }
     }
 }
