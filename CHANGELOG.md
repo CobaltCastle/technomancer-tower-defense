@@ -6,9 +6,10 @@ First complete version.
 
 - Hybrid procedural maps: six road patterns with 8 to 16 turns and one turn angle per map (30 to 90 degrees), plus ten
   hand-designed shapes such as loop-de-loops, hearts and hourglasses, randomized and validated, with the seed saved per score
-- Four enemy types and six towers, each tower with two exclusive specializations and three levels
-- Attacks that grow with each level: the Machine Gun, Burst and Laser fire one more line of bullets, missile or beam per
-  level (drawn side by side, one attack's damage in total), and Railgun arrowheads and Sniper tear drops get bigger
+- Four enemy types and six towers, each with three levels and a choice of two exclusive specializations at level 3
+- Specializations with their own mechanics: burns that stack, a beam that reflects, shots that ignore armor, and slows
+- Attacks that grow with each level: the Burst fires one more missile that shares the volley's damage, the Autocannon and
+  Laser draw one more line of bullets or beam, and Railgun arrowheads and Sniper tear drops get bigger
 - Five targeting priorities, a 70% sell refund, and stat previews before every upgrade
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses
 - Scoring, local top 10 with map seeds, and lifetime statistics including per-tower usage

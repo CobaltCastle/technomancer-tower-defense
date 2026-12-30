@@ -16,14 +16,24 @@ namespace Technomancer.Core
         public Vec2 Velocity { get; internal set; }
         public float Radius { get; internal set; }
         public float AoeRadius { get; internal set; }
-        public float AoeDamageFraction { get; internal set; }
+        public float SplashDamage { get; internal set; }
         public int PierceRemaining { get; internal set; }
         public float Lifetime { get; internal set; }
         public bool IsAlive { get; internal set; }
         internal DamageInfo Damage;
+        internal float[] PierceFalloff;
 
         internal readonly int[] HitIds = new int[MaxTrackedHits];
         internal int HitCount;
+
+        /// <summary>Damage for the next enemy in line, after the falloff for those already hit.</summary>
+        internal DamageInfo NextHitDamage()
+        {
+            var d = Damage;
+            int i = HitCount - 1;
+            if (PierceFalloff != null && i >= 0 && i < PierceFalloff.Length) d.amount *= PierceFalloff[i];
+            return d;
+        }
 
         internal bool AlreadyHit(int enemyId)
         {

@@ -3,7 +3,7 @@ namespace Technomancer.Core
     public enum TowerType
     {
         Railgun = 0,
-        MachineGun = 1,
+        Autocannon = 1,
         Burst = 2,
         Thumper = 3,
         Laser = 4,

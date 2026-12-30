@@ -35,14 +35,15 @@ namespace Technomancer.Core
 
         // Towers
         public static readonly Rgba Railgun = Rgba.Hex(0x00F6FF);      // cyan
-        public static readonly Rgba MachineGun = Rgba.Hex(0xB4FF2A);   // lime
+        public static readonly Rgba Autocannon = Rgba.Hex(0xB4FF2A);   // lime
         public static readonly Rgba Burst = Rgba.Hex(0x4D5BFF);        // cobalt
         public static readonly Rgba Thumper = Rgba.Hex(0x00AA8C);      // teal
         public static readonly Rgba Laser = Rgba.Hex(0x2E9BFF);        // electric blue
         public static readonly Rgba Sniper = Rgba.Hex(0xB45CFF);       // violet
 
         // Attacks
-        public static readonly Rgba MachineGunAmmo = Rgba.Hex(0x1FFF4A); // green
+        public static readonly Rgba AutocannonAmmo = Rgba.Hex(0x1FFF4A); // green
+        public static readonly Rgba Burn = Rgba.Hex(0xFF7A1F);           // orange
         public static readonly Rgba LaserDark = Rgba.Hex(0x0A38FF);      // dark blue
         public static readonly Rgba LaserLight = Rgba.Hex(0x3FA9FF);     // light blue
 
@@ -72,7 +73,7 @@ namespace Technomancer.Core
             switch (t)
             {
                 case TowerType.Railgun: return Railgun;
-                case TowerType.MachineGun: return MachineGun;
+                case TowerType.Autocannon: return Autocannon;
                 case TowerType.Burst: return Burst;
                 case TowerType.Thumper: return Thumper;
                 case TowerType.Laser: return Laser;
@@ -81,7 +82,7 @@ namespace Technomancer.Core
         }
 
         /// <summary>Colour of a tower's shots, muzzle flashes and impacts.</summary>
-        public static Rgba ForShot(TowerType t) => t == TowerType.MachineGun ? MachineGunAmmo : ForTower(t);
+        public static Rgba ForShot(TowerType t) => t == TowerType.Autocannon ? AutocannonAmmo : ForTower(t);
 
         public static Rgba ForEnemy(EnemyType t)
         {

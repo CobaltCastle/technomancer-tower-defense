@@ -16,6 +16,9 @@ namespace Technomancer.Core
         public float executeMultiplier;
         public float slowAmount;
         public float slowDuration;
+        /// <summary>Every hit adds a separate burn to the enemy, so burns stack.</summary>
+        public float burnDamagePerSecond;
+        public float burnDuration;
         public Tower source;
 
         public static DamageInfo Simple(float amount)

@@ -5,11 +5,11 @@ namespace Technomancer.Game
 {
     /// <summary>
     /// Presentation of one enemy: geometric silhouette per type, idle/move animation,
-    /// damage flash, health bar and slow indicator. Pooled by <see cref="BattlefieldView"/>.
+    /// damage flash, health bar, and slow and burn indicators. Pooled by <see cref="BattlefieldView"/>.
     /// </summary>
     public sealed class EnemyController : MonoBehaviour
     {
-        private MeshRenderer _body, _barBack, _barFill, _slowRing;
+        private MeshRenderer _body, _barBack, _barFill, _slowRing, _burnRing;
         private Mesh _normalMesh, _flashMesh;
         private Enemy _enemy;
         private float _baseScale;
@@ -28,6 +28,7 @@ namespace Technomancer.Game
             c._barBack = MeshObject.Create("BarBack", go.transform, QuadMeshes.Get(new Color(1f, 1f, 1f, 0.18f)), MaterialLibrary.Alpha, SortOrder.EnemyBar);
             c._barFill = MeshObject.Create("BarFill", go.transform, null, MaterialLibrary.Additive, SortOrder.EnemyBar + 1);
             c._slowRing = MeshObject.Create("Slow", go.transform, ShapeMeshCache.Get(ShapeId.RingThin, Palette.Thumper.ToColor().WithAlpha(0.7f), 1f, 0.03f, 0.06f), MaterialLibrary.Additive, SortOrder.Enemy - 1);
+            c._burnRing = MeshObject.Create("Burn", go.transform, ShapeMeshCache.Get(ShapeId.RingThin, Palette.Burn.ToColor().WithAlpha(0.8f), 1f, 0.05f, 0.14f), MaterialLibrary.Additive, SortOrder.Enemy - 1);
             return c;
         }
 
@@ -98,6 +99,14 @@ namespace Technomancer.Game
             bool slowed = e.IsSlowed;
             if (_slowRing.enabled != slowed) _slowRing.enabled = slowed;
             if (slowed) _slowRing.transform.localRotation = Quaternion.Euler(0f, 0f, -time * 120f);
+
+            bool burning = e.IsBurning;
+            if (_burnRing.enabled != burning) _burnRing.enabled = burning;
+            if (burning)
+            {
+                float flicker = e.Radius * (1.2f + 0.12f * Mathf.Sin(time * 19f + e.Id));
+                _burnRing.transform.localScale = new Vector3(flicker, flicker, 1f);
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ namespace Technomancer.Game
         private UITowerIcon _infoIcon;
         private UILabel _infoName, _infoLevel, _infoDesc;
         private UIButton _upgA, _upgB, _targetBtn, _sellBtn, _closeBtn;
-        private int _inspected = -1; // 0 = path A / next level, 1 = path B
+        private int _inspected = -1; // 0 = next level / path A, 1 = path B
         private Tower _infoTower;
         private Rect _slotA, _slotAWide;
 
@@ -340,7 +340,8 @@ namespace Technomancer.Game
             switch (mode)
             {
                 case AttackMode.Pulse:
-                    _sb.Append("AREA DMG ").Append(s.damage.ToString("0.#")).Append("  ·  RADIUS ").Append(s.range.ToString("0.0"))
+                    if (s.damage > 0f) _sb.Append("AREA DMG ").Append(s.damage.ToString("0.#")).Append("  ·  ");
+                    _sb.Append("RADIUS ").Append(s.range.ToString("0.0"))
                        .Append("  ·  ").Append((1f / s.cooldown).ToString("0.0")).Append("/s");
                     if (s.slowAmount > 0f) _sb.Append("  ·  SLOW ").Append((s.slowAmount * 100f).ToString("0")).Append('%');
                     break;
@@ -348,18 +349,22 @@ namespace Technomancer.Game
                     _sb.Append("DPS ").Append(s.damage.ToString("0.#")).Append("  ·  RANGE ").Append(s.range.ToString("0.0"))
                        .Append("  ·  BEAM ").Append(s.beamDuration.ToString("0.#")).Append("s / CD ").Append(s.cooldown.ToString("0.#")).Append('s')
                        .Append("  ·  WIDTH ").Append(s.beamWidth.ToString("0.00"));
+                    if (s.beamReflections > 0) _sb.Append("  ·  BOUNCES ").Append(s.beamReflections);
                     break;
                 default:
-                    _sb.Append("DMG ").Append(s.damage.ToString("0.#"));
+                    if (s.damage > 0f) _sb.Append("DMG ").Append(s.damage.ToString("0.#"));
+                    if (s.splashDamage > 0f) _sb.Append(s.damage > 0f ? " + " : "").Append("SPLASH ").Append(s.splashDamage.ToString("0.#"));
                     if (s.shotsPerBurst > 1) _sb.Append(" x").Append(s.shotsPerBurst);
                     _sb.Append("  ·  RANGE ").Append(s.range.ToString("0.0"));
                     _sb.Append("  ·  ").Append(s.cooldown < 1f ? (1f / s.cooldown).ToString("0.#") + "/s" : "CD " + s.cooldown.ToString("0.#") + "s");
                     if (s.aoeRadius > 0f) _sb.Append("  ·  AOE ").Append(s.aoeRadius.ToString("0.00"));
                     if (s.pierce > 0) _sb.Append("  ·  PIERCE ").Append(s.pierce);
+                    if (s.burnDamagePerSecond > 0f) _sb.Append("  ·  BURN ").Append(s.burnDamagePerSecond.ToString("0.#")).Append("/s FOR ").Append(s.burnDuration.ToString("0.#")).Append('s');
                     if (s.executeThreshold > 0f) _sb.Append("  ·  x").Append(s.executeMultiplier.ToString("0.#")).Append(" <").Append((s.executeThreshold * 100f).ToString("0")).Append('%');
                     break;
             }
-            if (s.armorPierce > 0f) _sb.Append("  ·  AP ").Append(s.armorPierce.ToString("0"));
+            if (s.armorPierce >= TowerStats.IgnoresArmor) _sb.Append("  ·  IGNORES ARMOR");
+            else if (s.armorPierce > 0f) _sb.Append("  ·  AP ").Append(s.armorPierce.ToString("0"));
             return _sb.ToString();
         }
 
@@ -376,15 +381,15 @@ namespace Technomancer.Game
                 _infoName.SetText(def.displayName.ToUpperInvariant());
                 _infoName.SetColor(towerColor);
             }
-            string spec = t.Specialization == Specialization.None ? "BASE" : def.GetPath(t.Specialization).name.ToUpperInvariant();
-            _infoLevel.SetText("LEVEL " + t.Level + "  ·  " + spec + "  ·  " + t.Kills + " KILLS");
+            string spec = t.Specialization == Specialization.None ? "" : def.GetPath(t.Specialization).name.ToUpperInvariant();
+            _infoLevel.SetText("LEVEL " + t.Level + (spec != "" ? "  ·  " + spec : "") + "  ·  " + t.Kills + " KILLS");
 
             int n = _session.Upgrades.GetOptions(t, _options);
             if (_inspected >= n) _inspected = -1;
             if (_inspected >= 0)
             {
                 var o = _options[_inspected];
-                _infoDesc.SetText(o.pathName.ToUpperInvariant() + (o.targetLevel == 3 ? " II" : "") + ": " + o.summary + ". Tap again to buy.");
+                _infoDesc.SetText(o.pathName.ToUpperInvariant() + ": " + o.summary + ". Tap again to buy.");
                 _infoDesc.SetColor(C(Palette.Credits));
             }
             else
@@ -415,8 +420,7 @@ namespace Technomancer.Game
 
         private void ConfigureUpgrade(UIButton b, UpgradeOption o, int index, Color towerColor)
         {
-            string name = o.pathName.ToUpperInvariant() + (o.targetLevel == 3 ? " II" : "");
-            b.SetText(name);
+            b.SetText(o.pathName.ToUpperInvariant());
             bool inspected = _inspected == index;
             b.Selected = inspected;
             b.SetAccent(index == 0 ? towerColor.Whiten(0.35f) : towerColor);

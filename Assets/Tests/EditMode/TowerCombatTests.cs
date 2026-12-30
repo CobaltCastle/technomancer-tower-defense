@@ -34,12 +34,11 @@ namespace Technomancer.Tests
         }
 
         [TestCase(TowerType.Railgun)]
-        [TestCase(TowerType.MachineGun)]
+        [TestCase(TowerType.Autocannon)]
         [TestCase(TowerType.Burst)]
-        [TestCase(TowerType.Thumper)]
         [TestCase(TowerType.Laser)]
         [TestCase(TowerType.Sniper)]
-        public void EveryTowerKillsEnemiesInRange(TowerType type)
+        public void EveryDamageTowerKillsEnemiesInRange(TowerType type)
         {
             var cfg = DefaultGameConfig.Create();
             foreach (var e in cfg.enemies) e.speed = 0.0001f;
@@ -57,29 +56,29 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void RailgunFiresAboutEveryThreeSeconds()
+        public void RailgunFiresOncePerSecond()
         {
             var s = Setup(TowerType.Railgun, out var t, out float d);
             s.DebugSpawn(EnemyType.Tank, d);
             var times = RecordFireTimes(s, t);
             TestUtil.Run(s, 30.5f);
-            Assert.That(times.Count, Is.InRange(10, 11));
-            for (int i = 1; i < times.Count; i++) Assert.AreEqual(3f, times[i] - times[i - 1], 0.05f);
+            Assert.That(times.Count, Is.InRange(29, 31));
+            for (int i = 1; i < times.Count; i++) Assert.AreEqual(1f, times[i] - times[i - 1], 0.05f);
         }
 
         [Test]
-        public void MachineGunFiresSixShotsPerSecond()
+        public void AutocannonFiresFourShotsPerSecond()
         {
-            var s = Setup(TowerType.MachineGun, out var t, out float d);
+            var s = Setup(TowerType.Autocannon, out var t, out float d);
             s.DebugSpawn(EnemyType.Tank, d);
             var times = RecordFireTimes(s, t);
             TestUtil.Run(s, 10f);
             float rate = (times.Count - 1) / (times[times.Count - 1] - times[0]);
-            Assert.AreEqual(6f, rate, 0.05f);
+            Assert.AreEqual(4f, rate, 0.05f);
         }
 
-        [TestCase(TowerType.MachineGun, true)]
-        [TestCase(TowerType.Burst, true)]
+        [TestCase(TowerType.Autocannon, true)]
+        [TestCase(TowerType.Burst, false)]
         [TestCase(TowerType.Laser, true)]
         [TestCase(TowerType.Railgun, false)]
         [TestCase(TowerType.Sniper, false)]
@@ -99,7 +98,7 @@ namespace Technomancer.Tests
             {
                 Assert.AreEqual(gainsLanes ? level : 1, t.ShotLanes);
                 TestUtil.Run(s, 12f);
-                if (level < 3) Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.PathA));
+                if (level < 3) TestUtil.UpgradeTo(s, t, level + 1);
             }
             Assert.Greater(fired, 0);
             Assert.AreEqual(t.Mode == AttackMode.Beam ? 0 : fired, spawned, "the lanes of a shot are one projectile");
@@ -117,13 +116,15 @@ namespace Technomancer.Tests
                 for (int i = 0; i < 300 && !t.BeamActive; i++) TestUtil.Run(s, TestUtil.Dt);
                 TestUtil.Run(s, 0.3f); // it fires within its aim tolerance, then finishes turning
                 Assert.IsTrue(t.BeamActive);
-                Assert.IsFalse(s.Map.Field.Contains(t.BeamEnd), "the beam ends off the field");
+                Assert.AreEqual(2, t.BeamPointCount, "no reflections");
+                Vec2 beamEnd = t.BeamPoints[1];
+                Assert.IsFalse(s.Map.Field.Contains(beamEnd), "the beam ends off the field");
                 // Look for road that the beam crosses outside the tower's range.
                 for (float x = s.Map.EntranceDistance; x < s.Map.ExitDistance; x += 0.05f)
                 {
                     Vec2 p = s.Map.Road.Sample(x);
                     if (Vec2.Distance(p, t.Position) < t.Stats.range + 0.5f) continue;
-                    if (MathUtil.DistancePointSegment(p, t.Position, t.BeamEnd) > 0.05f) continue;
+                    if (MathUtil.DistancePointSegment(p, t.Position, beamEnd) > 0.05f) continue;
                     var far = s.DebugSpawn(EnemyType.Tank, x);
                     TestUtil.Run(s, 0.5f);
                     Assert.Less(far.Health, far.MaxHealth, "seed " + seed);
@@ -157,18 +158,23 @@ namespace Technomancer.Tests
             Assert.GreaterOrEqual(hits, shots * 0.95f);
         }
 
-        [Test]
-        public void BurstFiresThreeShotsHalfSecondApartThenCoolsDown()
+        [TestCase(1, Specialization.None, 81f, 6f)]
+        [TestCase(2, Specialization.None, 162f, 12f)]
+        [TestCase(3, Specialization.PathA, 56f, 56f)]
+        [TestCase(3, Specialization.PathB, 200f, 0f)]
+        public void BurstSharesTheVolleyDamageAmongOneMissilePerLevel(int level, Specialization path, float direct, float splash)
         {
             var s = Setup(TowerType.Burst, out var t, out float d);
-            s.DebugSpawn(EnemyType.Tank, d);
+            TestUtil.UpgradeTo(s, t, level, path);
+            var target = s.DebugSpawn(EnemyType.Standard, d);
+            var near = s.DebugSpawn(EnemyType.Standard, d - 0.3f); // inside the smallest blast, too far for a direct hit
             var times = RecordFireTimes(s, t);
-            TestUtil.Run(s, 7.5f);
-            Assert.GreaterOrEqual(times.Count, 6);
-            Assert.AreEqual(0.5f, times[1] - times[0], 0.04f);
-            Assert.AreEqual(0.5f, times[2] - times[1], 0.04f);
-            Assert.AreEqual(3f, times[3] - times[2], 0.05f);
-            Assert.AreEqual(0.5f, times[4] - times[3], 0.04f);
+            TestUtil.Run(s, 3.5f);
+            Assert.AreEqual(level, times.Count);
+            Assert.AreEqual(direct, target.MaxHealth - target.Health, 0.1f);
+            Assert.AreEqual(splash, near.MaxHealth - near.Health, 0.1f);
+            TestUtil.Run(s, 1.5f);
+            Assert.AreEqual(4f, times[level] - times[0], 0.05f, "one volley every 4 s");
         }
 
         [Test]
@@ -176,7 +182,7 @@ namespace Technomancer.Tests
         {
             var s = Setup(TowerType.Burst, out var t, out float d);
             var a = s.DebugSpawn(EnemyType.Standard, d);
-            var b = s.DebugSpawn(EnemyType.Standard, d + 0.3f);  // inside 0.5 AOE
+            var b = s.DebugSpawn(EnemyType.Standard, d + 0.3f);  // inside the blast
             var far = s.DebugSpawn(EnemyType.Standard, d + 4f); // outside AOE
             float farHealth = far.Health;
             TestUtil.Run(s, 1.2f);
@@ -186,20 +192,31 @@ namespace Technomancer.Tests
                 Assert.AreEqual(farHealth, far.Health, "enemy outside the blast and range is untouched");
         }
 
-        [Test]
-        public void ThumperDamagesAllEnemiesWithinRadiusOnly()
+        [TestCase(1, Specialization.None, 0f, 0.05f)]
+        [TestCase(2, Specialization.None, 0f, 0.1f)]
+        [TestCase(3, Specialization.PathA, 30f, 0.25f)]
+        [TestCase(3, Specialization.PathB, 0f, 0.5f)]
+        public void ThumperSlowsAllEnemiesInRangeAndOnlyEarthquakeDealsDamage(int level, Specialization path, float damage, float slow)
         {
             var s = Setup(TowerType.Thumper, out var t, out float d);
-            var inside = new List<Enemy>();
-            for (int i = -2; i <= 2; i++) inside.Add(s.DebugSpawn(EnemyType.Standard, d + i * 0.25f));
-            var outside = s.DebugSpawn(EnemyType.Standard, d + 12f);
+            TestUtil.UpgradeTo(s, t, level, path);
+            for (int i = -2; i <= 2; i++) s.DebugSpawn(EnemyType.Standard, d + i * 0.25f);
+            s.DebugSpawn(EnemyType.Standard, d + 12f);
             var times = RecordFireTimes(s, t);
-            TestUtil.Run(s, 5f);
-            foreach (var e in inside)
-                if (Targeting.InRange(t.Position, t.Stats.range, e)) Assert.Less(e.Health, e.MaxHealth);
-            if (!Targeting.InRange(t.Position, t.Stats.range, outside)) Assert.AreEqual(outside.MaxHealth, outside.Health);
-            float rate = (times.Count - 1) / (times[times.Count - 1] - times[0]);
-            Assert.That(rate, Is.InRange(1f, 2f), "Thumper fires 1-2 times per second");
+            int inside = 0;
+            for (int step = 0; step < 50; step++)
+            {
+                TestUtil.Run(s, 0.1f);
+                foreach (var e in s.Enemies)
+                {
+                    bool inRange = Targeting.InRange(t.Position, t.Stats.range, e);
+                    Assert.AreEqual(inRange ? slow : 0f, e.SlowAmount, 1e-4f, "the slow holds between pulses");
+                    Assert.AreEqual(inRange ? damage * times.Count : 0f, e.MaxHealth - e.Health, 0.5f);
+                    if (inRange) inside++;
+                }
+            }
+            Assert.Greater(inside, 0);
+            Assert.AreEqual(1.5f, (times.Count - 1) / (times[times.Count - 1] - times[0]), 0.05f);
         }
 
         [Test]
@@ -218,26 +235,27 @@ namespace Technomancer.Tests
             foreach (var e in group) if (e.Health < e.MaxHealth) damaged++;
             Assert.GreaterOrEqual(damaged, 2, "beam must damage multiple enemies along its length");
             Assert.AreEqual(t.Stats.beamDuration, endTime - startTime, 0.1f);
-            Assert.That(secondStart - endTime, Is.InRange(7f, 10.1f), "7-10 s cooldown after activation");
+            Assert.AreEqual(5f, secondStart - endTime, 0.1f);
         }
 
-        [Test]
-        public void SniperFiresLongBurstsWithCooldown()
+        [TestCase(2, Specialization.None, 8, 0.5f)]
+        [TestCase(3, Specialization.PathA, 12, 0.5f)]
+        [TestCase(3, Specialization.PathB, 8, 0.75f)]
+        public void SniperEmptiesItsMagazineThenReloads(int level, Specialization path, int magazine, float interval)
         {
             var s = Setup(TowerType.Sniper, out var t, out float d);
+            TestUtil.UpgradeTo(s, t, level, path);
             s.DebugSpawn(EnemyType.Tank, d);
             var times = RecordFireTimes(s, t);
             TestUtil.Run(s, 14f);
-            int burst = t.Stats.shotsPerBurst;
-            Assert.That(burst, Is.InRange(5, 8));
-            for (int i = 1; i < burst; i++) Assert.AreEqual(0.5f, times[i] - times[i - 1], 0.04f);
-            Assert.AreEqual(5f, times[burst] - times[burst - 1], 0.05f);
+            for (int i = 1; i < magazine; i++) Assert.AreEqual(interval, times[i] - times[i - 1], 0.04f);
+            Assert.AreEqual(3.5f, times[magazine] - times[magazine - 1], 0.05f);
         }
 
         [Test]
         public void TowersStopWhenNoTargetsAndResumeAutomatically()
         {
-            var s = Setup(TowerType.MachineGun, out var t, out float d);
+            var s = Setup(TowerType.Autocannon, out var t, out float d);
             var times = RecordFireTimes(s, t);
             TestUtil.Run(s, 2f);
             Assert.AreEqual(0, times.Count, "no target, no fire");
@@ -298,20 +316,101 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void PiercingProjectileHitsMultipleEnemies()
+        public void ArmorPiercingRoundsHitThreeEnemiesForLessEachTime()
         {
-            var cfg = TestUtil.StationaryEnemies(1000f);
-            var s = new GameSession(cfg, 21);
-            var e1 = s.DebugSpawn(EnemyType.Standard, 20f);
-            var e2 = s.DebugSpawn(EnemyType.Standard, 20f);
-            var e3 = s.DebugSpawn(EnemyType.Standard, 20f);
-            // Fire a projectile through all three using a temporary tower and upgraded stats.
-            var t = TestUtil.BuildNear(s, TowerType.Railgun, 20f, out _);
-            Assert.AreEqual(UpgradeResult.Success, s.TryUpgradeTower(t, Specialization.PathA));
-            TestUtil.Run(s, 3.5f);
-            int hit = 0;
-            foreach (var e in new[] { e1, e2, e3 }) if (e.Health < e.MaxHealth) hit++;
-            Assert.AreEqual(3, hit, "Penetrator rounds pierce stacked enemies");
+            var s = new GameSession(TestUtil.StationaryEnemies(1000f), 21);
+            var t = TestUtil.BuildNear(s, TowerType.Railgun, 20f, out var rp);
+            TestUtil.UpgradeTo(s, t, 3, Specialization.PathA);
+            float d = RoadDistanceNear(s, rp);
+            var enemies = new List<Enemy>();
+            for (int i = 0; i < 4; i++) enemies.Add(s.DebugSpawn(EnemyType.Armored, d)); // stacked, armor 4 and 20% resistance
+            int shots = 0;
+            s.Events.TowerFired += _ => shots++;
+            for (int i = 0; i < 300 && shots == 0; i++) TestUtil.Run(s, TestUtil.Dt);
+            TestUtil.Run(s, 0.6f);
+            Assert.AreEqual(1, shots);
+            var taken = enemies.ConvertAll(e => e.MaxHealth - e.Health);
+            taken.Sort();
+            float full = 18.75f * 0.8f;
+            Assert.AreEqual(0f, taken[0], 1e-3f);
+            Assert.AreEqual(full * 0.5f, taken[1], 1e-3f);
+            Assert.AreEqual(full * 0.7f, taken[2], 1e-3f);
+            Assert.AreEqual(full, taken[3], 1e-3f);
+        }
+
+        [Test]
+        public void PlasmaBurnsStackAndKeepBurningAfterTheShot()
+        {
+            var s = Setup(TowerType.Railgun, out var t, out float d);
+            TestUtil.UpgradeTo(s, t, 3, Specialization.PathB);
+            var e = s.DebugSpawn(EnemyType.Standard, d);
+            var times = RecordFireTimes(s, t);
+            TestUtil.Run(s, 3.4f);
+            int shots = times.Count;
+            Assert.Greater(shots, 1);
+            s.SellTower(t);
+            TestUtil.Run(s, 12f);
+            Assert.AreEqual(shots * (18.75f + 30f), e.MaxHealth - e.Health, 0.1f);
+            Assert.IsFalse(e.IsBurning);
+        }
+
+        [Test]
+        public void PlasmaReachesItsStackedDamagePerSecond()
+        {
+            var s = Setup(TowerType.Railgun, out var t, out float d);
+            TestUtil.UpgradeTo(s, t, 3, Specialization.PathB);
+            var e = s.DebugSpawn(EnemyType.Standard, d);
+            TestUtil.Run(s, 15f);
+            float before = e.Health;
+            TestUtil.Run(s, 20f);
+            Assert.AreEqual(48.75f, (before - e.Health) / 20f, 1.5f);
+            Assert.AreEqual(48.75f, t.Stats.EstimatedDps(t.Mode), 0.01f);
+        }
+
+        [Test]
+        public void BeamPathReflectsOffTheEdges()
+        {
+            var points = new Vec2[BeamPath.MaxPoints];
+            var field = new Rect2(0f, 0f, 10f, 15f);
+            Assert.AreEqual(4, BeamPath.Trace(field, new Vec2(5f, 5f), new Vec2(0.6f, 0.8f), 2, 50f, points));
+            Assert.AreEqual(10f, points[1].x, 1e-3f);
+            Assert.AreEqual(5f + 5f / 0.6f * 0.8f, points[1].y, 1e-3f);
+            Assert.AreEqual(15f, points[2].y, 1e-3f);
+            Assert.Less(points[2].x, 10f);
+            Assert.Less(points[3].y, 0f, "the last leg leaves the field");
+            // Into a corner: straight back out.
+            BeamPath.Trace(field, new Vec2(5f, 10f), new Vec2(1f, 1f).Normalized, 1, 50f, points);
+            Assert.Less(points[2].x, 0f);
+            Assert.AreEqual(points[2].x + 5f, points[2].y, 1e-2f);
+        }
+
+        [Test]
+        public void RefractionHitsEnemiesOnTheReflectedBeamOnce()
+        {
+            int reached = 0;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var s = new GameSession(TestUtil.StationaryEnemies(), seed);
+                var t = TestUtil.BuildNear(s, TowerType.Laser, (s.Map.EntranceDistance + s.Map.ExitDistance) * 0.5f, out var roadPoint);
+                TestUtil.UpgradeTo(s, t, 3, Specialization.PathA);
+                s.DebugSpawn(EnemyType.Standard, RoadDistanceNear(s, roadPoint));
+                for (int i = 0; i < 300 && !t.BeamActive; i++) TestUtil.Run(s, TestUtil.Dt);
+                TestUtil.Run(s, 0.3f);
+                Assert.AreEqual(4, t.BeamPointCount);
+                for (float x = s.Map.EntranceDistance; x < s.Map.ExitDistance; x += 0.05f)
+                {
+                    Vec2 p = s.Map.Road.Sample(x);
+                    if (Vec2.Distance(p, t.Position) < t.Stats.range + 0.5f) continue;
+                    if (MathUtil.DistancePointSegment(p, t.BeamPoints[0], t.BeamPoints[1]) < 0.6f) continue;
+                    if (MathUtil.DistancePointSegment(p, t.BeamPoints[1], t.BeamPoints[2]) > 0.05f) continue;
+                    var far = s.DebugSpawn(EnemyType.Standard, x);
+                    TestUtil.Run(s, 1f);
+                    Assert.AreEqual(40f, far.MaxHealth - far.Health, 4.1f, "seed " + seed);
+                    reached++;
+                    break;
+                }
+            }
+            Assert.Greater(reached, 0);
         }
 
         [Test]
@@ -326,7 +425,7 @@ namespace Technomancer.Tests
         [Test]
         public void ProjectilesArePooledAndCleanedUp()
         {
-            var s = Setup(TowerType.MachineGun, out var t, out float d);
+            var s = Setup(TowerType.Autocannon, out var t, out float d);
             s.DebugSpawn(EnemyType.Tank, d);
             TestUtil.Run(s, 20f);
             int created = s.ProjectilePoolCreated;
@@ -339,19 +438,20 @@ namespace Technomancer.Tests
         public void AllTowersHaveDistinctBehaviourProfiles()
         {
             var c = DefaultGameConfig.Create();
-            var rail = c.Tower(TowerType.Railgun); var mg = c.Tower(TowerType.MachineGun); var burst = c.Tower(TowerType.Burst);
+            var rail = c.Tower(TowerType.Railgun); var auto = c.Tower(TowerType.Autocannon); var burst = c.Tower(TowerType.Burst);
             var thump = c.Tower(TowerType.Thumper); var laser = c.Tower(TowerType.Laser); var sniper = c.Tower(TowerType.Sniper);
-            Assert.Greater(rail.damage, sniper.damage);
-            Assert.Greater(sniper.damage, burst.damage);
-            Assert.Greater(burst.damage, mg.damage);
-            Assert.Greater(laser.range, rail.range);
-            Assert.Greater(sniper.range, rail.range);
-            Assert.Less(burst.range, thump.range);
-            Assert.Less(thump.range, mg.range);
+            Assert.Greater(burst.stats.damage, sniper.stats.damage);
+            Assert.Greater(sniper.stats.damage, rail.stats.damage);
+            Assert.Greater(rail.stats.damage, auto.stats.damage);
+            Assert.AreEqual(0f, thump.stats.damage);
+            Assert.Greater(sniper.stats.range, laser.stats.range);
+            Assert.Greater(laser.stats.range, rail.stats.range);
+            Assert.Greater(rail.stats.range, burst.stats.range);
+            Assert.Greater(burst.stats.range, auto.stats.range);
+            Assert.Greater(auto.stats.range, thump.stats.range);
             Assert.AreEqual(AttackMode.Pulse, thump.attackMode);
             Assert.AreEqual(AttackMode.Beam, laser.attackMode);
-            Assert.AreEqual(3, burst.shotsPerBurst);
-            Assert.Greater(burst.aoeRadius, 0f);
+            Assert.Greater(burst.stats.aoeRadius, 0f);
         }
     }
 }

@@ -43,13 +43,11 @@ namespace Technomancer.Core
                 if (t == null) { errors.Add("Missing tower definition " + (TowerType)i); continue; }
                 if ((int)t.type != i) errors.Add("Tower slot " + i + " holds " + t.type);
                 if (t.cost <= 0) errors.Add(t.displayName + ": cost must be positive");
-                if (t.range <= 0) errors.Add(t.displayName + ": range must be positive");
-                if (t.cooldown <= 0) errors.Add(t.displayName + ": cooldown must be positive");
-                if (t.shotsPerBurst < 1) errors.Add(t.displayName + ": shotsPerBurst must be >= 1");
-                if (t.attackMode == AttackMode.Projectile && t.projectileSpeed <= 0) errors.Add(t.displayName + ": projectile speed must be positive");
-                if (t.attackMode == AttackMode.Beam && (t.beamDuration <= 0 || t.beamTickInterval <= 0)) errors.Add(t.displayName + ": invalid beam timings");
-                if (t.pathA.level2.cost <= 0 || t.pathA.level3.cost <= 0 || t.pathB.level2.cost <= 0 || t.pathB.level3.cost <= 0)
-                    errors.Add(t.displayName + ": upgrade costs must be positive");
+                if (t.level2.cost <= 0 || t.pathA.cost <= 0 || t.pathB.cost <= 0) errors.Add(t.displayName + ": upgrade costs must be positive");
+                ValidateStats(errors, t.displayName, t.attackMode, t.stats);
+                ValidateStats(errors, t.displayName + " level 2", t.attackMode, t.level2.stats);
+                ValidateStats(errors, t.displayName + " " + t.pathA.name, t.attackMode, t.pathA.stats);
+                ValidateStats(errors, t.displayName + " " + t.pathB.name, t.attackMode, t.pathB.stats);
             }
             for (int i = 0; i < enemies.Length; i++)
             {
@@ -68,6 +66,19 @@ namespace Technomancer.Core
             if (simulation.fixedTimeStep <= 0) errors.Add("Fixed time step must be positive");
             if (simulation.gameSpeeds == null || simulation.gameSpeeds.Length == 0) errors.Add("At least one game speed required");
             return errors;
+        }
+
+        private static void ValidateStats(List<string> errors, string name, AttackMode mode, in TowerStats s)
+        {
+            if (s.range <= 0) errors.Add(name + ": range must be positive");
+            if (s.cooldown <= 0) errors.Add(name + ": cooldown must be positive");
+            if (s.damage < 0 || s.splashDamage < 0 || s.burnDamagePerSecond < 0) errors.Add(name + ": damage cannot be negative");
+            if (s.damage <= 0 && s.splashDamage <= 0 && s.slowAmount <= 0) errors.Add(name + ": must deal damage or slow");
+            if (s.slowAmount > 0 && s.slowDuration <= 0) errors.Add(name + ": slow duration must be positive");
+            if (mode == AttackMode.Projectile && s.shotsPerBurst < 1) errors.Add(name + ": shotsPerBurst must be >= 1");
+            if (mode == AttackMode.Projectile && s.projectileSpeed <= 0) errors.Add(name + ": projectile speed must be positive");
+            if (mode == AttackMode.Beam && (s.beamDuration <= 0 || s.beamTickInterval <= 0)) errors.Add(name + ": invalid beam timings");
+            if (s.beamReflections < 0 || s.beamReflections > BeamPath.MaxReflections) errors.Add(name + ": beam reflections must be in [0, " + BeamPath.MaxReflections + "]");
         }
     }
 }

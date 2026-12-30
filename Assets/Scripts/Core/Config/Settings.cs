@@ -56,10 +56,10 @@ namespace Technomancer.Core
         public float budgetCurve = 0.85f;
         public float budgetExponent = 1.72f;
 
-        /// <summary>Health multiplier growth per wave (linear, keeps inflation modest).</summary>
-        public float healthGrowthPerWave = 0.065f;
-        /// <summary>Additional quadratic health growth (very small).</summary>
-        public float healthGrowthQuadratic = 0.002f;
+        /// <summary>Health multiplier growth per wave (linear, dominates the first waves).</summary>
+        public float healthGrowthPerWave = 0.1f;
+        /// <summary>Additional quadratic health growth, which ends an average run around wave 20 to 25.</summary>
+        public float healthGrowthQuadratic = 0.025f;
         public float speedGrowthPerWave = 0.006f;
         public float maxSpeedMultiplier = 1.35f;
         /// <summary>Every N waves enemies with armorGrowth gain that much armor.</summary>

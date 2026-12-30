@@ -57,6 +57,10 @@ ScriptableObjects `TowerConfig`, `EnemyConfig`, `WaveConfig`, `GameBalanceConfig
 (`Resources/TechnomancerConfig`). `ConfigProvider` clones the asset data into a runtime `GameConfig` and validates it.
 If the assets are missing or invalid, it falls back to `DefaultGameConfig`.
 
+A `TowerDefinition` holds the full `TowerStats` of every level: `stats` (level 1), `level2`, and `pathA` and `pathB`
+(level 3). The numbers are absolute, so changing one level does not change the others. `DefaultGameConfig` writes each
+upgrade as what differs from the level before.
+
 ## Maps (hybrid procedural)
 
 A road is a chain of straight legs. Most maps have one turn angle (30, 60, 75 or 90 degrees) and every corner uses it,
@@ -82,7 +86,7 @@ hand-designed shape instead, which mixes angles, may curve and is exempt from th
    portals, a minimum buildable fraction, and a minimum number of useful tower spots.
 5. Place the entrance and exit portals.
 6. Prefer good maps: at least `goodRoadLength` (30) units of road, and a tower spot with at least `goodSpotCoverage` (12)
-   units of road within `bestSpotRange` (2.7, the Machine Gun's range). Only `plainMapChance` (10%) of the valid
+   units of road within `bestSpotRange` (2.7 units). Only `plainMapChance` (10%) of the valid
    candidates that fall short are kept. Shapes skip this step.
 
 Enemies store only their distance along the road, so a crossing offers no choice: they always continue on their own

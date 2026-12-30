@@ -12,13 +12,13 @@ procedurally generated roads, six towers with branching upgrades, and endless wa
 
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 27 on a road in the shape of a heart" width="240"></a><br>Late battle</td>
-    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 11 on a road with 90 degree turns that crosses itself, with a laser beam hitting a column of enemies" width="240"></a><br>Laser firing</td>
+    <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 32 on a road of slanted parallel runs, with every tower specialized" width="240"></a><br>Late battle</td>
+    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 17 on a road that crosses itself in a net of diamonds, with a laser beam hitting a column of enemies" width="240"></a><br>Laser firing</td>
     <td align="center"><a href="docs/screenshots/build.png"><img src="docs/screenshots/build.png" alt="The build bar with all six towers before wave 1" width="240"></a><br>Build bar</td>
   </tr>
   <tr>
     <td align="center"><a href="docs/screenshots/place-tower.png"><img src="docs/screenshots/place-tower.png" alt="Placing a Sniper, with its range ring and the no-build zone around the road" width="240"></a><br>Placing a tower</td>
-    <td align="center"><a href="docs/screenshots/upgrade.png"><img src="docs/screenshots/upgrade.png" alt="A selected Railgun with its two specializations" width="240"></a><br>Choosing an upgrade</td>
+    <td align="center"><a href="docs/screenshots/upgrade.png"><img src="docs/screenshots/upgrade.png" alt="A selected level 2 Railgun with its two specializations" width="240"></a><br>Choosing an upgrade</td>
     <td align="center"><a href="docs/screenshots/pause.png"><img src="docs/screenshots/pause.png" alt="Pause menu" width="240"></a><br>Pause menu</td>
   </tr>
   <tr>
@@ -56,23 +56,24 @@ and chase a place on your local top 10.
 - **Build:** drag a tower from the bottom tray and drop it anywhere that isn't on the road, a portal or
   another tower. The tower floats above your finger and shows its range, and turns red where you can't build.
   Drop it back on the tray to cancel. You can also tap a tower, tap a spot, then tap the ghost or press BUILD.
-- **Inspect / upgrade / sell:** tap a tower. Level 2 asks you to choose one of two specializations. That
-  choice is permanent for the tower, and Level 3 enhances it. Tap an upgrade to preview its stats before you buy.
+- **Inspect / upgrade / sell:** tap a tower. Level 2 makes it stronger, and level 3 asks you to choose one of two
+  specializations. That choice is permanent for the tower. Tap an upgrade to preview it before you buy.
   Selling refunds 70% of everything invested.
-- **Attacks grow with level:** the Machine Gun, Burst and Laser fire one more line of bullets, missile or beam at each
-  level, and Railgun and Sniper shots get bigger. The damage is what the upgrade text says, not multiplied per bullet.
+- **Attacks grow with level:** the Burst fires one more missile at each level, which share the volley's damage. The
+  Autocannon and Laser draw one more line of bullets or beam (one attack's damage in total), and Railgun and Sniper
+  shots get bigger.
 - **Targeting:** cycle a tower between First, Last, Strongest, Weakest and Closest.
 - **Waves:** start the next wave early for bonus credits and score. Use 1×/2×/3× speed and pause any time.
 - **Back button:** cancels placement, deselects, pauses, or backs out of menus.
 
-| | Tower | Role | Specializations (shown at level 3) |
+| | Tower | Role | Level 3 specializations |
 |---|---|---|---|
-| <img src="docs/screenshots/tower-railgun-base.png" alt="Railgun" width="72"> | Railgun (cyan) | Heavy precision shots | <img src="docs/screenshots/tower-railgun-a.png" alt="Railgun Penetrator" width="72"> <img src="docs/screenshots/tower-railgun-b.png" alt="Railgun Overcharger" width="72"><br>Penetrator / Overcharger |
-| <img src="docs/screenshots/tower-machine-gun-base.png" alt="Machine Gun" width="72"> | Machine Gun (lime) | Rapid sustained fire | <img src="docs/screenshots/tower-machine-gun-a.png" alt="Machine Gun Accelerator" width="72"> <img src="docs/screenshots/tower-machine-gun-b.png" alt="Machine Gun Overpressure" width="72"><br>Accelerator / Overpressure |
-| <img src="docs/screenshots/tower-burst-base.png" alt="Burst" width="72"> | Burst (cobalt) | Short-range 3-shot explosive bursts | <img src="docs/screenshots/tower-burst-a.png" alt="Burst Fragmentation" width="72"> <img src="docs/screenshots/tower-burst-b.png" alt="Burst Concentration" width="72"><br>Fragmentation / Concentration |
-| <img src="docs/screenshots/tower-thumper-base.png" alt="Thumper" width="72"> | Thumper (teal) | Close-range radial shockwaves | <img src="docs/screenshots/tower-thumper-a.png" alt="Thumper Resonance" width="72"> <img src="docs/screenshots/tower-thumper-b.png" alt="Thumper Disruption" width="72"><br>Resonance / Disruption |
-| <img src="docs/screenshots/tower-laser-base.png" alt="Laser" width="72"> | Laser (electric blue) | Long piercing beam with a long recharge | <img src="docs/screenshots/tower-laser-a.png" alt="Laser Amplification" width="72"> <img src="docs/screenshots/tower-laser-b.png" alt="Laser Diffraction" width="72"><br>Amplification / Diffraction |
-| <img src="docs/screenshots/tower-sniper-base.png" alt="Sniper" width="72"> | Sniper (violet) | Long-range bursts of high-damage shots | <img src="docs/screenshots/tower-sniper-a.png" alt="Sniper Executioner" width="72"> <img src="docs/screenshots/tower-sniper-b.png" alt="Sniper Ballistic" width="72"><br>Executioner / Ballistic |
+| <img src="docs/screenshots/tower-railgun-base.png" alt="Railgun" width="72"> | Railgun (cyan) | Precise shots | <img src="docs/screenshots/tower-railgun-a.png" alt="Railgun Armor Piercing Rounds" width="72"> <img src="docs/screenshots/tower-railgun-b.png" alt="Railgun Plasma Rounds" width="72"><br>Armor Piercing Rounds (ignores armor, hits 3 enemies) / Plasma Rounds (burns that stack) |
+| <img src="docs/screenshots/tower-autocannon-base.png" alt="Autocannon" width="72"> | Autocannon (lime) | Rapid sustained fire | <img src="docs/screenshots/tower-autocannon-a.png" alt="Autocannon Accelerator" width="72"> <img src="docs/screenshots/tower-autocannon-b.png" alt="Autocannon Overcharger" width="72"><br>Accelerator (fires faster) / Overcharger (hits harder) |
+| <img src="docs/screenshots/tower-burst-base.png" alt="Burst" width="72"> | Burst (cobalt) | Heavy missiles with a slow reload | <img src="docs/screenshots/tower-burst-a.png" alt="Burst Clusterbomb" width="72"> <img src="docs/screenshots/tower-burst-b.png" alt="Burst Tactical Strike" width="72"><br>Clusterbomb (wide blasts) / Tactical Strike (one target, no splash) |
+| <img src="docs/screenshots/tower-thumper-base.png" alt="Thumper" width="72"> | Thumper (teal) | Slows all enemies in range, without damage | <img src="docs/screenshots/tower-thumper-a.png" alt="Thumper Earthquake" width="72"> <img src="docs/screenshots/tower-thumper-b.png" alt="Thumper Tesla Tower" width="72"><br>Earthquake (adds damage) / Tesla Tower (much stronger slow) |
+| <img src="docs/screenshots/tower-laser-base.png" alt="Laser" width="72"> | Laser (electric blue) | Long piercing beam with a recharge | <img src="docs/screenshots/tower-laser-a.png" alt="Laser Refraction" width="72"> <img src="docs/screenshots/tower-laser-b.png" alt="Laser Amplifier" width="72"><br>Refraction (the beam bounces twice) / Amplifier (triple damage and cooldown) |
+| <img src="docs/screenshots/tower-sniper-base.png" alt="Sniper" width="72"> | Sniper (violet) | Long-range magazines of heavy shots | <img src="docs/screenshots/tower-sniper-a.png" alt="Sniper Extended Mag" width="72"> <img src="docs/screenshots/tower-sniper-b.png" alt="Sniper Sharpshooter" width="72"><br>Extended Mag (12 shots instead of 8) / Sharpshooter (harder, slower shots) |
 
 | | Enemy | Traits | First wave |
 |---|---|---|---|
@@ -113,7 +114,7 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 118 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # 136 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks

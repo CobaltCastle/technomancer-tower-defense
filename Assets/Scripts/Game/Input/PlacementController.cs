@@ -110,7 +110,7 @@ namespace Technomancer.Game
             MeshObject.SetMesh(_ghostHead, ShapeMeshCache.Get(ShapeLibrary.HeadFor(type), c.WithAlpha(0.8f), r, 0.027f * k, 0.032f * k, 0.2f, 0.35f));
             _ghostHead.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             _ghostRangeCached = -1f; // force refresh for the new tower type
-            UpdateGhostVisual(def.range);
+            UpdateGhostVisual(def.stats.range);
             _ghostRoot.gameObject.SetActive(false);
             _view.Road.ShowBuildZone(true);
             Changed?.Invoke();
@@ -247,7 +247,7 @@ namespace Technomancer.Game
             GhostResult = _session.CheckPlacement(p);
             _ghostRoot.gameObject.SetActive(true);
             _ghostRoot.position = p.ToV3();
-            UpdateGhostVisual(_session.Config.Tower(PlacingType).range);
+            UpdateGhostVisual(_session.Config.Tower(PlacingType).stats.range);
             Changed?.Invoke();
         }
 
@@ -283,7 +283,7 @@ namespace Technomancer.Game
                 if (_session != null && HasGhostPosition)
                 {
                     var r = _session.CheckPlacement(GhostPosition);
-                    if (r != GhostResult) { GhostResult = r; UpdateGhostVisual(_session.Config.Tower(PlacingType).range); Changed?.Invoke(); }
+                    if (r != GhostResult) { GhostResult = r; UpdateGhostVisual(_session.Config.Tower(PlacingType).stats.range); Changed?.Invoke(); }
                 }
             }
         }

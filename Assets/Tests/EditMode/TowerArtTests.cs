@@ -32,11 +32,11 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void MachineGunHasOneBarrelPerLevel()
+        public void AutocannonHasOneBarrelPerLevel()
         {
             for (int level = 1; level <= 3; level++)
             {
-                var def = ShapeLibrary.Get(ShapeLibrary.HeadFor(TowerType.MachineGun, level));
+                var def = ShapeLibrary.Get(ShapeLibrary.HeadFor(TowerType.Autocannon, level));
                 Assert.AreEqual(level, def.stars.Count(s => s.center.x > 0.8f));
             }
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Technomancer.Core
 {
@@ -27,6 +28,16 @@ namespace Technomancer.Core
         public float SlowAmount { get; internal set; }
         public float SlowTimer { get; internal set; }
 
+        internal struct Burn
+        {
+            public float damagePerSecond, timeLeft;
+            public Tower source;
+        }
+
+        internal readonly List<Burn> Burns = new List<Burn>();
+        internal float BurnTickTimer;
+        public bool IsBurning => Burns.Count > 0;
+
         public bool IsAlive { get; internal set; }
         public bool ReachedExit { get; internal set; }
         /// <summary>Seconds since the enemy last took damage (for hit-flash feedback).</summary>
@@ -54,6 +65,8 @@ namespace Technomancer.Core
             SegmentHint = 0;
             SlowAmount = 0f;
             SlowTimer = 0f;
+            Burns.Clear();
+            BurnTickTimer = 0f;
             IsAlive = true;
             ReachedExit = false;
             TimeSinceHit = 999f;
@@ -61,18 +74,12 @@ namespace Technomancer.Core
             WaveNumber = wave;
         }
 
+        /// <summary>The strongest slow wins; a weaker one waits until it has run out.</summary>
         internal void ApplySlow(float amount, float duration)
         {
-            if (amount <= 0f || duration <= 0f) return;
-            if (amount >= SlowAmount)
-            {
-                SlowAmount = MathUtil.Clamp(amount, 0f, 0.9f);
-                SlowTimer = duration;
-            }
-            else if (SlowTimer < duration * 0.5f)
-            {
-                SlowTimer = duration * 0.5f;
-            }
+            if (amount <= 0f || duration <= 0f || amount < SlowAmount) return;
+            SlowAmount = MathUtil.Clamp(amount, 0f, 0.9f);
+            SlowTimer = duration;
         }
     }
 }

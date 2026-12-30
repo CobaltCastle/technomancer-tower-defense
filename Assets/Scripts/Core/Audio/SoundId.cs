@@ -3,7 +3,7 @@ namespace Technomancer.Core
     public enum SoundId
     {
         Railgun = 0,
-        MachineGun = 1,
+        Autocannon = 1,
         Burst = 2,
         Thumper = 3,
         Laser = 4,
@@ -30,7 +30,7 @@ namespace Technomancer.Core
             switch (t)
             {
                 case TowerType.Railgun: return SoundId.Railgun;
-                case TowerType.MachineGun: return SoundId.MachineGun;
+                case TowerType.Autocannon: return SoundId.Autocannon;
                 case TowerType.Burst: return SoundId.Burst;
                 case TowerType.Thumper: return SoundId.Thumper;
                 case TowerType.Laser: return SoundId.Laser;
@@ -43,7 +43,7 @@ namespace Technomancer.Core
         {
             switch (id)
             {
-                case SoundId.MachineGun: return 0.07f;
+                case SoundId.Autocannon: return 0.07f;
                 case SoundId.EnemyDestroyed: return 0.05f;
                 case SoundId.Explosion: return 0.08f;
                 case SoundId.Burst: return 0.06f;
@@ -59,7 +59,7 @@ namespace Technomancer.Core
         {
             switch (id)
             {
-                case SoundId.MachineGun: return 3;
+                case SoundId.Autocannon: return 3;
                 case SoundId.EnemyDestroyed: return 4;
                 case SoundId.Explosion: return 3;
                 case SoundId.GameOver:
@@ -73,7 +73,7 @@ namespace Technomancer.Core
         {
             switch (id)
             {
-                case SoundId.MachineGun: return 0.35f;
+                case SoundId.Autocannon: return 0.35f;
                 case SoundId.EnemyDestroyed: return 0.5f;
                 case SoundId.UiClick: return 0.45f;
                 case SoundId.Laser: return 0.55f;
