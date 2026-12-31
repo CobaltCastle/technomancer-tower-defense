@@ -12,6 +12,8 @@ namespace Technomancer.Core
         public float width = 1f;
         /// <summary>Blend toward white for highlight strokes (0..1).</summary>
         public float whiteness;
+        /// <summary>Glow width multiplier. Small lettering needs a tight glow to stay readable.</summary>
+        public float glow = 1f;
         /// <summary>Opacity of the filled interior (0 = outline only).</summary>
         public float fill;
     }
@@ -101,8 +103,6 @@ namespace Technomancer.Core
 
     public enum ShapeId
     {
-        // Enemies
-        EnemyStandard, EnemyScout, EnemyTank, EnemyArmored,
         // Tower bases and heads
         TowerBase, TowerGlyphRing,
         HeadRailgun1, HeadRailgun2, HeadRailgun3,
@@ -119,10 +119,13 @@ namespace Technomancer.Core
         PortalEntrance, PortalExit, Chevron, Ring, RingThin, Disc, Hexagram, Square,
         // Icons
         IconLives, IconCredits, IconWave, IconPause, IconPlay, IconSpeed, IconClose, IconCheck, IconSell, IconTarget,
+        // Layers of the main menu's summoning circle
+        SummonRunes, SummonStar, SummonKana, SummonCore,
     }
 
     /// <summary>
-    /// All vector artwork of the game, defined procedurally (unit-ish scale, +X = forward).
+    /// All vector artwork of the game except the enemies (see <see cref="EnemyScribbles"/>), defined procedurally
+    /// (unit-ish scale, +X = forward).
     /// The Unity layer converts these into neon meshes.
     /// </summary>
     public static class ShapeLibrary
@@ -137,17 +140,6 @@ namespace Technomancer.Core
                 Cache[id] = def;
             }
             return def;
-        }
-
-        public static ShapeId ForEnemy(EnemyType t)
-        {
-            switch (t)
-            {
-                case EnemyType.Standard: return ShapeId.EnemyStandard;
-                case EnemyType.Scout: return ShapeId.EnemyScout;
-                case EnemyType.Tank: return ShapeId.EnemyTank;
-                default: return ShapeId.EnemyArmored;
-            }
         }
 
         /// <summary>The constellation of a tower at a level (1 to 3).</summary>
@@ -188,35 +180,6 @@ namespace Technomancer.Core
             var d = new ShapeDef();
             switch (id)
             {
-                // ---------------------------------------------------------- Enemies (radius ~1)
-                case ShapeId.EnemyStandard: // square drone with inner square
-                    d.Polygon(4, 1f, 45f, 1.2f);
-                    d.Polygon(4, 0.5f, 0f, 0.8f, 0.3f);
-                    d.Disc(0.28f, 0.8f);
-                    break;
-                case ShapeId.EnemyScout: // forward-pointing dart
-                    d.Path(true, 1.2f, 0f, V(1.1f, 0f), V(-0.8f, 0.75f), V(-0.35f, 0f), V(-0.8f, -0.75f));
-                    d.Line(V(-0.2f, 0f), V(0.55f, 0f), 0.8f, 0.4f);
-                    d.Disc(0.18f, 0.8f, V(0.2f, 0f));
-                    break;
-                case ShapeId.EnemyTank: // heavy double hexagon
-                    d.Polygon(6, 1f, 0f, 1.5f);
-                    d.Polygon(6, 0.7f, 30f, 1f);
-                    d.Polygon(6, 0.35f, 0f, 0.8f, 0.3f);
-                    d.Disc(0.25f, 0.85f);
-                    break;
-                case ShapeId.EnemyArmored: // octagon shell with armour plates
-                    d.Polygon(8, 1f, 22.5f, 1.4f);
-                    d.Polygon(8, 0.8f, 22.5f, 0.8f);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        Vec2 dir = Vec2.FromAngleDegrees(45f + i * 90f);
-                        Vec2 side = dir.Perp;
-                        d.Line(dir * 0.45f + side * 0.22f, dir * 0.45f - side * 0.22f, 1.1f, 0.2f);
-                    }
-                    d.Disc(0.2f, 0.85f);
-                    break;
-
                 // ---------------------------------------------------------- Towers (radius ~1 = tower radius)
                 case ShapeId.TowerBase:
                     d.Circle(1f, 1.1f);
@@ -306,6 +269,10 @@ namespace Technomancer.Core
                     d.Circle(1f, 0.8f, 0f, 64);
                     d.Circle(0.5f, 0.6f, 0f, 48);
                     break;
+                case ShapeId.SummonRunes: SummoningCircle.RuneBand(d); break;
+                case ShapeId.SummonStar: SummoningCircle.StarBand(d); break;
+                case ShapeId.SummonKana: SummoningCircle.KanaBand(d); break;
+                case ShapeId.SummonCore: SummoningCircle.Core(d); break;
                 case ShapeId.Square:
                     d.Polygon(4, 1f, 45f, 1f);
                     break;

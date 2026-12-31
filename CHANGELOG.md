@@ -8,9 +8,12 @@ First complete version.
   hand-designed shapes such as loop-de-loops, hearts and hourglasses, randomized and validated, with the seed saved per score
 - Roads as wide as the towers, always with room for a tower between parallel stretches
 - Four enemy types and six towers, each with three levels and a choice of two exclusive specializations at level 3
+- Enemies drawn as chaotic scribbles that never stop squirming, and sparks that linger where one is destroyed
 - Specializations with their own mechanics: burns that stack, a beam that reflects, shots that ignore armor, and slows
 - Attacks that grow with each level: the Burst fires one more missile that shares the volley's damage, the Autocannon and
-  Laser draw one more line of bullets or beam, and Railgun arrowheads and Sniper tear drops get bigger
+  Laser draw one more line of bullets or beam (the Amplifier fires one large beam instead), and Railgun arrowheads and
+  Sniper tear drops get bigger
+- Burst missiles that swing outwards before they lock onto their target
 - Five targeting priorities, a 70% sell refund, and stat previews before every upgrade
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses
 - Scoring, local top 10 with map seeds, and lifetime statistics including per-tower usage

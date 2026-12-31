@@ -60,8 +60,10 @@ and chase a place on your local top 10.
   specializations. That choice is permanent for the tower. Tap an upgrade to preview it before you buy.
   Selling refunds 70% of everything invested.
 - **Attacks grow with level:** the Burst fires one more missile at each level, which share the volley's damage. The
-  Autocannon and Laser draw one more line of bullets or beam (one attack's damage in total), and Railgun and Sniper
-  shots get bigger.
+  Autocannon and Laser draw one more line of bullets or beam (one attack's damage in total), except that the Amplifier
+  fires one large beam. Railgun and Sniper shots get bigger.
+- **Homing missiles:** Burst missiles swing outwards, then lock onto their target and hit nothing on the way. If the
+  target is destroyed first, they pick the enemy closest to them.
 - **Targeting:** cycle a tower between First, Last, Strongest, Weakest and Closest.
 - **Waves:** start the next wave early for bonus credits and score. Use 1×/2×/3× speed and pause any time.
 - **Back button:** cancels placement, deselects, pauses, or backs out of menus.
@@ -114,7 +116,7 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 140 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # 161 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks

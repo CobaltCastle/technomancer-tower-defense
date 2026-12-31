@@ -15,7 +15,7 @@ namespace Technomancer.Game
         private MapSettings _map;
         private MeshRenderer _base, _glyph, _head, _emblem, _range, _select;
         // One glow and one core line per straight leg of each beam, created when first needed.
-        // A laser fires one beam per level, and each reflection adds a leg.
+        // A laser fires one beam per level (the Amplifier a single large one), and each reflection adds a leg.
         private readonly List<LineRenderer> _beamGlows = new List<LineRenderer>(), _beamCores = new List<LineRenderer>();
         private Vec2[] _beamPoints;
         private Color _color;
@@ -153,14 +153,17 @@ namespace Technomancer.Game
             int lanes = t.ShotLanes;
             // The beams spread over the width that takes damage, but never so close that they merge into one.
             float gap = lanes > 1 ? Mathf.Max(_map.towerRadius * 0.225f, t.Stats.beamWidth * 0.8f / (lanes - 1)) : 0f;
+            // The large beam is as wide as three beams with their gaps. It is two layers on top of each other, brightest in the middle.
+            float largeWidth = 2f * Mathf.Max(_map.towerRadius * 0.225f, t.Stats.beamWidth * 0.4f) + glowWidth;
+            int beams = t.HasLargeBeam ? 2 : lanes;
             Color color = Color.Lerp(Palette.LaserDark.ToColor(), Palette.LaserLight.ToColor(), 0.5f + 0.5f * Mathf.Sin(time * colorCyclesPerSecond * 2f * Mathf.PI));
             Vec2 aim = new Vec2(dir.x, dir.y), side = new Vec2(-dir.y, dir.x);
             var field = new Rect2(0f, 0f, _map.fieldWidth, _map.fieldHeight);
             int used = 0;
-            for (int i = 0; t.BeamActive && i < lanes; i++)
+            for (int i = 0; t.BeamActive && i < beams; i++)
             {
                 // Each beam bounces on its own, so that the beams stay parallel and end at the same edges.
-                Vec2 start = t.Position + aim * (_map.towerRadius * 0.9f) + side * ((i - (lanes - 1) * 0.5f) * gap);
+                Vec2 start = t.Position + aim * (_map.towerRadius * 0.9f) + side * (t.HasLargeBeam ? 0f : (i - (lanes - 1) * 0.5f) * gap);
                 int points = BeamPath.Trace(field, start, aim, t.Stats.beamReflections, 2f * (_map.fieldWidth + _map.fieldHeight), _beamPoints);
                 for (int leg = 1; leg < points; leg++, used++)
                 {
@@ -170,8 +173,16 @@ namespace Technomancer.Game
                         _beamCores.Add(CreateBeam("BeamCore", SortOrder.Beam + 1));
                     }
                     Vector3 a = _beamPoints[leg - 1].ToV3(), b = _beamPoints[leg].ToV3();
-                    SetBeam(_beamGlows[used], a, b, glowWidth, color.WithAlpha(0.3f));
-                    SetBeam(_beamCores[used], a, b, coreWidth, color);
+                    if (t.HasLargeBeam)
+                    {
+                        SetBeam(_beamGlows[used], a, b, largeWidth * (i == 0 ? 1f : 0.8f), color.WithAlpha(0.25f));
+                        SetBeam(_beamCores[used], a, b, largeWidth * (i == 0 ? 0.6f : 0.3f), i == 0 ? color.WithAlpha(0.6f) : color.Whiten(0.5f));
+                    }
+                    else
+                    {
+                        SetBeam(_beamGlows[used], a, b, glowWidth, color.WithAlpha(0.3f));
+                        SetBeam(_beamCores[used], a, b, coreWidth, color);
+                    }
                     _beamGlows[used].enabled = _beamCores[used].enabled = true;
                 }
             }
