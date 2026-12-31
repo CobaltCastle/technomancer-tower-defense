@@ -79,6 +79,16 @@ namespace Technomancer.Game
         /// <summary>Re-applies label sizes after a resolution change (labels are sized in pixels).</summary>
         protected static void Cap(UILabel l, float capRef) => l.SetCap(S(capRef));
 
+        /// <summary>Places a label of up to maxLines lines with its top at y, and returns the y of its lower edge.</summary>
+        protected static float Stack(UILabel l, float capRef, float x, float y, float width, int maxLines)
+        {
+            Cap(l, capRef);
+            l.Wrap(width, maxLines);
+            float h = l.HeightPx;
+            l.SetPosition(x, y - h * 0.5f);
+            return y - h;
+        }
+
         protected static string Thousands(long v) => v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
         protected static string Duration(double seconds)

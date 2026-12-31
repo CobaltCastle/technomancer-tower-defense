@@ -234,7 +234,28 @@ namespace Technomancer.Game
         public void SetPosition(Vector2 px) => T.localPosition = new Vector3(px.x, px.y, 0f);
         public void SetPosition(float x, float y) => T.localPosition = new Vector3(x, y, 0f);
 
-        public float WidthPx => _mr.bounds.size.x;
+        /// <summary>Distance between two lines of text, per cap height.</summary>
+        public const float LinePitch = 1.65f;
+
+        /// <summary>Width as shown, in pixels. Measured from the font, so it also works while the label is hidden.</summary>
+        public float WidthPx
+        {
+            get
+            {
+                RequestGlyphs();
+                float widest = 0f;
+                foreach (string line in _shown.Split('\n')) widest = Mathf.Max(widest, MeasureLine(line));
+                return widest * T.localScale.x;
+            }
+        }
+
+        /// <summary>Height as shown, in pixels, from the top of the first line to the base of the last.</summary>
+        public float HeightPx => _text.Length == 0 ? 0f : _cap * T.localScale.y * (1f + (_shown.Split('\n').Length - 1) * LinePitch);
+
+        private void RequestGlyphs()
+        {
+            if (_tm.font != null) _tm.font.RequestCharactersInTexture(_text + " ·", _tm.fontSize, _tm.fontStyle);
+        }
 
         /// <summary>Shrinks the label uniformly if it is wider than maxWidthPx (0 disables).</summary>
         public void FitWidth(float maxWidthPx)
@@ -258,9 +279,7 @@ namespace Technomancer.Game
 
         private void ApplyWrap()
         {
-            // Measured from the font, because a renderer has no bounds while its object is inactive.
-            Font font = _tm.font;
-            if (font != null) font.RequestCharactersInTexture(_text + " ·", _tm.fontSize, _tm.fontStyle);
+            RequestGlyphs();
             float k = 1f;
             string wrapped = WrapTo(_fitWidth, out int lines, out float widest);
             while ((lines > _wrapLines || widest * k > _fitWidth) && k > 0.4f)
@@ -317,7 +336,7 @@ namespace Technomancer.Game
             if (_wrapLines > 0 && _fitWidth > 0f && _text.Length > 0) { ApplyWrap(); return; }
             Display(_text);
             if (_fitWidth <= 0f || string.IsNullOrEmpty(_text)) return;
-            float w = _mr.bounds.size.x;
+            float w = WidthPx;
             if (w > _fitWidth && w > 0f)
             {
                 float k = _fitWidth / w;
@@ -493,6 +512,7 @@ namespace Technomancer.Game
             return this;
         }
 
+        /// <summary>Adds a value such as a cost. It sits to the right of the label, or of the tower icon if there is one.</summary>
         public UIButton WithSubLabel(string text, float capRef, Color color)
         {
             SubLabel = new UILabel(T, text, UILayout.S(capRef), color, TextAnchor.MiddleCenter, false, 15);
@@ -513,9 +533,10 @@ namespace Technomancer.Game
             Vector2 c = r.center;
             if (TowerIcon != null)
             {
-                TowerIcon.SetPosition(new Vector2(c.x, r.yMax - r.height * 0.24f));
-                if (Label != null) { Label.SetPosition(c.x, r.yMin + r.height * 0.375f); Label.Wrap(r.width * 0.94f, 2); }
-                if (SubLabel != null) { SubLabel.SetPosition(c.x, r.yMin + r.height * 0.13f); SubLabel.FitWidth(r.width * 0.9f); }
+                float top = r.yMax - r.height * 0.31f;
+                TowerIcon.SetPosition(new Vector2(c.x - r.width * 0.22f, top));
+                if (Label != null) { Label.SetPosition(c.x, r.yMin + r.height * 0.2f); Label.FitWidth(r.width * 0.94f); }
+                if (SubLabel != null) { SubLabel.SetPosition(c.x + r.width * 0.2f, top); SubLabel.FitWidth(r.width * 0.46f); }
                 return;
             }
             if (Icon != null && Label == null)
@@ -533,22 +554,22 @@ namespace Technomancer.Game
             }
             if (Label != null)
             {
-                if (SubLabel != null)
-                {
-                    PlaceStack();
-                    SubLabel.FitWidth(r.width * 0.92f);
-                }
-                else Label.SetPosition(c);
-                Label.FitWidth(r.width * 0.92f);
+                if (SubLabel != null) PlaceRow();
+                else { Label.SetPosition(c); Label.FitWidth(r.width * 0.92f); }
             }
         }
 
-        /// <summary>Label above sub-label, or the label centred while the sub-label is empty.</summary>
-        private void PlaceStack()
+        /// <summary>Label on the left and sub-label on the right, or the label centred while the sub-label is empty.</summary>
+        private void PlaceRow()
         {
-            Vector2 c = Rect.center;
-            Label.SetPosition(c.x, SubLabel.Text.Length > 0 ? c.y + Rect.height * 0.2f : c.y);
-            SubLabel.SetPosition(c.x, c.y - Rect.height * 0.25f);
+            float pad = UILayout.S(22f), y = Rect.center.y, inner = Rect.width - pad * 2f;
+            bool alone = SubLabel.Text.Length == 0;
+            SubLabel.SetAnchor(TextAnchor.MiddleRight);
+            SubLabel.SetPosition(Rect.xMax - pad, y);
+            SubLabel.FitWidth(inner * 0.5f);
+            Label.SetAnchor(alone ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft);
+            Label.SetPosition(alone ? Rect.center.x : Rect.xMin + pad, y);
+            Label.FitWidth(alone ? inner : inner - SubLabel.WidthPx - UILayout.S(24f));
         }
 
         public bool Interactable
@@ -588,9 +609,10 @@ namespace Technomancer.Game
         {
             if (SubLabel == null) return;
             SubColor = color;
+            bool changed = text != SubLabel.Text;
             SubLabel.SetText(text);
             SubLabel.SetColor(color.WithAlpha(_interactable ? 1f : 0.35f));
-            if (Label != null && TowerIcon == null) PlaceStack();
+            if (changed && Label != null && TowerIcon == null) PlaceRow();
         }
 
         // IInteractive
