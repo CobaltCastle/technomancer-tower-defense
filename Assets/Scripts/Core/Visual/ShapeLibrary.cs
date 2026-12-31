@@ -12,6 +12,8 @@ namespace Technomancer.Core
         public float width = 1f;
         /// <summary>Blend toward white for highlight strokes (0..1).</summary>
         public float whiteness;
+        /// <summary>Glow width multiplier. Small lettering needs a tight glow to stay readable.</summary>
+        public float glow = 1f;
         /// <summary>Opacity of the filled interior (0 = outline only).</summary>
         public float fill;
     }
@@ -119,6 +121,8 @@ namespace Technomancer.Core
         PortalEntrance, PortalExit, Chevron, Ring, RingThin, Disc, Hexagram, Square,
         // Icons
         IconLives, IconCredits, IconWave, IconPause, IconPlay, IconSpeed, IconClose, IconCheck, IconSell, IconTarget,
+        // Layers of the main menu's summoning circle
+        SummonRunes, SummonStar, SummonKana, SummonCore,
     }
 
     /// <summary>
@@ -306,6 +310,10 @@ namespace Technomancer.Core
                     d.Circle(1f, 0.8f, 0f, 64);
                     d.Circle(0.5f, 0.6f, 0f, 48);
                     break;
+                case ShapeId.SummonRunes: SummoningCircle.RuneBand(d); break;
+                case ShapeId.SummonStar: SummoningCircle.StarBand(d); break;
+                case ShapeId.SummonKana: SummoningCircle.KanaBand(d); break;
+                case ShapeId.SummonCore: SummoningCircle.Core(d); break;
                 case ShapeId.Square:
                     d.Polygon(4, 1f, 45f, 1f);
                     break;
