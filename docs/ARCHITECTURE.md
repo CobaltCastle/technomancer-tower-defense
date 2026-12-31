@@ -100,7 +100,10 @@ stored with each high score, and "Retry map" replays it exactly.
 
 Rendering uses no sprites or textures. Shapes come from `Core/Visual/ShapeLibrary` as vector outlines.
 `NeonMeshBuilder` turns them into vertex-colored meshes with a bright core strip and a soft glow strip, drawn with a
-custom additive shader. Meshes are cached per shape, color and size. Enemies, towers and projectiles are pooled
+custom additive shader. Meshes are cached per shape, color and size.
+Enemies are scribbles from `Core/Visual/EnemyScribbles`: one chaotic line per type that squirms in a seamless loop of 90
+frames. Each frame is built once and shared, and every enemy gets its own turn, mirror image and place in the loop. They
+use normal blending, because so many crossing lines would add up to white. Enemies, towers and projectiles are pooled
 GameObjects. Effects use three shared `ParticleSystem`s with `Emit`, so there are no per-effect allocations.
 The UI is a small retained-mode toolkit (`UIKit.cs`) of TextMesh labels and generated panels, drawn by a
 pixel-space UI camera. Input goes to UI elements first, then to the battlefield.

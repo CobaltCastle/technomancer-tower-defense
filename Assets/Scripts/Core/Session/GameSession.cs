@@ -203,7 +203,6 @@ namespace Technomancer.Core
                 var e = _enemies[i];
                 if (!e.IsAlive) continue;
                 e.Age += dt;
-                e.TimeSinceHit += dt;
                 if (e.SlowTimer > 0f)
                 {
                     e.SlowTimer -= dt;
@@ -269,7 +268,6 @@ namespace Technomancer.Core
             if (dmg <= 0f) return 0f;
             float applied = Math.Min(dmg, e.Health);
             e.Health -= dmg;
-            e.TimeSinceHit = 0f;
             if (info.burnDamagePerSecond > 0f && info.burnDuration > 0f)
             {
                 if (!e.IsBurning) e.BurnTickTimer = 0f;

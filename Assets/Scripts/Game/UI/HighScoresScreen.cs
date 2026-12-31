@@ -26,7 +26,7 @@ namespace Technomancer.Game
         private UILabel _usageTitle, _killsTitle;
         private readonly UITowerIcon[] _towerIcons = new UITowerIcon[EnumMeta.TowerTypeCount];
         private readonly UILabel[] _towerCounts = new UILabel[EnumMeta.TowerTypeCount];
-        private readonly UIIcon[] _enemyIcons = new UIIcon[EnumMeta.EnemyTypeCount];
+        private readonly UIEnemyIcon[] _enemyIcons = new UIEnemyIcon[EnumMeta.EnemyTypeCount];
         private readonly UILabel[] _enemyCounts = new UILabel[EnumMeta.EnemyTypeCount];
         private bool _showStats;
 
@@ -71,19 +71,8 @@ namespace Technomancer.Game
             }
             for (int i = 0; i < EnumMeta.EnemyTypeCount; i++)
             {
-                _enemyIcons[i] = new UIIcon(R, EnemyShape((EnemyType)i), C(Palette.ForEnemy((EnemyType)i)), 56f, 6);
+                _enemyIcons[i] = new UIEnemyIcon(R, (EnemyType)i, 64f, 6);
                 _enemyCounts[i] = new UILabel(R, "0", S(36f), C(Palette.ForEnemy((EnemyType)i)), TextAnchor.MiddleCenter, false, 6);
-            }
-        }
-
-        private static ShapeId EnemyShape(EnemyType t)
-        {
-            switch (t)
-            {
-                case EnemyType.Scout: return ShapeId.EnemyScout;
-                case EnemyType.Tank: return ShapeId.EnemyTank;
-                case EnemyType.Armored: return ShapeId.EnemyArmored;
-                default: return ShapeId.EnemyStandard;
             }
         }
 
@@ -240,7 +229,7 @@ namespace Technomancer.Game
             for (int i = 0; i < EnumMeta.EnemyTypeCount; i++)
             {
                 float x = left + ecol * (i + 0.5f);
-                _enemyIcons[i].SetShape(EnemyShape((EnemyType)i), C(Palette.ForEnemy((EnemyType)i)), 56f);
+                _enemyIcons[i].SetSize(64f);
                 _enemyIcons[i].SetPosition(new Vector2(x, sy));
                 Cap(_enemyCounts[i], 36f); _enemyCounts[i].SetPosition(x, sy - S(70)); _enemyCounts[i].FitWidth(ecol * 0.94f);
             }
