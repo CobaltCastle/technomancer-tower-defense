@@ -25,8 +25,16 @@ namespace Technomancer.Core
         public Vec2 Direction { get; internal set; }
         internal int SegmentHint;
 
-        public float SlowAmount { get; internal set; }
-        public float SlowTimer { get; internal set; }
+        /// <summary>The strongest active slow. Slows from several towers never add up.</summary>
+        public float SlowAmount { get; private set; }
+
+        private struct Slow
+        {
+            public float amount, timeLeft;
+            public Tower source;
+        }
+
+        private readonly List<Slow> _slows = new List<Slow>();
 
         internal struct Burn
         {
@@ -45,7 +53,7 @@ namespace Technomancer.Core
 
         public float HealthFraction => MaxHealth > 0f ? Health / MaxHealth : 0f;
         public float CurrentSpeed => BaseSpeed * (1f - SlowAmount);
-        public bool IsSlowed => SlowTimer > 0f && SlowAmount > 0f;
+        public bool IsSlowed => SlowAmount > 0f;
 
         internal void Init(int id, EnemyDefinition def, float healthMultiplier, float speedMultiplier, float armorBonus, int wave, float rewardMultiplier = 1f)
         {
@@ -61,8 +69,8 @@ namespace Technomancer.Core
             ScorePoints = def.scorePoints;
             Distance = 0f;
             SegmentHint = 0;
+            _slows.Clear();
             SlowAmount = 0f;
-            SlowTimer = 0f;
             Burns.Clear();
             BurnTickTimer = 0f;
             IsAlive = true;
@@ -71,12 +79,41 @@ namespace Technomancer.Core
             WaveNumber = wave;
         }
 
-        /// <summary>The strongest slow wins; a weaker one waits until it has run out.</summary>
-        internal void ApplySlow(float amount, float duration)
+        /// <summary>Adds a slow, or renews the one this source already applied.</summary>
+        internal void ApplySlow(float amount, float duration, Tower source)
         {
-            if (amount <= 0f || duration <= 0f || amount < SlowAmount) return;
-            SlowAmount = MathUtil.Clamp(amount, 0f, 0.9f);
-            SlowTimer = duration;
+            if (amount <= 0f || duration <= 0f) return;
+            if (source != null) RemoveSlowsFrom(source);
+            _slows.Add(new Slow { amount = MathUtil.Clamp(amount, 0f, 0.9f), timeLeft = duration, source = source });
+            RefreshSlowAmount();
+        }
+
+        /// <summary>Ends slows that ran out and slows from towers whose range the enemy has left.</summary>
+        internal void UpdateSlows(float dt)
+        {
+            if (_slows.Count == 0) return;
+            for (int i = _slows.Count - 1; i >= 0; i--)
+            {
+                var slow = _slows[i];
+                slow.timeLeft -= dt;
+                bool inRange = slow.source == null || Targeting.InRange(slow.source.Position, slow.source.Stats.range, this);
+                if (slow.timeLeft > 0f && inRange) _slows[i] = slow;
+                else _slows.RemoveAt(i);
+            }
+            RefreshSlowAmount();
+        }
+
+        internal void RemoveSlowsFrom(Tower source)
+        {
+            for (int i = _slows.Count - 1; i >= 0; i--)
+                if (_slows[i].source == source) _slows.RemoveAt(i);
+            RefreshSlowAmount();
+        }
+
+        private void RefreshSlowAmount()
+        {
+            SlowAmount = 0f;
+            for (int i = 0; i < _slows.Count; i++) SlowAmount = Math.Max(SlowAmount, _slows[i].amount);
         }
     }
 }

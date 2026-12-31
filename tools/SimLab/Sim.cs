@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Technomancer.Core;
 
 /// <summary>
-/// Headless balance simulation: a simple bot builds and upgrades towers and plays until game over.
-/// Usage: dotnet run -- sim [runs] [strategy: mixed|single:<Type>|none]
+/// Headless balance simulation: a bot builds and upgrades towers and plays until game over.
+/// The skilled bot (mixed, single) takes the spot covering the most road and spends credits right away.
+/// The casual bot tries a few random spots and only spends between waves.
+/// Usage: dotnet run -- sim [runs] [strategy: mixed|casual|single:<Type>|none] [healthGrowthPerWave healthGrowthQuadratic]
 /// </summary>
 public static class Sim
 {
@@ -13,18 +16,23 @@ public static class Sim
     {
         int runs = args.Length > 0 ? int.Parse(args[0]) : 10;
         string strategy = args.Length > 1 ? args[1] : "mixed";
-        var waves = new List<int>();
-        var scores = new List<long>();
+        var waves = new int[runs];
+        var scores = new long[runs];
+        var logs = new string[runs];
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        for (int i = 0; i < runs; i++)
+        Parallel.For(0, runs, i =>
         {
             var cfg = DefaultGameConfig.Create();
-            var r = PlayOne(cfg, 1000 + i, strategy, out long score, out string log);
-            waves.Add(r);
-            scores.Add(score);
-            Console.WriteLine($"seed {1000 + i}: wave {r} score {score} {log}");
-        }
-        Console.WriteLine($"strategy={strategy} avgWave={waves.Average():0.0} min={waves.Min()} max={waves.Max()} avgScore={scores.Average():0} time={sw.ElapsedMilliseconds}ms");
+            if (args.Length > 3)
+            {
+                cfg.waves.healthGrowthPerWave = float.Parse(args[2]);
+                cfg.waves.healthGrowthQuadratic = float.Parse(args[3]);
+            }
+            waves[i] = PlayOne(cfg, 1000 + i, strategy, out scores[i], out logs[i]);
+        });
+        for (int i = 0; i < runs; i++) Console.WriteLine($"seed {1000 + i}: wave {waves[i]} score {scores[i]} {logs[i]}");
+        var sorted = waves.OrderBy(w => w).ToArray();
+        Console.WriteLine($"strategy={strategy} avgWave={waves.Average():0.0} min={sorted[0]} p10={sorted[runs / 10]} median={sorted[runs / 2]} p90={sorted[runs * 9 / 10]} max={sorted[runs - 1]} avgScore={scores.Average():0} time={sw.ElapsedMilliseconds}ms");
         return 0;
     }
 
@@ -62,6 +70,7 @@ public static class Sim
             return c;
         }
 
+        bool casual = strategy == "casual";
         int buildIndex = 0;
         var paths = new Dictionary<Tower, Specialization>();
         void Act()
@@ -88,8 +97,10 @@ public static class Sim
                 if (s.Economy.Credits < def.cost) return;
                 var cov = Coverage(def.stats.range);
                 int best = -1; float bestScore = 0;
-                for (int i = 0; i < spots.Count; i++)
+                int tries = casual ? 3 : spots.Count;
+                for (int n = 0; n < tries; n++)
                 {
+                    int i = casual ? rng.Range(0, spots.Count) : n;
                     if (cov[i] <= bestScore) continue;
                     if (s.CheckPlacement(spots[i]) != PlacementResult.Valid) continue;
                     best = i; bestScore = cov[i];
@@ -109,7 +120,7 @@ public static class Sim
         {
             s.Tick(dt);
             actTimer += dt;
-            if (actTimer >= 1f) { actTimer = 0f; Act(); }
+            if (actTimer >= 1f) { actTimer = 0f; if (!casual) Act(); }
             if (s.Phase == RunPhase.Intermission && s.IntermissionRemaining < cfg.waves.intermissionDuration - 2f)
             {
                 Act();
