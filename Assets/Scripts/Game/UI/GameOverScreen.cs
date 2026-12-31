@@ -24,18 +24,18 @@ namespace Technomancer.Game
             Modal = true;
             _overlay = new UIPanel(R, UIColors.Overlay, Color.clear, 0f, 0f, 0);
             _panel = new UIPanel(R, UIColors.PanelFill, C(Palette.Lives).WithAlpha(0.6f), 24f, 2.5f, 2);
-            _title = new UILabel(R, "CORE BREACHED", S(136f), C(Palette.Lives), TextAnchor.MiddleCenter, true, 6);
-            _score = new UILabel(R, "0", S(168f), C(Palette.Credits), TextAnchor.MiddleCenter, true, 6);
-            _rank = new UILabel(R, "", S(84f), C(Palette.Wave), TextAnchor.MiddleCenter, false, 6);
+            _title = new UILabel(R, "CORE BREACHED", S(102f), C(Palette.Lives), TextAnchor.MiddleCenter, true, 6);
+            _score = new UILabel(R, "0", S(126f), C(Palette.Credits), TextAnchor.MiddleCenter, true, 6);
+            _rank = new UILabel(R, "", S(63f), C(Palette.Wave), TextAnchor.MiddleCenter, false, 6);
             for (int i = 0; i < _statNames.Length; i++)
             {
-                _statNames[i] = new UILabel(R, StatCaptions[i], S(76f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
-                _statValues[i] = new UILabel(R, "", S(84f), UIColors.White, TextAnchor.MiddleRight, false, 6);
+                _statNames[i] = new UILabel(R, StatCaptions[i], S(57f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
+                _statValues[i] = new UILabel(R, "", S(63f), UIColors.White, TextAnchor.MiddleRight, false, 6);
             }
-            _seed = new UILabel(R, "", S(66f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
-            _retry = Button("RETRY MAP", C(Palette.Wave), RetrySameMap, 96f);
-            _newMap = Button("NEW MAP", C(Palette.Credits), () => G.StartNewRun(), 96f);
-            _menu = Button("MENU", C(Palette.Lives), () => G.QuitToMenu(), 96f);
+            _seed = new UILabel(R, "", S(50f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
+            _retry = Button("RETRY MAP", C(Palette.Wave), RetrySameMap, 72f);
+            _newMap = Button("NEW MAP", C(Palette.Credits), () => G.StartNewRun(), 72f);
+            _menu = Button("MAIN MENU", C(Palette.Lives), () => G.QuitToMenu(), 72f);
         }
 
         private void RetrySameMap()
@@ -69,30 +69,30 @@ namespace Technomancer.Game
         {
             Rect s = Safe;
             _overlay.SetRect(new Rect(0, 0, Screen.width, Screen.height));
-            float w = Mathf.Min(S(1050), s.width * 0.98f), inner = w * 0.93f, h = S(1780);
+            float w = Mathf.Min(S(1000), s.width * 0.98f), inner = w * 0.93f, h = S(1610);
             Rect p = new Rect(s.center.x - w * 0.5f, s.center.y - h * 0.5f, w, h);
             _panel.SetRect(p);
             float cx = p.center.x;
-            float y = Stack(_title, 136f, cx, p.yMax - S(56), inner, 2) - S(70);
-            Cap(_score, 168f); _score.SetPosition(cx, y - S(84)); _score.FitWidth(inner);
-            y -= S(168 + 56);
-            Cap(_rank, 84f); _rank.SetPosition(cx, y - S(42)); _rank.FitWidth(inner);
-            y -= S(84 + 60);
+            float y = Stack(_title, 102f, cx, p.yMax - S(42), inner, 2) - S(52);
+            Cap(_score, 126f); _score.SetPosition(cx, y - S(63)); _score.FitWidth(inner);
+            y -= S(126 + 42);
+            Cap(_rank, 63f); _rank.SetPosition(cx, y - S(32)); _rank.FitWidth(inner);
+            y -= S(63 + 45);
 
             float left = cx - inner * 0.5f, right = cx + inner * 0.5f;
             for (int i = 0; i < _statNames.Length; i++)
             {
-                Cap(_statNames[i], 76f); _statNames[i].SetPosition(left, y - S(42));
-                Cap(_statValues[i], 84f); _statValues[i].SetPosition(right, y - S(42));
-                _statValues[i].FitWidth(inner - _statNames[i].WidthPx - S(30));
-                y -= S(126);
+                Cap(_statNames[i], 57f); _statNames[i].SetPosition(left, y - S(32));
+                Cap(_statValues[i], 63f); _statValues[i].SetPosition(right, y - S(32));
+                _statValues[i].FitWidth(inner - _statNames[i].WidthPx - S(22));
+                y -= S(94);
             }
-            Cap(_seed, 66f); _seed.SetPosition(cx, y - S(33)); _seed.FitWidth(inner);
+            Cap(_seed, 50f); _seed.SetPosition(cx, y - S(25)); _seed.FitWidth(inner);
 
-            float bh = S(164), gap = S(20), by = p.yMin + S(32), menuW = S(360);
-            _retry.SetRect(new Rect(left, by + bh + gap, inner, bh));
-            _newMap.SetRect(new Rect(left, by, inner - menuW - gap, bh));
-            _menu.SetRect(new Rect(right - menuW, by, menuW, bh));
+            float bh = S(136), gap = S(20), by = p.yMin + S(34);
+            _menu.SetRect(new Rect(left, by, inner, bh)); by += bh + gap;
+            _newMap.SetRect(new Rect(left, by, inner, bh)); by += bh + gap;
+            _retry.SetRect(new Rect(left, by, inner, bh));
         }
 
         public override void Tick(float dt)

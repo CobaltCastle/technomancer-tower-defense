@@ -56,30 +56,30 @@ namespace Technomancer.Game
             Color cyan = C(Palette.Wave), red = C(Palette.Lives), gold = C(Palette.Credits), white = UIColors.White;
 
             _top = Panel(UIColors.PanelFill, UIColors.PanelOutline);
-            _waveIcon = new UIIcon(R, ShapeId.IconWave, cyan, 80f);
-            _waveValue = Label("WAVE 0", 84f, cyan, TextAnchor.MiddleLeft);
-            _livesIcon = new UIIcon(R, ShapeId.IconLives, red, 80f);
-            _livesValue = Label("20", 84f, red, TextAnchor.MiddleLeft);
-            _creditsIcon = new UIIcon(R, ShapeId.IconCredits, gold, 80f);
-            _creditsValue = Label("0", 84f, gold, TextAnchor.MiddleLeft);
-            _scoreCaption = Label("SCORE", 56f, UIColors.Dim, TextAnchor.MiddleRight);
-            _scoreValue = Label("0", 84f, white, TextAnchor.MiddleRight);
-            _speedBtn = Button("1x", cyan, () => G.CycleSpeed(), 92f);
-            _pauseBtn = Button(null, white, () => G.TogglePause()).WithIcon(ShapeId.IconPause, 88f, white);
+            _waveIcon = new UIIcon(R, ShapeId.IconWave, cyan, 60f);
+            _waveValue = Label("WAVE 0", 63f, cyan, TextAnchor.MiddleLeft);
+            _livesIcon = new UIIcon(R, ShapeId.IconLives, red, 60f);
+            _livesValue = Label("20", 63f, red, TextAnchor.MiddleLeft);
+            _creditsIcon = new UIIcon(R, ShapeId.IconCredits, gold, 60f);
+            _creditsValue = Label("0", 63f, gold, TextAnchor.MiddleLeft);
+            _scoreCaption = Label("SCORE", 42f, UIColors.Dim, TextAnchor.MiddleRight);
+            _scoreValue = Label("0", 63f, white, TextAnchor.MiddleRight);
+            _speedBtn = Button("1x", cyan, () => G.CycleSpeed(), 69f);
+            _pauseBtn = Button(null, white, () => G.TogglePause()).WithIcon(ShapeId.IconPause, 66f, white);
 
             _bottom = Panel(UIColors.PanelFill, UIColors.PanelOutline);
 
             // Build group
             _buildGroup = Group("Build");
-            _status = Label("", 72f, white, TextAnchor.MiddleLeft, false, _buildGroup.transform);
-            _waveBtn = Button("START", cyan, () => G.StartWave(), 84f, _buildGroup.transform).WithSubLabel("", 72f, gold);
+            _status = Label("", 54f, white, TextAnchor.MiddleLeft, false, _buildGroup.transform);
+            _waveBtn = Button("START", cyan, () => G.StartWave(), 63f, _buildGroup.transform).WithSubLabel("", 54f, gold);
             _towerOrder = G.Config.TowerTypesByCost();
             for (int i = 0; i < _towerOrder.Length; i++)
             {
                 var type = _towerOrder[i];
                 var def = G.Config.Tower(type);
-                var b = Button(def.displayName.ToUpperInvariant(), C(Palette.ForTower(type)), () => OnTowerButton(type), 54f, _buildGroup.transform)
-                    .WithTowerIcon(type, 92f).WithSubLabel(def.cost.ToString(), 72f, gold);
+                var b = Button(def.displayName.ToUpperInvariant(), C(Palette.ForTower(type)), () => OnTowerButton(type), 40f, _buildGroup.transform)
+                    .WithTowerIcon(type, 78f).WithSubLabel(def.cost.ToString(), 54f, gold);
                 b.OnDragStart = () => { M.Click(); G.Placement.BeginDrag(type); };
                 b.OnDragMove = pos => G.Placement.DragTo(pos, G.Pointer.IsTouch);
                 b.OnDragEnd = dropped => { if (dropped) G.Placement.Drop(); else G.Placement.CancelDrag(); };
@@ -88,27 +88,27 @@ namespace Technomancer.Game
 
             // Tower info group
             _infoGroup = Group("Info");
-            _infoIcon = new UITowerIcon(_infoGroup.transform, TowerType.Railgun, 104f);
-            _infoName = Label("", 92f, white, TextAnchor.MiddleLeft, false, _infoGroup.transform);
-            _infoLevel = Label("", 62f, UIColors.Dim, TextAnchor.MiddleLeft, false, _infoGroup.transform);
-            _infoDesc = Label("", 62f, white, TextAnchor.MiddleLeft, false, _infoGroup.transform);
-            _upgA = Button("PATH A", cyan, () => OnUpgrade(0), 70f, _infoGroup.transform).WithSubLabel("", 62f, gold);
-            _upgB = Button("PATH B", cyan, () => OnUpgrade(1), 70f, _infoGroup.transform).WithSubLabel("", 62f, gold);
-            _targetBtn = Button("FIRST", white, () => { G.CyclePrioritySelected(); _inspected = -1; RefreshInfo(true); }, 70f, _infoGroup.transform).WithIcon(ShapeId.IconTarget, 76f, cyan);
-            _sellBtn = Button("SELL", gold, () => { G.SellSelected(); }, 70f, _infoGroup.transform).WithSubLabel("", 62f, gold);
-            _closeBtn = Button(null, white, () => G.Placement.Select(null), 30f, _infoGroup.transform).WithIcon(ShapeId.IconClose, 70f, white);
+            _infoIcon = new UITowerIcon(_infoGroup.transform, TowerType.Railgun, 84f);
+            _infoName = Label("", 69f, white, TextAnchor.MiddleLeft, false, _infoGroup.transform);
+            _infoLevel = Label("", 46f, UIColors.Dim, TextAnchor.MiddleLeft, false, _infoGroup.transform);
+            _infoDesc = Label("", 46f, white, TextAnchor.MiddleLeft, false, _infoGroup.transform);
+            _upgA = Button("PATH A", cyan, () => OnUpgrade(0), 52f, _infoGroup.transform).WithSubLabel("", 46f, gold);
+            _upgB = Button("PATH B", cyan, () => OnUpgrade(1), 52f, _infoGroup.transform).WithSubLabel("", 46f, gold);
+            _targetBtn = Button("TARGET", white, () => { G.CyclePrioritySelected(); _inspected = -1; RefreshInfo(true); }, 52f, _infoGroup.transform).WithSubLabel("", 46f, cyan);
+            _sellBtn = Button("SELL", gold, () => { G.SellSelected(); }, 52f, _infoGroup.transform).WithSubLabel("", 46f, gold);
+            _closeBtn = Button(null, white, () => G.Placement.Select(null), 22f, _infoGroup.transform).WithIcon(ShapeId.IconClose, 52f, white);
 
             // Placement group
             _placeGroup = Group("Place");
-            _placeIcon = new UITowerIcon(_placeGroup.transform, TowerType.Railgun, 104f);
-            _placeName = Label("", 92f, white, TextAnchor.MiddleLeft, false, _placeGroup.transform);
-            _placeCost = Label("", 62f, gold, TextAnchor.MiddleLeft, false, _placeGroup.transform);
-            _placeDesc = Label("", 62f, white, TextAnchor.MiddleLeft, false, _placeGroup.transform);
-            _buildBtn = Button("BUILD", cyan, () => G.Placement.ConfirmPlacement(), 96f, _placeGroup.transform);
-            _cancelBtn = Button("CANCEL", red, () => G.Placement.CancelPlacement(), 96f, _placeGroup.transform);
+            _placeIcon = new UITowerIcon(_placeGroup.transform, TowerType.Railgun, 78f);
+            _placeName = Label("", 69f, white, TextAnchor.MiddleLeft, false, _placeGroup.transform);
+            _placeCost = Label("", 46f, gold, TextAnchor.MiddleLeft, false, _placeGroup.transform);
+            _placeDesc = Label("", 46f, white, TextAnchor.MiddleLeft, false, _placeGroup.transform);
+            _buildBtn = Button("BUILD", cyan, () => G.Placement.ConfirmPlacement(), 72f, _placeGroup.transform);
+            _cancelBtn = Button("CANCEL", red, () => G.Placement.CancelPlacement(), 72f, _placeGroup.transform);
 
-            _banner = Label("", 144f, cyan, TextAnchor.MiddleCenter, true);
-            _bannerSub = Label("", 84f, gold, TextAnchor.MiddleCenter);
+            _banner = Label("", 108f, cyan, TextAnchor.MiddleCenter, true);
+            _bannerSub = Label("", 63f, gold, TextAnchor.MiddleCenter);
 
             G.Placement.Changed += () => { if (IsVisible) RefreshMode(); };
         }
@@ -137,7 +137,7 @@ namespace Technomancer.Game
             _lastLives = _lastCredits = _lastWave = -1;
             _lastScore = -1;
             _bannerTime = 99f;
-            ShowBanner("WAVE 1 INCOMING", "Build towers beside the road", C(Palette.Wave));
+            ShowBanner("WAVE 1 INCOMING", "Build beside the road", C(Palette.Wave));
             RefreshMode();
         }
 
@@ -191,31 +191,31 @@ namespace Technomancer.Game
             Rect safe = Safe;
             float topH = UILayout.TopBarHeight;
             Rect top = new Rect(safe.xMin, safe.yMax - topH, safe.width, topH);
-            _top.SetRect(new Rect(top.xMin - S(4), top.yMin, top.width + S(8), top.height + S(4)));
+            _top.SetRect(new Rect(top.xMin - S(3), top.yMin, top.width + S(6), top.height + S(3)));
 
-            // Two rows: wave, lives and buttons above credits and score.
-            _topRow1 = top.yMax - S(64);
-            _topRow2 = top.yMin + S(60);
-            float bw = S(132), bh = S(116), textX = S(52);
-            _pauseBtn.SetRect(new Rect(top.xMax - S(10) - bw, _topRow1 - bh * 0.5f, bw, bh));
-            _speedBtn.SetRect(new Rect(top.xMax - S(10) - bw * 2f - S(10), _topRow1 - bh * 0.5f, bw, bh));
-            float col1 = top.xMin + S(52), col2 = top.xMin + S(592);
-            _waveIcon.SetShape(ShapeId.IconWave, C(Palette.Wave), 84f); _waveIcon.SetPosition(new Vector2(col1, _topRow1));
-            Cap(_waveValue, 84f); _waveValue.SetPosition(col1 + textX, _topRow1); _waveValue.FitWidth(col2 - S(54) - col1 - textX);
-            _livesIcon.SetShape(ShapeId.IconLives, C(Palette.Lives), 84f); _livesIcon.SetPosition(new Vector2(col2, _topRow1));
-            Cap(_livesValue, 84f); _livesValue.SetPosition(col2 + textX, _topRow1); _livesValue.FitWidth(_speedBtn.Rect.xMin - S(12) - col2 - textX);
-            _creditsIcon.SetShape(ShapeId.IconCredits, C(Palette.Credits), 84f); _creditsIcon.SetPosition(new Vector2(col1, _topRow2));
+            // Two rows, with the buttons on the right: wave and lives above credits and score.
+            _topRow1 = top.yMax - S(48);
+            _topRow2 = top.yMin + S(45);
+            float bw = S(108), bh = S(136), cy = top.center.y, textX = S(39);
+            _pauseBtn.SetRect(new Rect(top.xMax - S(8) - bw, cy - bh * 0.5f, bw, bh));
+            _speedBtn.SetRect(new Rect(top.xMax - S(8) - bw * 2f - S(8), cy - bh * 0.5f, bw, bh));
+            float col1 = top.xMin + S(39), col2 = top.xMin + S(500);
+            _waveIcon.SetShape(ShapeId.IconWave, C(Palette.Wave), 63f); _waveIcon.SetPosition(new Vector2(col1, _topRow1));
+            Cap(_waveValue, 63f); _waveValue.SetPosition(col1 + textX, _topRow1); _waveValue.FitWidth(col2 - S(40) - col1 - textX);
+            _livesIcon.SetShape(ShapeId.IconLives, C(Palette.Lives), 63f); _livesIcon.SetPosition(new Vector2(col2, _topRow1));
+            Cap(_livesValue, 63f); _livesValue.SetPosition(col2 + textX, _topRow1); _livesValue.FitWidth(_speedBtn.Rect.xMin - S(9) - col2 - textX);
+            _creditsIcon.SetShape(ShapeId.IconCredits, C(Palette.Credits), 63f); _creditsIcon.SetPosition(new Vector2(col1, _topRow2));
             LayoutMoneyRow();
 
-            float botH = UILayout.BottomBarHeight, pad = S(14), gap = S(8);
+            float botH = UILayout.BottomBarHeight, pad = S(10), gap = S(6);
             float bx0 = safe.xMin + pad, bx1 = safe.xMax - pad, by0 = safe.yMin + pad, byTop = safe.yMin + botH - pad;
             float width = bx1 - bx0;
 
             // Build group: two rows of three towers, so that the names fit at a readable size.
-            float th = S(180), tw = (width - gap * 2f) / 3f, statusH = byTop - (by0 + th * 2f + gap) - S(10);
+            float th = S(140), tw = (width - gap * 2f) / 3f, statusH = byTop - (by0 + th * 2f + gap) - S(8);
             float statusY = byTop - statusH * 0.5f;
-            Cap(_status, 72f);
-            _status.SetPosition(bx0 + S(6), statusY);
+            Cap(_status, 54f);
+            _status.SetPosition(bx0 + S(4), statusY);
             for (int i = 0; i < _towerBtns.Length; i++)
                 _towerBtns[i].SetRect(new Rect(bx0 + i % 3 * (tw + gap), by0 + (1 - i / 3) * (th + gap), tw, th));
             _waveSlot = new Rect(bx1, byTop - statusH, 0f, statusH);
@@ -224,12 +224,12 @@ namespace Technomancer.Game
             _infoLayoutKey = null;
 
             // Placement group
-            float header = byTop - S(54), igap = S(12), half = (width - igap) * 0.5f, placeH = S(156);
-            _placeIcon.SetPosition(new Vector2(bx0 + S(54), header));
-            Cap(_placeCost, 72f); _placeCost.SetAnchor(TextAnchor.MiddleRight); _placeCost.SetPosition(bx1 - S(6), header);
-            Cap(_placeName, 92f); _placeName.SetPosition(bx0 + S(122), header);
-            float descTop = header - S(54), descBottom = by0 + placeH;
-            Cap(_placeDesc, 68f); _placeDesc.SetPosition(bx0 + S(6), (descTop + descBottom) * 0.5f); _placeDesc.Wrap(width - S(12), 2);
+            float header = byTop - S(40), igap = S(9), half = (width - igap) * 0.5f, placeH = S(117);
+            _placeIcon.SetPosition(new Vector2(bx0 + S(40), header));
+            Cap(_placeCost, 54f); _placeCost.SetAnchor(TextAnchor.MiddleRight); _placeCost.SetPosition(bx1 - S(4), header);
+            Cap(_placeName, 69f); _placeName.SetPosition(bx0 + S(92), header);
+            float descTop = header - S(40), descBottom = by0 + placeH;
+            Cap(_placeDesc, 51f); _placeDesc.SetPosition(bx0 + S(4), (descTop + descBottom) * 0.5f); _placeDesc.Wrap(width - S(9), 2);
             _buildBtn.SetRect(new Rect(bx0, by0, half, placeH));
             _cancelBtn.SetRect(new Rect(bx0 + half + igap, by0, half, placeH));
 
@@ -241,19 +241,19 @@ namespace Technomancer.Game
         private void LayoutMoneyRow()
         {
             Rect safe = Safe;
-            float x0 = safe.xMin + S(104), x1 = safe.xMax - S(18), y = _topRow2;
-            Cap(_creditsValue, 84f); _creditsValue.SetPosition(x0, y); _creditsValue.FitWidth(S(430));
-            Cap(_scoreCaption, 56f); Cap(_scoreValue, 84f);
-            float room = x1 - x0 - _creditsValue.WidthPx - S(34), caption = _scoreCaption.WidthPx + S(18);
+            float x0 = safe.xMin + S(78), x1 = _speedBtn.Rect.xMin - S(22), y = _topRow2;
+            Cap(_creditsValue, 63f); _creditsValue.SetPosition(x0, y); _creditsValue.FitWidth(S(340));
+            Cap(_scoreCaption, 42f); Cap(_scoreValue, 63f);
+            float room = x1 - x0 - _creditsValue.WidthPx - S(26), caption = _scoreCaption.WidthPx + S(14);
             _scoreValue.SetPosition(x1, y); _scoreValue.FitWidth(room - caption);
-            _scoreCaption.SetPosition(x1 - _scoreValue.WidthPx - S(18), y);
+            _scoreCaption.SetPosition(x1 - _scoreValue.WidthPx - S(14), y);
         }
 
         private void LayoutBanner()
         {
             Rect field = UILayout.FieldArea;
-            float y = Stack(_banner, 144f, field.center.x, field.yMax - S(60), field.width * 0.96f, 2);
-            Stack(_bannerSub, 84f, field.center.x, y - S(70), field.width * 0.96f, 2);
+            float y = Stack(_banner, 108f, field.center.x, field.yMax - S(45), field.width * 0.96f, 2);
+            Stack(_bannerSub, 63f, field.center.x, y - S(52), field.width * 0.96f, 2);
         }
 
         /// <summary>The panel behind the bottom controls. It is as high as the bottom bar unless its content needs more.</summary>
@@ -264,7 +264,7 @@ namespace Technomancer.Game
             float topEdge = safe.yMax - UILayout.TopBarHeight;
             Blockers.Add(new Rect(safe.xMin, topEdge, safe.width, Screen.height - topEdge));
             Blockers.Add(new Rect(safe.xMin, 0f, safe.width, safe.yMin + height));
-            _bottom.SetRect(new Rect(safe.xMin - S(4), safe.yMin - S(4), safe.width + S(8), height));
+            _bottom.SetRect(new Rect(safe.xMin - S(3), safe.yMin - S(3), safe.width + S(6), height));
         }
 
         /// <summary>
@@ -277,28 +277,28 @@ namespace Technomancer.Game
             if (key == _infoLayoutKey) return;
             _infoLayoutKey = key;
             Rect safe = Safe;
-            float pad = S(14), gap = S(10), rowH = S(112), y = safe.yMin + pad;
-            float x0 = safe.xMin + pad, x1 = safe.xMax - pad, width = x1 - x0, targetW = width * 0.56f;
+            float pad = S(10), gap = S(8), rowH = S(94), y = safe.yMin + pad;
+            float x0 = safe.xMin + pad, x1 = safe.xMax - pad, width = x1 - x0, targetW = width * 0.6f;
             _targetBtn.SetRect(new Rect(x0, y, targetW, rowH));
             _sellBtn.SetRect(new Rect(x0 + targetW + gap, y, width - targetW - gap, rowH));
             y += rowH + gap;
             if (upgrades == 2) { _upgB.SetRect(new Rect(x0, y, width, rowH)); y += rowH + gap; }
             if (upgrades >= 1) { _upgA.SetRect(new Rect(x0, y, width, rowH)); y += rowH + gap; }
 
-            Cap(_infoDesc, 62f); _infoDesc.Wrap(width - S(12), 4);
-            Cap(_infoLevel, 62f); _infoLevel.Wrap(width - S(12), 2);
+            Cap(_infoDesc, 46f); _infoDesc.Wrap(width - S(9), 4);
+            Cap(_infoLevel, 46f); _infoLevel.Wrap(width - S(9), 2);
             bool level = _infoLevel.Visible;
-            float content = y - safe.yMin + S(28) + _infoDesc.HeightPx + (level ? S(44) + _infoLevel.HeightPx : 0f) + S(28 + 104) + pad;
-            float height = Mathf.Max(UILayout.BottomBarHeight, content), top = safe.yMin + height - pad, header = top - S(52);
+            float content = y - safe.yMin + S(21) + _infoDesc.HeightPx + (level ? S(33) + _infoLevel.HeightPx : 0f) + S(21 + 78) + pad;
+            float height = Mathf.Max(UILayout.BottomBarHeight, content), top = safe.yMin + height - pad, header = top - S(39);
             SetBottomPanel(height);
-            _infoIcon.SetPosition(new Vector2(x0 + S(54), header));
-            Cap(_infoName, 92f); _infoName.SetPosition(x0 + S(122), header); _infoName.FitWidth(width - S(122 + 124));
-            _closeBtn.SetRect(new Rect(x1 - S(108), top - S(108), S(108), S(108)));
-            float textY = top - S(104 + 28);
-            if (level) textY = Stack(_infoLevel, 62f, x0 + S(6), textY, width - S(12), 2) - S(44);
-            Stack(_infoDesc, 62f, x0 + S(6), textY, width - S(12), 4);
+            _infoIcon.SetPosition(new Vector2(x0 + S(40), header));
+            Cap(_infoName, 69f); _infoName.SetPosition(x0 + S(92), header); _infoName.FitWidth(width - S(92 + 93));
+            _closeBtn.SetRect(new Rect(x1 - S(81), top - S(81), S(81), S(81)));
+            float textY = top - S(78 + 21);
+            if (level) textY = Stack(_infoLevel, 46f, x0 + S(4), textY, width - S(9), 2) - S(33);
+            Stack(_infoDesc, 46f, x0 + S(4), textY, width - S(9), 4);
 
-            G.Cameras.KeepAbove(safe.yMin + height + S(12), _infoTower.Position, _session.Config.map.towerRadius);
+            G.Cameras.KeepAbove(safe.yMin + height + S(9), _infoTower.Position, _session.Config.map.towerRadius);
         }
 
         // ------------------------------------------------------------ Refresh
@@ -343,28 +343,30 @@ namespace Technomancer.Game
             _waveBtn.SetVisible(showWave);
             if (s.Phase == RunPhase.Preparing)
             {
+                _waveBtn.SetText("START WAVE 1");
                 _waveBtn.SetSubLabel("", Color.white);
             }
             else if (s.Phase == RunPhase.Intermission)
             {
+                _waveBtn.SetText("NEXT WAVE");
                 int bonus = s.EarlyStartBonusPreview;
                 _waveBtn.SetSubLabel(bonus > 0 ? "+" + bonus : "", C(Palette.Credits));
             }
-            float waveW = _waveBtn.SubLabel.Text.Length > 0 ? S(490) : S(340);
+            float waveW = _waveBtn.SubLabel.Text.Length > 0 ? S(580) : S(500);
             var slot = new Rect(_waveSlot.xMax - waveW, _waveSlot.yMin, waveW, _waveSlot.height);
             if (_waveBtn.Rect != slot) _waveBtn.SetRect(slot);
-            _status.FitWidth(Safe.width - S(40) - (showWave ? waveW + S(16) : 0f));
+            _status.FitWidth(Safe.width - S(30) - (showWave ? waveW + S(12) : 0f));
         }
 
         private void RefreshPlacement()
         {
             var p = G.Placement;
             var def = _session.Config.Tower(p.PlacingType);
-            _placeIcon.SetType(p.PlacingType, 104f);
+            _placeIcon.SetType(p.PlacingType, 84f);
             _placeName.SetText(def.displayName.ToUpperInvariant());
             _placeName.SetColor(C(Palette.ForTower(p.PlacingType)));
-            _placeCost.SetText(def.cost.ToString());
-            _placeName.FitWidth(Safe.width - S(28 + 122 + 30) - _placeCost.WidthPx);
+            _placeCost.SetText("COST " + def.cost);
+            _placeName.FitWidth(Safe.width - S(21 + 92 + 22) - _placeCost.WidthPx);
             string hint;
             if (!p.HasGhostPosition) hint = def.role + "  ·  Tap the battlefield";
             else switch (p.GhostResult)
@@ -436,7 +438,7 @@ namespace Technomancer.Game
             Color towerColor = C(Palette.ForTower(t.Type));
             if (full)
             {
-                _infoIcon.SetType(t.Type, 104f, t.Level);
+                _infoIcon.SetType(t.Type, 84f, t.Level);
                 _infoName.SetText(def.displayName.ToUpperInvariant());
                 _infoName.SetColor(towerColor);
             }
@@ -448,7 +450,7 @@ namespace Technomancer.Game
             if (_inspected >= 0)
             {
                 var o = _options[_inspected];
-                _infoDesc.SetText(o.summary);
+                _infoDesc.SetText(o.summary + ". Tap again to buy.");
                 _infoDesc.SetColor(C(Palette.Credits));
             }
             else
@@ -466,7 +468,7 @@ namespace Technomancer.Game
 
             bool pulse = t.Mode == AttackMode.Pulse;
             _targetBtn.Interactable = !pulse;
-            _targetBtn.SetText(pulse ? "ALL IN RANGE" : EnumMeta.PriorityName(t.Priority).ToUpperInvariant());
+            _targetBtn.SetSubLabel(pulse ? "ALL IN RANGE" : EnumMeta.PriorityName(t.Priority).ToUpperInvariant(), C(Palette.Wave));
             _sellBtn.SetSubLabel("+" + _session.SellValue(t), C(Palette.Credits));
             LayoutInfo(n);
         }

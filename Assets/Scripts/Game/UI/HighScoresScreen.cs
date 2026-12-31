@@ -40,42 +40,42 @@ namespace Technomancer.Game
         {
             Modal = true;
             _bg = new UIPanel(R, new Color(0.02f, 0.025f, 0.07f, 0.94f), Color.clear, 0f, 0f, 0);
-            _title = new UILabel(R, "SCORES", S(132f), C(Palette.Credits), TextAnchor.MiddleCenter, true, 6);
-            _tabRecords = Button("TOP 10", C(Palette.Credits), () => SetTab(false), 88f);
-            _tabStats = Button("STATS", C(Palette.Wave), () => SetTab(true), 88f);
-            _back = Button("BACK", UIColors.White, () => M.CloseHighScores(), 92f);
-            _previous = Button(null, UIColors.White, () => TurnPage(-1)).WithIcon(ShapeId.IconPlay, 100f, UIColors.White);
+            _title = new UILabel(R, "HIGH SCORES", S(99f), C(Palette.Credits), TextAnchor.MiddleCenter, true, 6);
+            _tabRecords = Button("TOP 10", C(Palette.Credits), () => SetTab(false), 66f);
+            _tabStats = Button("STATISTICS", C(Palette.Wave), () => SetTab(true), 66f);
+            _back = Button("BACK", UIColors.White, () => M.CloseHighScores(), 69f);
+            _previous = Button(null, UIColors.White, () => TurnPage(-1)).WithIcon(ShapeId.IconPlay, 75f, UIColors.White);
             _previous.Icon.SetRotation(180f);
-            _next = Button(null, UIColors.White, () => TurnPage(1)).WithIcon(ShapeId.IconPlay, 100f, UIColors.White);
-            _empty = new UILabel(R, "No runs yet.\nDefend the core to set a score!", S(84f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
+            _next = Button(null, UIColors.White, () => TurnPage(1)).WithIcon(ShapeId.IconPlay, 75f, UIColors.White);
+            _empty = new UILabel(R, "No runs yet.\nDefend the core to set a score!", S(63f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
 
-            _hRank = new UILabel(R, "#", S(64f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
-            _hScore = new UILabel(R, "SCORE", S(64f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
-            _hWave = new UILabel(R, "WAVE", S(64f), UIColors.Dim, TextAnchor.MiddleRight, false, 6);
+            _hRank = new UILabel(R, "#", S(48f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
+            _hScore = new UILabel(R, "SCORE", S(48f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
+            _hWave = new UILabel(R, "WAVE", S(48f), UIColors.Dim, TextAnchor.MiddleRight, false, 6);
             for (int i = 0; i < Rows; i++)
             {
-                _rank[i] = new UILabel(R, (i + 1).ToString(), S(80f), C(Palette.Wave), TextAnchor.MiddleLeft, true, 6);
-                _score[i] = new UILabel(R, "", S(80f), UIColors.White, TextAnchor.MiddleLeft, true, 6);
-                _wave[i] = new UILabel(R, "", S(80f), C(Palette.Wave), TextAnchor.MiddleRight, true, 6);
-                _detail[i] = new UILabel(R, "", S(58f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
+                _rank[i] = new UILabel(R, (i + 1).ToString(), S(60f), C(Palette.Wave), TextAnchor.MiddleLeft, true, 6);
+                _score[i] = new UILabel(R, "", S(60f), UIColors.White, TextAnchor.MiddleLeft, true, 6);
+                _wave[i] = new UILabel(R, "", S(60f), C(Palette.Wave), TextAnchor.MiddleRight, true, 6);
+                _detail[i] = new UILabel(R, "", S(44f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
             }
 
             for (int i = 0; i < StatLines; i++)
             {
-                _statName[i] = new UILabel(R, StatCaptions[i], S(80f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
-                _statValue[i] = new UILabel(R, "", S(84f), UIColors.White, TextAnchor.MiddleRight, false, 6);
+                _statName[i] = new UILabel(R, StatCaptions[i], S(60f), UIColors.Dim, TextAnchor.MiddleLeft, false, 6);
+                _statValue[i] = new UILabel(R, "", S(63f), UIColors.White, TextAnchor.MiddleRight, false, 6);
             }
-            _usageTitle = new UILabel(R, "TOWERS BUILT", S(72f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
-            _killsTitle = new UILabel(R, "ENEMIES DESTROYED", S(72f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
+            _usageTitle = new UILabel(R, "TOWERS BUILT", S(54f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
+            _killsTitle = new UILabel(R, "ENEMIES DESTROYED", S(54f), UIColors.Dim, TextAnchor.MiddleCenter, false, 6);
             for (int i = 0; i < EnumMeta.TowerTypeCount; i++)
             {
-                _towerIcons[i] = new UITowerIcon(R, (TowerType)i, 100f, 6);
-                _towerCounts[i] = new UILabel(R, "0", S(72f), C(Palette.ForTower((TowerType)i)), TextAnchor.MiddleCenter, false, 6);
+                _towerIcons[i] = new UITowerIcon(R, (TowerType)i, 75f, 6);
+                _towerCounts[i] = new UILabel(R, "0", S(54f), C(Palette.ForTower((TowerType)i)), TextAnchor.MiddleCenter, false, 6);
             }
             for (int i = 0; i < EnumMeta.EnemyTypeCount; i++)
             {
-                _enemyIcons[i] = new UIEnemyIcon(R, (EnemyType)i, 90f, 6);
-                _enemyCounts[i] = new UILabel(R, "0", S(72f), C(Palette.ForEnemy((EnemyType)i)), TextAnchor.MiddleCenter, false, 6);
+                _enemyIcons[i] = new UIEnemyIcon(R, (EnemyType)i, 68f, 6);
+                _enemyCounts[i] = new UILabel(R, "0", S(54f), C(Palette.ForEnemy((EnemyType)i)), TextAnchor.MiddleCenter, false, 6);
             }
         }
 
@@ -168,17 +168,17 @@ namespace Technomancer.Game
             float w = Mathf.Min(S(1030), s.width * 0.95f);
             float left = cx - w * 0.5f, right = cx + w * 0.5f;
 
-            Cap(_title, 132f); _title.SetPosition(cx, s.yMax - S(120)); _title.FitWidth(w);
-            float tabW = (w - S(24)) * 0.5f, tabH = S(150), tabY = s.yMax - S(236) - tabH;
+            Cap(_title, 99f); _title.SetPosition(cx, s.yMax - S(90)); _title.FitWidth(w);
+            float tabW = (w - S(18)) * 0.5f, tabH = S(112), tabY = s.yMax - S(177) - tabH;
             _tabRecords.SetRect(new Rect(left, tabY, tabW, tabH));
             _tabStats.SetRect(new Rect(right - tabW, tabY, tabW, tabH));
-            float arrowW = S(220), bh = S(164), by = s.yMin + S(36);
-            _back.SetRect(new Rect(left + arrowW + S(20), by, w - (arrowW + S(20)) * 2f, bh));
+            float arrowW = S(165), bh = S(136), by = s.yMin + S(27);
+            _back.SetRect(new Rect(left + arrowW + S(15), by, w - (arrowW + S(15)) * 2f, bh));
             _previous.SetRect(new Rect(left, by, arrowW, bh));
             _next.SetRect(new Rect(right - arrowW, by, arrowW, bh));
 
-            float top = tabY - S(44), bottom = by + bh + S(30);
-            Cap(_empty, 84f); _empty.Wrap(w, 5); _empty.SetPosition(cx, (top + bottom) * 0.5f);
+            float top = tabY - S(33), bottom = by + bh + S(22);
+            Cap(_empty, 63f); _empty.Wrap(w, 5); _empty.SetPosition(cx, (top + bottom) * 0.5f);
             LayoutRecords(left, right, top, bottom);
             LayoutStats(left, right, top, bottom);
             _previous.SetVisible(_pages > 1);
@@ -191,10 +191,10 @@ namespace Technomancer.Game
         private void LayoutRecords(float left, float right, float top, float bottom)
         {
             int count = Mathf.Min(Rows, G.Flow.HighScores.Records.Count);
-            float rankX = left, scoreX = left + S(165), headerY = top - S(32), first = top - S(64 + 40);
-            float detailH = S(58) * (1f + 2f * UILabel.LinePitch), rowH = S(80 + 36 + 50) + detailH;
+            float rankX = left, scoreX = left + S(124), headerY = top - S(24), first = top - S(48 + 30);
+            float detailH = S(44) * (1f + 2f * UILabel.LinePitch), rowH = S(60 + 27 + 38) + detailH;
             // The last row needs no space below it.
-            int perPage = Mathf.Max(1, (int)((first - bottom + S(50)) / rowH));
+            int perPage = Mathf.Max(1, (int)((first - bottom + S(38)) / rowH));
             if (!_showStats)
             {
                 _pages = Mathf.Max(1, (count + perPage - 1) / perPage);
@@ -202,7 +202,7 @@ namespace Technomancer.Game
             }
             bool headers = !_showStats && count > 0;
             _hRank.SetVisible(headers); _hScore.SetVisible(headers); _hWave.SetVisible(headers);
-            Cap(_hRank, 64f); Cap(_hScore, 64f); Cap(_hWave, 64f);
+            Cap(_hRank, 48f); Cap(_hScore, 48f); Cap(_hWave, 48f);
             _hRank.SetPosition(rankX, headerY); _hScore.SetPosition(scoreX, headerY); _hWave.SetPosition(right, headerY);
             for (int i = 0; i < Rows; i++)
             {
@@ -210,10 +210,10 @@ namespace Technomancer.Game
                 _rank[i].SetVisible(shown); _score[i].SetVisible(shown); _wave[i].SetVisible(shown); _detail[i].SetVisible(shown);
                 if (!shown) continue;
                 float y = first - rowH * (i % perPage);
-                Cap(_rank[i], 80f); _rank[i].SetPosition(rankX, y - S(40)); _rank[i].FitWidth(scoreX - rankX - S(28));
-                Cap(_wave[i], 80f); _wave[i].SetPosition(right, y - S(40));
-                Cap(_score[i], 80f); _score[i].SetPosition(scoreX, y - S(40)); _score[i].FitWidth(right - scoreX - _wave[i].WidthPx - S(24));
-                Stack(_detail[i], 58f, scoreX, y - S(80 + 36), right - scoreX, 3);
+                Cap(_rank[i], 60f); _rank[i].SetPosition(rankX, y - S(30)); _rank[i].FitWidth(scoreX - rankX - S(21));
+                Cap(_wave[i], 60f); _wave[i].SetPosition(right, y - S(30));
+                Cap(_score[i], 60f); _score[i].SetPosition(scoreX, y - S(30)); _score[i].FitWidth(right - scoreX - _wave[i].WidthPx - S(18));
+                Stack(_detail[i], 44f, scoreX, y - S(60 + 27), right - scoreX, 3);
             }
         }
 
@@ -226,31 +226,31 @@ namespace Technomancer.Game
                 _page = Mathf.Clamp(_page, 0, 1);
             }
             bool totals = _showStats && _page == 0, byType = _showStats && _page == 1;
-            float lineH = Mathf.Min(S(164), (top - bottom) / StatLines);
+            float lineH = Mathf.Min(S(123), (top - bottom) / StatLines);
             for (int i = 0; i < StatLines; i++)
             {
                 float y = top - lineH * (i + 0.5f);
                 _statName[i].SetVisible(totals); _statValue[i].SetVisible(totals);
-                Cap(_statName[i], 80f); _statName[i].SetPosition(left, y);
-                Cap(_statValue[i], 84f); _statValue[i].SetPosition(right, y);
-                _statValue[i].FitWidth(right - left - _statName[i].WidthPx - S(30));
+                Cap(_statName[i], 60f); _statName[i].SetPosition(left, y);
+                Cap(_statValue[i], 63f); _statValue[i].SetPosition(right, y);
+                _statValue[i].FitWidth(right - left - _statName[i].WidthPx - S(22));
             }
 
-            float rowH = Mathf.Min(S(160), (top - bottom - S(320)) / 4f), cx = (left + right) * 0.5f, sy = top;
+            float rowH = Mathf.Min(S(120), (top - bottom - S(240)) / 4f), cx = (left + right) * 0.5f, sy = top;
             _usageTitle.SetVisible(byType); _killsTitle.SetVisible(byType);
-            Cap(_usageTitle, 72f); _usageTitle.SetPosition(cx, sy - S(60));
-            sy -= S(130);
+            Cap(_usageTitle, 54f); _usageTitle.SetPosition(cx, sy - S(45));
+            sy -= S(98);
             for (int i = 0; i < EnumMeta.TowerTypeCount; i++)
             {
                 _towerIcons[i].SetVisible(byType); _towerCounts[i].SetVisible(byType);
-                _towerIcons[i].SetType((TowerType)i, 100f);
+                _towerIcons[i].SetType((TowerType)i, 75f);
                 Vector2 cell = Cell(i, 3);
                 _towerIcons[i].SetPosition(cell);
                 PlaceCount(_towerCounts[i], cell, 3);
             }
-            sy -= rowH * 2f + S(60);
-            Cap(_killsTitle, 72f); _killsTitle.SetPosition(cx, sy - S(60)); _killsTitle.FitWidth(right - left);
-            sy -= S(130);
+            sy -= rowH * 2f + S(45);
+            Cap(_killsTitle, 54f); _killsTitle.SetPosition(cx, sy - S(45)); _killsTitle.FitWidth(right - left);
+            sy -= S(98);
             for (int i = 0; i < EnumMeta.EnemyTypeCount; i++)
             {
                 _enemyIcons[i].SetVisible(byType); _enemyCounts[i].SetVisible(byType);
@@ -260,11 +260,11 @@ namespace Technomancer.Game
                 PlaceCount(_enemyCounts[i], cell, 2);
             }
 
-            Vector2 Cell(int i, int columns) => new Vector2(left + (right - left) / columns * (i % columns) + S(50), sy - rowH * (i / columns + 0.5f));
+            Vector2 Cell(int i, int columns) => new Vector2(left + (right - left) / columns * (i % columns) + S(38), sy - rowH * (i / columns + 0.5f));
             void PlaceCount(UILabel l, Vector2 cell, int columns)
             {
                 l.SetAnchor(TextAnchor.MiddleLeft);
-                Cap(l, 72f); l.SetPosition(cell.x + S(62), cell.y); l.FitWidth((right - left) / columns - S(142));
+                Cap(l, 54f); l.SetPosition(cell.x + S(56), cell.y); l.FitWidth((right - left) / columns - S(112));
             }
         }
 

@@ -599,7 +599,7 @@ namespace Technomancer.Game
             bool alone = SubLabel.Text.Length == 0;
             SubLabel.SetAnchor(TextAnchor.MiddleRight);
             SubLabel.SetPosition(Rect.xMax - pad, y);
-            SubLabel.FitWidth(inner * 0.5f);
+            SubLabel.FitWidth(inner * 0.6f);
             Label.SetAnchor(alone ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft);
             Label.SetPosition(alone ? Rect.center.x : Rect.xMin + pad, y);
             Label.FitWidth(alone ? inner : inner - SubLabel.WidthPx - UILayout.S(24f));

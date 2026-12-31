@@ -19,8 +19,8 @@ namespace Technomancer.Game
         public static int ScreenWidth { get; private set; }
         public static int ScreenHeight { get; private set; }
 
-        public static float TopBarHeight => 236f * Scale;
-        public static float BottomBarHeight => 536f * Scale;
+        public static float TopBarHeight => 182f * Scale;
+        public static float BottomBarHeight => 434f * Scale;
 
         /// <summary>Screen area available to the battlefield (between the HUD bars).</summary>
         public static Rect FieldArea => new Rect(Safe.xMin, Safe.yMin + BottomBarHeight, Safe.width, Mathf.Max(10f, Safe.height - TopBarHeight - BottomBarHeight));

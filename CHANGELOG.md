@@ -21,6 +21,6 @@ First complete version.
 - App icon: a constellation tower on a rune-ringed summoning circle (vector source in docs/app-icon.svg),
   with separate background and foreground layers so it fills the launcher's icon shape on Android 8 and later
 - Neon vector rendering, particle effects, and portrait UI scaled to any aspect ratio and safe area
-- Very large, heavy text on every screen, which wraps, turns pages or shrinks to fit instead of overlapping
+- Large, heavy text on every screen, which wraps, turns pages or shrinks to fit instead of overlapping
 - Checksummed save file with backup recovery; scores and statistics can be reset
 - Fully offline, with no ads, purchases, accounts or tracking
