@@ -20,6 +20,12 @@ namespace Technomancer.Core
         public float shotInterval;
         public float projectileSpeed;
         public float projectileRadius;
+        /// <summary>Degrees between the aim direction and the direction a homing missile leaves in. Missiles alternate sides.</summary>
+        public float launchAngle;
+        /// <summary>Seconds a homing missile flies outwards before it locks onto its target.</summary>
+        public float launchTime;
+        /// <summary>Degrees per second a homing missile turns right after locking on. 0 for shots that fly straight.</summary>
+        public float homingTurnSpeed;
         /// <summary>Radius of the explosion on impact. 0 for shots that do not explode.</summary>
         public float aoeRadius;
         /// <summary>Damage to every enemy in the explosion. The enemy that was hit takes it on top of the direct damage.</summary>
@@ -81,11 +87,15 @@ namespace Technomancer.Core
         public Vec2 Position { get; internal set; }
 
         /// <summary>
-        /// How many bullets or beams are drawn side by side for each attack: one per level.
+        /// How many bullets or beams are drawn side by side for each attack: one per level, except for the
+        /// Amplifier, which merges its beams into a single large one.
         /// Purely visual. Together they are one attack that deals <see cref="TowerStats.damage"/> once.
         /// </summary>
         public int ShotLanes =>
-            Type == TowerType.Autocannon || Type == TowerType.Laser ? Level : 1;
+            (Type == TowerType.Autocannon || Type == TowerType.Laser) && !HasLargeBeam ? Level : 1;
+
+        /// <summary>Whether the tower draws one large beam as wide as the three beams of a level 3 Laser. Purely visual.</summary>
+        public bool HasLargeBeam => Type == TowerType.Laser && Specialization == Specialization.PathB;
 
         public int Level { get; internal set; } = 1;
         public Specialization Specialization { get; internal set; }
@@ -106,6 +116,8 @@ namespace Technomancer.Core
         internal float CooldownTimer;
         internal int ShotsRemaining;
         internal float ShotTimer;
+        /// <summary>Side the next homing missile leaves on: 1 for left of the aim direction, -1 for right.</summary>
+        internal int LaunchSide = 1;
 
         public bool BeamActive { get; internal set; }
         internal float BeamTimer;

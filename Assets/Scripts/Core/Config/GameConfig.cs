@@ -77,6 +77,7 @@ namespace Technomancer.Core
             if (s.slowAmount > 0 && s.slowDuration <= 0) errors.Add(name + ": slow duration must be positive");
             if (mode == AttackMode.Projectile && s.shotsPerBurst < 1) errors.Add(name + ": shotsPerBurst must be >= 1");
             if (mode == AttackMode.Projectile && s.projectileSpeed <= 0) errors.Add(name + ": projectile speed must be positive");
+            if (s.launchTime < 0 || s.homingTurnSpeed < 0) errors.Add(name + ": launch time and homing turn speed cannot be negative");
             if (mode == AttackMode.Beam && (s.beamDuration <= 0 || s.beamTickInterval <= 0)) errors.Add(name + ": invalid beam timings");
             if (s.beamReflections < 0 || s.beamReflections > BeamPath.MaxReflections) errors.Add(name + ": beam reflections must be in [0, " + BeamPath.MaxReflections + "]");
         }

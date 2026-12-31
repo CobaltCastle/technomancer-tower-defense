@@ -20,6 +20,16 @@ namespace Technomancer.Core
         public int PierceRemaining { get; internal set; }
         public float Lifetime { get; internal set; }
         public bool IsAlive { get; internal set; }
+
+        /// <summary>Homing missiles fly outwards first, then turn onto their target, and hit nothing else directly.</summary>
+        public bool IsHoming => TurnSpeed > 0f;
+        /// <summary>The enemy a homing missile is after. Null for shots that fly straight.</summary>
+        public Enemy Target { get; internal set; }
+        internal int TargetId;
+        internal float TurnSpeed;
+        /// <summary>Seconds until the missile locks on. Below zero, the time since then.</summary>
+        internal float LockTimer;
+        internal bool HasValidTarget => Target != null && Target.IsAlive && Target.Id == TargetId;
         internal DamageInfo Damage;
         internal float[] PierceFalloff;
 

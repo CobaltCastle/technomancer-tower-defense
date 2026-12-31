@@ -79,7 +79,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 15f, range = 4f, cooldown = 1f, shotsPerBurst = 1,
-                projectileSpeed = 13f, projectileRadius = 0.08f, armorPierce = 2f,
+                projectileSpeed = 9.75f, projectileRadius = 0.08f, armorPierce = 2f,
                 executeMultiplier = 1f, turnSpeed = 300f, aimTolerance = 4f,
             };
             var l2 = Upgrade(l1, Level2, 60, "+25% damage", (ref TowerStats s) => s.damage = 18.75f);
@@ -104,7 +104,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 4f, range = 2.5f, cooldown = 1f / 4f, shotsPerBurst = 1,
-                projectileSpeed = 15f, projectileRadius = 0.05f,
+                projectileSpeed = 11.25f, projectileRadius = 0.05f,
                 executeMultiplier = 1f, turnSpeed = 720f, aimTolerance = 10f,
             };
             var l2 = Upgrade(l1, Level2, 45, "Double damage", (ref TowerStats s) => s.damage = 8f);
@@ -134,7 +134,8 @@ namespace Technomancer.Core
         {
             var l1 = new TowerStats
             {
-                range = 3f, shotInterval = BurstMissileInterval, projectileSpeed = 11f, projectileRadius = 0.08f,
+                range = 3f, shotInterval = BurstMissileInterval, projectileSpeed = 8.25f, projectileRadius = 0.07f,
+                launchAngle = 65f, launchTime = 0.13f, homingTurnSpeed = 540f,
                 executeMultiplier = 1f, turnSpeed = 540f, aimTolerance = 12f,
             };
             Volley(ref l1, 1, 75f, 6f, 1f);
@@ -195,7 +196,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 20f, range = 8f, cooldown = 3.5f, shotsPerBurst = 8, shotInterval = 0.5f,
-                projectileSpeed = 14f, projectileRadius = 0.06f, armorPierce = 2f,
+                projectileSpeed = 10.5f, projectileRadius = 0.06f, armorPierce = 2f,
                 executeMultiplier = 1f, turnSpeed = 360f, aimTolerance = 5f,
             };
             var l2 = Upgrade(l1, Level2, 75, "Double damage", (ref TowerStats s) => s.damage = 40f);
