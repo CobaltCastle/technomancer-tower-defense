@@ -159,14 +159,14 @@ namespace Technomancer.Core
                 range = 1.5f, cooldown = 1f / 1.5f, shotsPerBurst = 1, slowAmount = 0.05f, slowDuration = 0.8f,
                 executeMultiplier = 1f, aimTolerance = 180f,
             };
-            var l2 = Upgrade(l1, Level2, 55, "Slows by 10% and reaches further", (ref TowerStats s) => { s.slowAmount = 0.1f; s.range = 2.5f; });
+            var l2 = Upgrade(l1, Level2, 55, "Slows by 10% instead of 5%", (ref TowerStats s) => s.slowAmount = 0.1f);
             return new TowerDefinition
             {
                 type = TowerType.Thumper, displayName = "Thumper", role = "Slows all enemies in range",
                 attackMode = AttackMode.Pulse, cost = 60, stats = l1, level2 = l2,
                 pathA = Upgrade(l2.stats, "Earthquake", 100, "Pulses deal 30 damage, slow by 25% and reach further",
                     (ref TowerStats s) => { s.damage = 30f; s.slowAmount = 0.25f; s.range = 3f; }),
-                pathB = Upgrade(l2.stats, "Tesla Tower", 100, "Slows by 50%, but reaches less far",
+                pathB = Upgrade(l2.stats, "Tesla Tower", 100, "Slows by 50% and reaches a little further",
                     (ref TowerStats s) => { s.slowAmount = 0.5f; s.range = 2f; }),
             };
         }
@@ -175,7 +175,7 @@ namespace Technomancer.Core
         {
             var l1 = new TowerStats
             {
-                damage = 20f, range = 5f, cooldown = 5f, shotsPerBurst = 1, armorPierce = 1f,
+                damage = 20f, range = 4f, cooldown = 5f, shotsPerBurst = 1, armorPierce = 1f,
                 beamDuration = 3.5f, beamWidth = 0.16f, beamTickInterval = 0.1f,
                 executeMultiplier = 1f, turnSpeed = 120f, aimTolerance = 8f,
             };

@@ -20,7 +20,7 @@ namespace Technomancer.Game
             _circle = new UIIcon[CircleLayers.Length];
             for (int i = 0; i < _circle.Length; i++)
                 _circle[i] = new UIIcon(R, CircleLayers[i], cyan, 75f, 1);
-            _title = Label("TECHNO\nMANCER", 108f, UIColors.White, TextAnchor.MiddleCenter, true).WithOutline(Color.black, 0.11f);
+            _title = Label("TECHNOMANCER", 108f, UIColors.White, TextAnchor.MiddleCenter, true).WithOutline(Color.black, 0.11f);
             _subtitle = Label("TOWER DEFENSE", 63f, cyan).WithOutline(Color.black, 0.18f);
             _play = Button("PLAY", cyan, () => G.StartNewRun(), 90f).WithIcon(ShapeId.IconPlay, 75f, cyan);
             _scores = Button("HIGH SCORES", C(Palette.Credits), () => M.OpenHighScores(), 72f).WithIcon(ShapeId.IconWave, 68f, C(Palette.Credits));
@@ -51,8 +51,10 @@ namespace Technomancer.Game
                 _circle[i].SetShape(CircleLayers[i], color.WithAlpha(i == 3 ? 0.5f : 0.85f), size, 3.2f, 11f);
                 _circle[i].SetPosition(new Vector2(cx, titleY - S(8)));
             }
-            Cap(_title, 108f); _title.Wrap(s.width * 0.96f, 2); _title.SetPosition(cx, titleY + S(56));
-            Cap(_subtitle, 63f); _subtitle.SetPosition(cx, titleY - S(140)); _subtitle.FitWidth(s.width * 0.94f);
+            // One line across the screen, with the subtitle's letters touching the title's from below.
+            float seam = titleY + S(80);
+            Cap(_title, 108f); _title.FitWidth(s.width * 0.96f); _title.SetInkCenter(cx, seam + _title.HeightPx * 0.5f);
+            Cap(_subtitle, 63f); _subtitle.FitWidth(s.width * 0.94f); _subtitle.SetInkCenter(cx, seam - _subtitle.HeightPx * 0.5f);
 
             float y = buttonsTop - bh;
             _play.SetRect(new Rect(cx - bw * 0.5f, y, bw, bh));

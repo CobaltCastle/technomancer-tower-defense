@@ -234,6 +234,19 @@ namespace Technomancer.Game
         public void SetPosition(Vector2 px) => T.localPosition = new Vector3(px.x, px.y, 0f);
         public void SetPosition(float x, float y) => T.localPosition = new Vector3(x, y, 0f);
 
+        /// <summary>
+        /// Like SetPosition, but centres the drawn letters instead of the font's line, which can sit a few pixels off.
+        /// For capitals only, where two labels have to meet exactly.
+        /// </summary>
+        public void SetInkCenter(float x, float y)
+        {
+            SetPosition(x, y);
+            Bounds ink = _mr.bounds;
+            float off = ink.center.y - T.position.y;
+            // Ignore bounds that are not ready.
+            if (ink.size.y > 0f && Mathf.Abs(off) < HeightPx * 0.5f) SetPosition(x, y - off);
+        }
+
         /// <summary>Distance between two lines of text, per cap height.</summary>
         public const float LinePitch = 1.65f;
 

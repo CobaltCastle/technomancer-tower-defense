@@ -12,8 +12,8 @@ procedurally generated roads, six towers with branching upgrades, and endless wa
 
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 18 on a tall arch, with towers of every type between its legs" width="240"></a><br>Late battle</td>
-    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 24 on a road with four loop-de-loops, with laser beams hitting a column of enemies" width="240"></a><br>Laser firing</td>
+    <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 13 on a tall arch, with towers of every type between its legs" width="240"></a><br>Late battle</td>
+    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 8 on a road with four loop-de-loops, with a Laser firing across it" width="240"></a><br>Laser firing</td>
     <td align="center"><a href="docs/screenshots/build.png"><img src="docs/screenshots/build.png" alt="The build bar with all six towers before wave 1" width="240"></a><br>Build bar</td>
   </tr>
   <tr>
@@ -105,13 +105,13 @@ Distances are in world units. The battlefield is 10 units wide and 15 tall, and 
 | | 3: Clusterbomb | 95 (200) | 3 × 18.67 splash | 1 volley every 4 s | 3 | 14 | – | Blast radius 1.75 |
 | | 3: Tactical Strike | 100 (205) | 3 × 66.67 | 1 volley every 4 s | 3 | 50 | – | – |
 | **Thumper** | 1 | 60 | – | 1.5 per second | 1.5 | – | – | Slows by 5% |
-| | 2 | 55 (115) | – | 1.5 per second | 2.5 | – | – | Slows by 10% |
+| | 2 | 55 (115) | – | 1.5 per second | 1.5 | – | – | Slows by 10% |
 | | 3: Earthquake | 100 (215) | 30 to all in range | 1.5 per second | 3 | 45 | – | Slows by 25% |
 | | 3: Tesla Tower | 100 (215) | – | 1.5 per second | 2 | – | – | Slows by 50% |
-| **Laser** | 1 | 85 | 20 per second | 3.5 s beam, 5 s recharge | 5 | 8.2 | 1 | Hits everything in the beam |
-| | 2 | 70 (155) | 40 per second | 3.5 s beam, 5 s recharge | 5 | 16.5 | 1 | Hits everything in the beam |
-| | 3: Refraction | 125 (280) | 40 per second | 3.5 s beam, 5 s recharge | 5 | 16.5 | 1 | Hits everything in the beam, bounces twice |
-| | 3: Amplifier | 130 (285) | 120 per second | 3.5 s beam, 15 s recharge | 5 | 22.7 | 1 | Hits everything in the beam |
+| **Laser** | 1 | 85 | 20 per second | 3.5 s beam, 5 s recharge | 4 | 8.2 | 1 | Hits everything in the beam |
+| | 2 | 70 (155) | 40 per second | 3.5 s beam, 5 s recharge | 4 | 16.5 | 1 | Hits everything in the beam |
+| | 3: Refraction | 125 (280) | 40 per second | 3.5 s beam, 5 s recharge | 4 | 16.5 | 1 | Hits everything in the beam, bounces twice |
+| | 3: Amplifier | 130 (285) | 120 per second | 3.5 s beam, 15 s recharge | 4 | 22.7 | 1 | Hits everything in the beam |
 | **Sniper** | 1 | 95 | 8 × 20 | 8 shots, 0.5 s apart, 3.5 s reload | 8 | 22.9 | 2 | – |
 | | 2 | 75 (170) | 8 × 40 | 8 shots, 0.5 s apart, 3.5 s reload | 8 | 45.7 | 2 | – |
 | | 3: Extended Mag | 140 (310) | 12 × 40 | 12 shots, 0.5 s apart, 3.5 s reload | 8 | 53.3 | 2 | – |

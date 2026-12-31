@@ -278,9 +278,9 @@ namespace Technomancer.Core
                     break;
 
                 // ---------------------------------------------------------- Icons (radius ~1)
-                case ShapeId.IconLives: // heart
-                    d.Path(true, 1.2f, 0f, Heart(1f, 10));
-                    d.Disc(0.24f, 0.9f, V(0f, -0.12f));
+                case ShapeId.IconLives: // heart, cut like a gem so that every side is straight
+                    d.Path(true, 1.2f, 0f, V(0f, 0.4f), V(0.38f, 0.8f), V(0.74f, 0.8f), V(1f, 0.42f), V(1f, 0.08f), V(0f, -0.95f),
+                        V(-1f, 0.08f), V(-1f, 0.42f), V(-0.74f, 0.8f), V(-0.38f, 0.8f));
                     break;
                 case ShapeId.IconCredits: // hex coin
                     d.Polygon(6, 0.95f, 30f, 1.2f);
@@ -323,24 +323,6 @@ namespace Technomancer.Core
                     throw new ArgumentOutOfRangeException(nameof(id));
             }
             return d;
-        }
-
-        /// <summary>Heart outline with the point at the bottom. The two corners stay sharp because no curve point is close to them.</summary>
-        private static Vec2[] Heart(float radius, int pointsPerSide)
-        {
-            const float from = 0.85f, to = 2.25f;
-            var pts = new Vec2[2 * pointsPerSide + 2];
-            pts[0] = V(0f, 0.5f * radius);
-            pts[pointsPerSide + 1] = V(0f, -0.95f * radius);
-            for (int i = 0; i < pointsPerSide; i++)
-            {
-                double a = from + (to - from) * i / (pointsPerSide - 1), s = Math.Sin(a);
-                double y = 13.0 * Math.Cos(a) - 5.0 * Math.Cos(2 * a) - 2.0 * Math.Cos(3 * a) - Math.Cos(4 * a);
-                float px = (float)(s * s * s) * radius, py = (float)((y + 2.5) / 16.0) * radius;
-                pts[1 + i] = V(px, py);
-                pts[pts.Length - 1 - i] = V(-px, py);
-            }
-            return pts;
         }
 
         private static void Teardrop(ShapeDef d)

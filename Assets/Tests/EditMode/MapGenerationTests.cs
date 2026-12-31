@@ -127,10 +127,10 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void RoadsAreAsWideAsTowers()
+        public void RoadsAreThreeQuartersAsWideAsTowers()
         {
             var settings = Cfg.map;
-            Assert.AreEqual(2f * settings.towerRadius, settings.roadWidth, 1e-4f);
+            Assert.AreEqual(0.75f * 2f * settings.towerRadius, settings.roadWidth, 1e-3f);
         }
 
         [Test]

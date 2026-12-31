@@ -7,8 +7,8 @@ namespace Technomancer.Core
     {
         public float fieldWidth = 10f;
         public float fieldHeight = 15f;
-        /// <summary>As wide as a tower.</summary>
-        public float roadWidth = 0.843f;
+        /// <summary>Three quarters of the width of a tower.</summary>
+        public float roadWidth = 0.632f;
         /// <summary>Extra no-build boundary around the road edge. At 0, towers may touch the road but not overlap it.</summary>
         public float placementMargin = 0f;
         public float towerRadius = 0.4215f;
@@ -39,7 +39,7 @@ namespace Technomancer.Core
         public float minBuildableFraction = 0.20f;
         /// <summary>Minimum number of tower-sized build spots within strike range of the road.</summary>
         public int minUsefulBuildSpots = 28;
-        public float portalRadius = 0.79f;
+        public float portalRadius = 0.5925f;
         public int maxGenerationAttempts = 800;
         /// <summary>
         /// Good maps have at least this much road, and a tower spot with at least this much road within

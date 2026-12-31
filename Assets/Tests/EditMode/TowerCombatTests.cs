@@ -558,7 +558,7 @@ namespace Technomancer.Tests
             Assert.Greater(rail.stats.damage, auto.stats.damage);
             Assert.AreEqual(0f, thump.stats.damage);
             Assert.Greater(sniper.stats.range, laser.stats.range);
-            Assert.Greater(laser.stats.range, rail.stats.range);
+            Assert.AreEqual(rail.stats.range, laser.stats.range);
             Assert.Greater(rail.stats.range, burst.stats.range);
             Assert.Greater(burst.stats.range, auto.stats.range);
             Assert.Greater(auto.stats.range, thump.stats.range);
