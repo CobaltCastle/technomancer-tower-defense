@@ -29,7 +29,7 @@ namespace Technomancer.Game
             {
                 case TowerType.Railgun: scale = 0.26f * growth; break;
                 case TowerType.Sniper: scale = 0.24f * growth; break;
-                case TowerType.Burst: scale = 0.3f + p.AoeRadius * 0.13f; break;
+                case TowerType.Burst: scale = 0.255f + p.AoeRadius * 0.11f; break;
                 default:
                     scale = 0.17f;
                     laneSpacing = Mathf.Max(scale, towerRadius * ShapeLibrary.AutocannonBarrelSpacing); // one line of bullets per barrel

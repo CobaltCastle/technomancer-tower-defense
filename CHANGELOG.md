@@ -9,7 +9,9 @@ First complete version.
 - Four enemy types and six towers, each with three levels and a choice of two exclusive specializations at level 3
 - Specializations with their own mechanics: burns that stack, a beam that reflects, shots that ignore armor, and slows
 - Attacks that grow with each level: the Burst fires one more missile that shares the volley's damage, the Autocannon and
-  Laser draw one more line of bullets or beam, and Railgun arrowheads and Sniper tear drops get bigger
+  Laser draw one more line of bullets or beam (the Amplifier fires one large beam instead), and Railgun arrowheads and
+  Sniper tear drops get bigger
+- Burst missiles that swing outwards before they lock onto their target
 - Five targeting priorities, a 70% sell refund, and stat previews before every upgrade
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses
 - Scoring, local top 10 with map seeds, and lifetime statistics including per-tower usage
