@@ -203,7 +203,6 @@ namespace Technomancer.Core
                 var e = _enemies[i];
                 if (!e.IsAlive) continue;
                 e.Age += dt;
-                e.TimeSinceHit += dt;
                 if (e.SlowTimer > 0f)
                 {
                     e.SlowTimer -= dt;
@@ -269,7 +268,6 @@ namespace Technomancer.Core
             if (dmg <= 0f) return 0f;
             float applied = Math.Min(dmg, e.Health);
             e.Health -= dmg;
-            e.TimeSinceHit = 0f;
             if (info.burnDamagePerSecond > 0f && info.burnDuration > 0f)
             {
                 if (!e.IsBurning) e.BurnTickTimer = 0f;
@@ -453,6 +451,17 @@ namespace Technomancer.Core
             p.SourceSpecialization = t.Specialization;
             p.SourceLevel = t.Level;
             p.Lanes = t.ShotLanes;
+            p.TurnSpeed = s.homingTurnSpeed;
+            p.LockTimer = s.launchTime;
+            p.Target = p.IsHoming ? t.Target : null;
+            p.TargetId = p.IsHoming ? t.TargetId : 0;
+            if (p.IsHoming)
+            {
+                // Missiles leave on alternating sides. The third of a volley swings wider than the first, on the same side.
+                int pair = (Math.Max(1, s.shotsPerBurst) - t.ShotsRemaining) / 2;
+                dir = Vec2.FromAngleDegrees(dir.AngleDegrees + t.LaunchSide * (s.launchAngle + 30f * pair));
+                t.LaunchSide = -t.LaunchSide;
+            }
             p.Position = t.Position + dir * MuzzleDistance;
             p.Velocity = dir * s.projectileSpeed;
             p.Radius = s.projectileRadius;
@@ -461,6 +470,7 @@ namespace Technomancer.Core
             p.PierceRemaining = s.pierce;
             p.PierceFalloff = s.pierceFalloff;
             p.Lifetime = (s.range * 1.3f + 0.6f) / Math.Max(0.1f, s.projectileSpeed);
+            if (p.IsHoming) p.Lifetime += s.launchTime + HomingExtraLifetime;
             p.IsAlive = true;
             p.HitCount = 0;
             p.Damage = new DamageInfo
@@ -615,6 +625,32 @@ namespace Technomancer.Core
 
         // ================================================================== Projectiles
 
+        /// <summary>Extra seconds a homing missile may fly, for its curved path.</summary>
+        private const float HomingExtraLifetime = 1.5f;
+        /// <summary>A missile whose target is gone locks onto the closest enemy within this distance of itself.</summary>
+        private const float RelockRadius = 3f;
+        /// <summary>How fast the turn tightens after locking on (per second), so that missiles never circle their target.</summary>
+        private const float TurnTightening = 5f;
+
+        private void SteerMissile(Projectile p, float dt)
+        {
+            p.LockTimer -= dt;
+            if (p.LockTimer > 0f) return;
+            if (!p.HasValidTarget)
+            {
+                _scratch.Clear();
+                _grid.QueryCircle(p.Position, RelockRadius, _scratch);
+                for (int k = _scratch.Count - 1; k >= 0; k--)
+                    if (!IsTargetable(_scratch[k])) _scratch.RemoveAt(k);
+                p.Target = Targeting.Select(TargetPriority.Closest, p.Position, RelockRadius, _scratch);
+                p.TargetId = p.Target != null ? p.Target.Id : 0;
+                if (p.Target == null) return;
+            }
+            float turn = p.TurnSpeed * (1f - p.LockTimer * TurnTightening) * dt;
+            float heading = MathUtil.MoveTowardsAngle(p.Velocity.AngleDegrees, (p.Target.Position - p.Position).AngleDegrees, turn);
+            p.Velocity = Vec2.FromAngleDegrees(heading) * p.Velocity.Magnitude;
+        }
+
         private void UpdateProjectiles(float dt)
         {
             Rect2 bounds = Map.Field.Inset(-1f);
@@ -625,6 +661,7 @@ namespace Technomancer.Core
                 p.Lifetime -= dt;
                 if (p.Lifetime <= 0f) { p.IsAlive = false; continue; }
 
+                if (p.IsHoming) SteerMissile(p, dt);
                 Vec2 a = p.Position;
                 Vec2 b = a + p.Velocity * dt;
                 _scratch.Clear();
@@ -639,6 +676,7 @@ namespace Technomancer.Core
                     {
                         var e = _scratch[k];
                         if (!IsTargetable(e) || p.AlreadyHit(e.Id)) continue;
+                        if (p.IsHoming && (e != p.Target || e.Id != p.TargetId)) continue;
                         float tHit = MathUtil.SegmentCircleHit(a, b, e.Position, e.Radius + p.Radius);
                         if (tHit >= 0f && tHit < bestT) { bestT = tHit; hit = e; }
                     }
@@ -662,7 +700,8 @@ namespace Technomancer.Core
                 if (p.IsAlive)
                 {
                     p.Position = b;
-                    if (!bounds.Contains(b)) p.IsAlive = false;
+                    // Missiles fired from the edge of the field may swing out of it before they turn back.
+                    if (!p.IsHoming && !bounds.Contains(b)) p.IsAlive = false;
                 }
             }
         }
@@ -704,6 +743,7 @@ namespace Technomancer.Core
                 _projectiles.RemoveAt(i);
                 Events.RaiseProjectileDespawned(p);
                 p.Source = null;
+                p.Target = null;
                 _projectilePool.Release(p);
             }
         }

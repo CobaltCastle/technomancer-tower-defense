@@ -64,7 +64,7 @@ upgrade as what differs from the level before.
 ## Maps (hybrid procedural)
 
 A road is a chain of straight legs. Most maps have one turn angle (30, 60, 75 or 90 degrees) and every corner uses it,
-to the left or right. Such a road has `MapSettings.minTurns` to `maxTurns` corners (8 to 16). About one map in four is a
+to the left or right. Such a road has `MapSettings.minTurns` to `maxTurns` corners (6 to 12). About one map in four is a
 hand-designed shape instead, which mixes angles, may curve and is exempt from the turn limits.
 
 1. Pick the map's style by weight: a turn angle with one of six patterns (`RoadPatterns.StyleWeights`), or a shape
@@ -74,19 +74,20 @@ hand-designed shape instead, which mixes angles, may curve and is exempt from th
    - Patterns: Serpentine (runs joined by bends), Spiral, Staircase, Loop (circles round and crosses itself), Weave
      (free-form, crosses itself one to three times) and Meander (free-form, never crosses itself). The pattern decides
      which way each corner turns. Leg lengths are drawn at random until the road fits.
-   - Shapes: Loops (a wandering road with three to seven loop-de-loops of varying size), Twist (a zigzag that crosses
-     itself in two to five places as it comes back up mirrored, often with a line down the middle), Hourglass, Arch, Switchback (slanted parallel runs), Triangles, Diamonds, Rune,
+   - Shapes: Loops (a wandering road with three to five loop-de-loops of varying size), Twist (a zigzag that crosses
+     itself in two to five places as it comes back up mirrored, often with a line down the middle), Hourglass, Arch, Switchback (slanted parallel runs), Diamonds, Rune,
      Lattice (one line woven into a net of diamonds) and Heart. Two overlapping closed outlines cannot be drawn in one
-     go. So in Triangles the road crosses itself on one side of the overlap and swaps outlines on the other. In Hourglass
-     and Diamonds the outlines meet in a small diamond of their own, and one line draws everything.
+     go. So in Hourglass and Diamonds the outlines meet in a small diamond of their own, and one line draws everything.
      No corner is sharper than `maxShapeTurn` (150 degrees), so a road never doubles back.
 3. Randomize orientation (mirror, and transpose for patterns).
 4. Validate. Checks cover continuity, exactly one entrance and one exit on the border, the road staying on screen,
    length, one shared corner angle and turn limits (patterns only), sections either crossing at 45 degrees or more or staying apart, clear
    portals, a minimum buildable fraction, and a minimum number of useful tower spots.
+   Sections stay `minSectionSeparation` (1.95) apart. That is more than the road width plus a tower's diameter, so a tower
+   fits between parallel sections. Shapes may come closer around bends and crossings, but never where they run parallel.
 5. Place the entrance and exit portals.
-6. Prefer good maps: at least `goodRoadLength` (30) units of road, and a tower spot with at least `goodSpotCoverage` (12)
-   units of road within `bestSpotRange` (2.7 units). Only `plainMapChance` (10%) of the valid
+6. Prefer good maps: at least `goodRoadLength` (30) units of road, and a tower spot with at least `goodSpotCoverage` (11.5)
+   units of road within `bestSpotRange` (2.7 units). Only `plainMapChance` (5%) of the valid
    candidates that fall short are kept. Shapes skip this step.
 
 Enemies store only their distance along the road, so a crossing offers no choice: they always continue on their own
@@ -99,7 +100,10 @@ stored with each high score, and "Retry map" replays it exactly.
 
 Rendering uses no sprites or textures. Shapes come from `Core/Visual/ShapeLibrary` as vector outlines.
 `NeonMeshBuilder` turns them into vertex-colored meshes with a bright core strip and a soft glow strip, drawn with a
-custom additive shader. Meshes are cached per shape, color and size. Enemies, towers and projectiles are pooled
+custom additive shader. Meshes are cached per shape, color and size.
+Enemies are scribbles from `Core/Visual/EnemyScribbles`: one chaotic line per type that squirms in a seamless loop of 90
+frames. Each frame is built once and shared, and every enemy gets its own turn, mirror image and place in the loop. They
+use normal blending, because so many crossing lines would add up to white. Enemies, towers and projectiles are pooled
 GameObjects. Effects use three shared `ParticleSystem`s with `Emit`, so there are no per-effect allocations.
 The UI is a small retained-mode toolkit (`UIKit.cs`) of TextMesh labels and generated panels, drawn by a
 pixel-space UI camera. Input goes to UI elements first, then to the battlefield.

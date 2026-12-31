@@ -81,7 +81,7 @@ length 24.1–54.3 units. SVG previews of the generated maps were inspected by e
 **Summary.** There are four enemy types in ScriptableObjects: Standard, Scout (fast and fragile), Tank (very
 high health, from wave 4) and Armored (flat armor plus resistance, from wave 8). Movement is smooth along the
 resampled road. Players get 20 lives and lose one per escape, with no regeneration. At zero lives the run
-ends and spawning stops. Enemies show idle, move, damage-flash and death visuals.
+ends and spawning stops. Enemies show movement and death visuals.
 
 **Files.** `Core/Combat/Enemy.cs`, `DamageCalculator.cs`, `Core/Config/EnemyDefinition.cs` and
 `Game/Rendering/EnemyController.cs`.

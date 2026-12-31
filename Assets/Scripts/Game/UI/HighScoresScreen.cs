@@ -26,7 +26,7 @@ namespace Technomancer.Game
         private UILabel _usageTitle, _killsTitle;
         private readonly UITowerIcon[] _towerIcons = new UITowerIcon[EnumMeta.TowerTypeCount];
         private readonly UILabel[] _towerCounts = new UILabel[EnumMeta.TowerTypeCount];
-        private readonly UIIcon[] _enemyIcons = new UIIcon[EnumMeta.EnemyTypeCount];
+        private readonly UIEnemyIcon[] _enemyIcons = new UIEnemyIcon[EnumMeta.EnemyTypeCount];
         private readonly UILabel[] _enemyCounts = new UILabel[EnumMeta.EnemyTypeCount];
         private bool _showStats;
         private int _page, _pages = 1;
@@ -74,19 +74,8 @@ namespace Technomancer.Game
             }
             for (int i = 0; i < EnumMeta.EnemyTypeCount; i++)
             {
-                _enemyIcons[i] = new UIIcon(R, EnemyShape((EnemyType)i), C(Palette.ForEnemy((EnemyType)i)), 90f, 6);
+                _enemyIcons[i] = new UIEnemyIcon(R, (EnemyType)i, 90f, 6);
                 _enemyCounts[i] = new UILabel(R, "0", S(72f), C(Palette.ForEnemy((EnemyType)i)), TextAnchor.MiddleCenter, false, 6);
-            }
-        }
-
-        private static ShapeId EnemyShape(EnemyType t)
-        {
-            switch (t)
-            {
-                case EnemyType.Scout: return ShapeId.EnemyScout;
-                case EnemyType.Tank: return ShapeId.EnemyTank;
-                case EnemyType.Armored: return ShapeId.EnemyArmored;
-                default: return ShapeId.EnemyStandard;
             }
         }
 
@@ -265,7 +254,7 @@ namespace Technomancer.Game
             for (int i = 0; i < EnumMeta.EnemyTypeCount; i++)
             {
                 _enemyIcons[i].SetVisible(byType); _enemyCounts[i].SetVisible(byType);
-                _enemyIcons[i].SetShape(EnemyShape((EnemyType)i), C(Palette.ForEnemy((EnemyType)i)), 90f);
+                _enemyIcons[i].SetSize(90f);
                 Vector2 cell = Cell(i, 2);
                 _enemyIcons[i].SetPosition(cell);
                 PlaceCount(_enemyCounts[i], cell, 2);

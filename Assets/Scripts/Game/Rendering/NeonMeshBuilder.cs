@@ -191,7 +191,7 @@ namespace Technomancer.Game
                 Color core = color.Whiten(Mathf.Clamp01(coreWhiteness + stroke.whiteness));
                 core.a = color.a;
                 Color glow = color.WithAlpha(glowAlpha * color.a);
-                AddStroke(_pts, stroke.closed, lineWidth * stroke.width, core, glow, glowWidth * Mathf.Sqrt(stroke.width));
+                AddStroke(_pts, stroke.closed, lineWidth * stroke.width, core, glow, glowWidth * Mathf.Sqrt(stroke.width) * stroke.glow);
             }
             foreach (var disc in def.discs)
             {

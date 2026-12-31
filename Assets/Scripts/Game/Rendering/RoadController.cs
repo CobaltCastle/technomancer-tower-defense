@@ -14,7 +14,7 @@ namespace Technomancer.Game
         private MeshRenderer _fill, _edges, _border, _buildZone, _entrance, _exit;
         private readonly List<Transform> _chevrons = new List<Transform>();
         private float _flowOffset;
-        private const float ChevronSpacing = 1.1f;
+        private const float ChevronSpacing = 1.6f;
         private const float FlowSpeed = 0.7f;
         private MaterialPropertyBlock _mpb;
         private float _buildZoneAlpha, _buildZoneTarget, _exitPulse;
@@ -68,16 +68,16 @@ namespace Technomancer.Game
 
             // Portals
             _entrance = MeshObject.Create("Entrance", transform,
-                ShapeMeshCache.Get(ShapeId.PortalEntrance, Palette.White.ToColor().WithAlpha(0.8f), settings.portalRadius, 0.035f, 0.1f),
+                ShapeMeshCache.Get(ShapeId.PortalEntrance, Palette.White.ToColor().WithAlpha(0.8f), settings.portalRadius, 0.055f, 0.157f),
                 MaterialLibrary.Additive, SortOrder.Portal);
             _entrance.transform.position = map.Entrance.ToV3();
             _exit = MeshObject.Create("Exit", transform,
-                ShapeMeshCache.Get(ShapeId.PortalExit, Palette.Lives.ToColor(), settings.portalRadius, 0.04f, 0.12f),
+                ShapeMeshCache.Get(ShapeId.PortalExit, Palette.Lives.ToColor(), settings.portalRadius, 0.063f, 0.19f),
                 MaterialLibrary.Additive, SortOrder.Portal);
             _exit.transform.position = map.Exit.ToV3();
 
             // Flow chevrons
-            Mesh chevron = ShapeMeshCache.Get(ShapeId.Chevron, Palette.Road.ToColor().WithAlpha(0.5f), 0.134f, 0.022f, 0.045f, 0.4f, 0.4f);
+            Mesh chevron = ShapeMeshCache.Get(ShapeId.Chevron, Palette.Road.ToColor().WithAlpha(0.5f), 0.211f, 0.035f, 0.07f, 0.4f, 0.4f);
             int count = Mathf.CeilToInt(map.OnFieldLength / ChevronSpacing) + 1;
             for (int i = 0; i < count; i++)
                 _chevrons.Add(MeshObject.Create("Chevron", transform, chevron, MaterialLibrary.Additive, SortOrder.RoadFlow).transform);

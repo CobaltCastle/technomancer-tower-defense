@@ -105,6 +105,62 @@ namespace Technomancer.Tests
         }
 
         [Test]
+        public void AmplifierDrawsOneLargeBeamWithoutChangingTheDamagingWidth()
+        {
+            foreach (var path in new[] { Specialization.PathA, Specialization.PathB })
+            {
+                var s = Setup(TowerType.Laser, out var t, out _);
+                float width = t.Stats.beamWidth;
+                TestUtil.UpgradeTo(s, t, 3, path);
+                Assert.AreEqual(path == Specialization.PathB, t.HasLargeBeam);
+                Assert.AreEqual(path == Specialization.PathB ? 1 : 3, t.ShotLanes);
+                Assert.AreEqual(width, t.Stats.beamWidth);
+            }
+        }
+
+        [Test]
+        public void BurstMissilesSwingOutwardsOnAlternateSidesThenHitTheirTarget()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var s = new GameSession(TestUtil.StationaryEnemies(), seed);
+                var t = TestUtil.BuildNear(s, TowerType.Burst, (s.Map.EntranceDistance + s.Map.ExitDistance) * 0.5f, out var roadPoint);
+                TestUtil.UpgradeTo(s, t, 3, Specialization.PathB);
+                float d = RoadDistanceNear(s, roadPoint);
+                var target = s.DebugSpawn(EnemyType.Standard, d);
+                var other = s.DebugSpawn(EnemyType.Standard, d - 0.1f); // overlaps the target, which is further along the road
+                var sides = new List<float>();
+                int hits = 0;
+                s.Events.ProjectileSpawned += p =>
+                {
+                    Assert.IsTrue(p.IsHoming);
+                    Assert.AreEqual(target, p.Target);
+                    sides.Add(MathUtil.DeltaAngle((target.Position - t.Position).AngleDegrees, p.Velocity.AngleDegrees));
+                };
+                s.Events.ProjectileImpact += (at, r, source) => hits++;
+                TestUtil.Run(s, 3.5f);
+                Assert.AreEqual(3, sides.Count);
+                Assert.AreEqual(3, hits, "seed " + seed);
+                foreach (float side in sides) Assert.Greater(System.Math.Abs(side), 45f);
+                Assert.Less(sides[0] * sides[1], 0f);
+                Assert.Less(sides[1] * sides[2], 0f);
+                Assert.AreEqual(200f, target.MaxHealth - target.Health, 0.1f);
+                Assert.AreEqual(other.MaxHealth, other.Health, "missiles fly over enemies they are not locked onto");
+            }
+        }
+
+        [Test]
+        public void BurstMissilesLockOntoAnotherEnemyWhenTheirTargetDies()
+        {
+            var s = Setup(TowerType.Burst, out _, out float d);
+            var target = s.DebugSpawn(EnemyType.Standard, d);
+            var other = s.DebugSpawn(EnemyType.Standard, d - 1f);
+            s.Events.ProjectileSpawned += p => { if (target.IsAlive) s.ApplyDamage(target, DamageInfo.Simple(1e9f)); };
+            TestUtil.Run(s, 2.5f);
+            Assert.AreEqual(81f, other.MaxHealth - other.Health, 0.1f);
+        }
+
+        [Test]
         public void LaserBeamDamagesEnemiesBeyondItsRange()
         {
             int checkedMaps = 0;
@@ -137,6 +193,8 @@ namespace Technomancer.Tests
 
         [TestCase(TowerType.Railgun)]
         [TestCase(TowerType.Sniper)]
+        [TestCase(TowerType.Autocannon)]
+        [TestCase(TowerType.Burst)]
         public void SlowShotsStillHitTheFastestEnemies(TowerType type)
         {
             int shots = 0, hits = 0;
@@ -183,7 +241,7 @@ namespace Technomancer.Tests
             var s = Setup(TowerType.Burst, out var t, out float d);
             var a = s.DebugSpawn(EnemyType.Standard, d);
             var b = s.DebugSpawn(EnemyType.Standard, d + 0.3f);  // inside the blast
-            var far = s.DebugSpawn(EnemyType.Standard, d + 4f); // outside AOE
+            var far = s.DebugSpawn(EnemyType.Standard, d - 4f); // outside AOE, and never the first target
             float farHealth = far.Health;
             TestUtil.Run(s, 1.2f);
             Assert.Less(a.Health, a.MaxHealth);

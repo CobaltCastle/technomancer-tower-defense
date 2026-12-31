@@ -31,7 +31,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Standard() => new EnemyDefinition
         {
             type = EnemyType.Standard, displayName = "Standard",
-            maxHealth = 30f, speed = 1.25f, armor = 0f, damageResistance = 0f, radius = 0.161f,
+            maxHealth = 30f, speed = 1.25f, armor = 0f, damageResistance = 0f, radius = 0.253f,
             creditReward = 3, scorePoints = 20, waveCost = 2, firstWave = 1,
             selectionWeight = 1.0f, lateWaveWeightGrowth = 0f, spawnSpacing = 0.65f, armorGrowth = 0f,
         };
@@ -39,7 +39,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Scout() => new EnemyDefinition
         {
             type = EnemyType.Scout, displayName = "Scout",
-            maxHealth = 13f, speed = 2.3f, armor = 0f, damageResistance = 0f, radius = 0.134f,
+            maxHealth = 13f, speed = 2.3f, armor = 0f, damageResistance = 0f, radius = 0.211f,
             creditReward = 2, scorePoints = 10, waveCost = 1, firstWave = 1,
             selectionWeight = 0.8f, lateWaveWeightGrowth = 0f, spawnSpacing = 0.38f, armorGrowth = 0f,
         };
@@ -47,7 +47,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Tank() => new EnemyDefinition
         {
             type = EnemyType.Tank, displayName = "Tank",
-            maxHealth = 150f, speed = 0.7f, armor = 1f, damageResistance = 0.1f, radius = 0.228f,
+            maxHealth = 150f, speed = 0.7f, armor = 1f, damageResistance = 0.1f, radius = 0.359f,
             creditReward = 9, scorePoints = 100, waveCost = 5, firstWave = 4,
             selectionWeight = 0.55f, lateWaveWeightGrowth = 0.25f, spawnSpacing = 1.1f, armorGrowth = 0.5f,
         };
@@ -55,7 +55,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Armored() => new EnemyDefinition
         {
             type = EnemyType.Armored, displayName = "Armored",
-            maxHealth = 55f, speed = 1.05f, armor = 4f, damageResistance = 0.2f, radius = 0.181f,
+            maxHealth = 55f, speed = 1.05f, armor = 4f, damageResistance = 0.2f, radius = 0.285f,
             creditReward = 8, scorePoints = 50, waveCost = 8, firstWave = 8,
             selectionWeight = 0.45f, lateWaveWeightGrowth = 0.35f, spawnSpacing = 0.85f, armorGrowth = 1f,
         };
@@ -79,7 +79,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 15f, range = 4f, cooldown = 1f, shotsPerBurst = 1,
-                projectileSpeed = 13f, projectileRadius = 0.08f, armorPierce = 2f,
+                projectileSpeed = 9.75f, projectileRadius = 0.08f, armorPierce = 2f,
                 executeMultiplier = 1f, turnSpeed = 300f, aimTolerance = 4f,
             };
             var l2 = Upgrade(l1, Level2, 60, "+25% damage", (ref TowerStats s) => s.damage = 18.75f);
@@ -104,7 +104,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 4f, range = 2.5f, cooldown = 1f / 4f, shotsPerBurst = 1,
-                projectileSpeed = 15f, projectileRadius = 0.05f,
+                projectileSpeed = 11.25f, projectileRadius = 0.05f,
                 executeMultiplier = 1f, turnSpeed = 720f, aimTolerance = 10f,
             };
             var l2 = Upgrade(l1, Level2, 45, "Double damage", (ref TowerStats s) => s.damage = 8f);
@@ -134,7 +134,8 @@ namespace Technomancer.Core
         {
             var l1 = new TowerStats
             {
-                range = 3f, shotInterval = BurstMissileInterval, projectileSpeed = 11f, projectileRadius = 0.08f,
+                range = 3f, shotInterval = BurstMissileInterval, projectileSpeed = 8.25f, projectileRadius = 0.07f,
+                launchAngle = 65f, launchTime = 0.13f, homingTurnSpeed = 540f,
                 executeMultiplier = 1f, turnSpeed = 540f, aimTolerance = 12f,
             };
             Volley(ref l1, 1, 75f, 6f, 1f);
@@ -195,7 +196,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 20f, range = 8f, cooldown = 3.5f, shotsPerBurst = 8, shotInterval = 0.5f,
-                projectileSpeed = 14f, projectileRadius = 0.06f, armorPierce = 2f,
+                projectileSpeed = 10.5f, projectileRadius = 0.06f, armorPierce = 2f,
                 executeMultiplier = 1f, turnSpeed = 360f, aimTolerance = 5f,
             };
             var l2 = Upgrade(l1, Level2, 75, "Double damage", (ref TowerStats s) => s.damage = 40f);

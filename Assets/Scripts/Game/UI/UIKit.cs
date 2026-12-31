@@ -442,8 +442,41 @@ namespace Technomancer.Game
             MeshObject.SetMesh(_r, ShapeMeshCache.Get(shape, color, size * 0.5f, Mathf.Max(1.5f, size * 0.07f), Mathf.Max(2f, size * 0.12f)));
         }
 
+        /// <summary>For large, finely detailed shapes, whose lines must not grow with their size.</summary>
+        public void SetShape(ShapeId shape, Color color, float sizeRef, float lineRef, float glowRef)
+        {
+            MeshObject.SetMesh(_r, ShapeMeshCache.Get(shape, color, UILayout.S(sizeRef) * 0.5f, Mathf.Max(1f, UILayout.S(lineRef)), Mathf.Max(2f, UILayout.S(glowRef)), 0.35f, 0.4f));
+        }
+
         public void SetPosition(Vector2 p) => T.localPosition = new Vector3(p.x, p.y, 0f);
         public void SetRotation(float deg) => T.localRotation = Quaternion.Euler(0f, 0f, deg);
+    }
+
+    /// <summary>A still scribble of an enemy.</summary>
+    public sealed class UIEnemyIcon : UIElement
+    {
+        private readonly MeshRenderer _r;
+        private readonly EnemyType _type;
+        private float _size;
+
+        public UIEnemyIcon(Transform parent, EnemyType type, float sizeRef, int sortOffset = 4) : base("EnemyIcon", parent)
+        {
+            _type = type;
+            _r = MeshObject.Create("Mesh", T, null, MaterialLibrary.Alpha, SortOrder.UiBase + sortOffset, Layers.UI);
+            SetSize(sizeRef);
+        }
+
+        public void SetSize(float sizeRef)
+        {
+            float size = UILayout.S(sizeRef);
+            if (size == _size) return;
+            _size = size;
+            var filter = _r.GetComponent<MeshFilter>();
+            if (filter.sharedMesh != null) UnityEngine.Object.Destroy(filter.sharedMesh);
+            filter.sharedMesh = EnemyMeshes.Build(_type, 0, size * 0.5f, size * 0.07f, size * 0.1f);
+        }
+
+        public void SetPosition(Vector2 p) => T.localPosition = new Vector3(p.x, p.y, 0f);
     }
 
     /// <summary>Two-shape tower icon (base + head) used in the build bar and info panels.</summary>
