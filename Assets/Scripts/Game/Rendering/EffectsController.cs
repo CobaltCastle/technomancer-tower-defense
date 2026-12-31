@@ -20,12 +20,12 @@ namespace Technomancer.Game
             _shards = CreateSystem("Shards", MaterialLibrary.ParticleShard, 1200, true);
             _glows = CreateSystem("Glows", MaterialLibrary.ParticleDot, 600, false);
             _rings = CreateSystem("Rings", MaterialLibrary.ParticleRing, 200, false, growing: true);
-            _sparks = CreateSystem("Sparks", MaterialLibrary.ParticleSpark, 3000, false);
+            _sparks = CreateSystem("Sparks", MaterialLibrary.ParticleSpark, 6000, false);
             var drag = _sparks.limitVelocityOverLifetime;
             drag.enabled = true;
             drag.limit = 0f;
             drag.dampen = 0.12f;
-            // Sparks stay bright and keep their size while they drift, then fade out quickly.
+            // Sparks stay bright and keep their size while they drift and rest, then fade out.
             var fade = new Gradient();
             fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                          new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.6f), new GradientAlphaKey(0f, 1f) });
@@ -112,7 +112,7 @@ namespace Technomancer.Game
                 float speed = Mathf.Sqrt(Mathf.Lerp(inner * inner, outer * outer, Random.value)) * SparkSpeed;
                 float brightness = Random.Range(0.35f, 1f);
                 Emit(_sparks, p, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * speed, size * Random.Range(0.8f, 1.2f),
-                    Random.Range(0.6f, 1.2f), new Color(color.r * brightness, color.g * brightness, color.b * brightness, 1f));
+                    Random.Range(1.5f, 3f), new Color(color.r * brightness, color.g * brightness, color.b * brightness, 1f));
             }
         }
 

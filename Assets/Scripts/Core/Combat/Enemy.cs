@@ -40,8 +40,6 @@ namespace Technomancer.Core
 
         public bool IsAlive { get; internal set; }
         public bool ReachedExit { get; internal set; }
-        /// <summary>Seconds since the enemy last took damage (for hit-flash feedback).</summary>
-        public float TimeSinceHit { get; internal set; } = 999f;
         public float Age { get; internal set; }
         public int WaveNumber { get; internal set; }
 
@@ -69,7 +67,6 @@ namespace Technomancer.Core
             BurnTickTimer = 0f;
             IsAlive = true;
             ReachedExit = false;
-            TimeSinceHit = 999f;
             Age = 0f;
             WaveNumber = wave;
         }
