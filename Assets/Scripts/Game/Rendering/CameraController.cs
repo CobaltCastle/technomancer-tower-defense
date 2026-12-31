@@ -19,8 +19,8 @@ namespace Technomancer.Game
         public static int ScreenWidth { get; private set; }
         public static int ScreenHeight { get; private set; }
 
-        public static float TopBarHeight => 168f * Scale;
-        public static float BottomBarHeight => 472f * Scale;
+        public static float TopBarHeight => 182f * Scale;
+        public static float BottomBarHeight => 434f * Scale;
 
         /// <summary>Screen area available to the battlefield (between the HUD bars).</summary>
         public static Rect FieldArea => new Rect(Safe.xMin, Safe.yMin + BottomBarHeight, Safe.width, Mathf.Max(10f, Safe.height - TopBarHeight - BottomBarHeight));
@@ -54,7 +54,10 @@ namespace Technomancer.Game
         public event Action LayoutChanged;
 
         private const float FieldPadding = 0.2f;
+        private const float PanSpeed = 12f; // share of the remaining distance per second
         private bool _menuFraming = true;
+        private Vector3 _home;
+        private float _lift, _liftTarget;
 
         public void Init()
         {
@@ -93,7 +96,25 @@ namespace Technomancer.Game
         private void LateUpdate()
         {
             if (UILayout.Refresh()) Apply();
+            if (_lift == _liftTarget) return;
+            _lift = Mathf.Lerp(_lift, _liftTarget, PanSpeed * Time.unscaledDeltaTime);
+            if (Mathf.Abs(_lift - _liftTarget) < 0.5f) _lift = _liftTarget;
+            ApplyLift();
         }
+
+        /// <summary>
+        /// Slides the battlefield up just far enough that a point stays above a panel whose top edge is at panelTop,
+        /// for panels taller than the bottom bar.
+        /// </summary>
+        public void KeepAbove(float panelTop, Vec2 world, float radius)
+        {
+            float lowestAtHome = WorldToScreen(world).y - _lift - radius * PixelsPerUnit;
+            _liftTarget = Mathf.Max(0f, panelTop - lowestAtHome);
+        }
+
+        public void ReleasePan() => _liftTarget = 0f;
+
+        private void ApplyLift() => WorldCamera.transform.position = _home - new Vector3(0f, _lift / PixelsPerUnit, 0f);
 
         public void Apply()
         {
@@ -106,7 +127,9 @@ namespace Technomancer.Game
             Vec2 c = Field.Center;
             float camX = c.x - (area.center.x - sw * 0.5f) / PixelsPerUnit;
             float camY = c.y - (area.center.y - sh * 0.5f) / PixelsPerUnit;
-            WorldCamera.transform.position = new Vector3(camX, camY, -10f);
+            _home = new Vector3(camX, camY, -10f);
+            _lift = _liftTarget = 0f;
+            ApplyLift();
 
             UICamera.orthographicSize = sh * 0.5f;
             UICamera.transform.position = new Vector3(sw * 0.5f, sh * 0.5f, -10f);
