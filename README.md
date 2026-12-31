@@ -114,10 +114,11 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 136 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # 140 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks
+dotnet run --project tools/SimLab -- sim 80 casual # the same with a bot that places towers carelessly
 dotnet run --project tools/SimLab -- svg out 1 2 3 # SVG previews of the maps for seeds 1, 2 and 3
 ```
 

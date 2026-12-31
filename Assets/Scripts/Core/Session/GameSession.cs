@@ -204,14 +204,10 @@ namespace Technomancer.Core
                 if (!e.IsAlive) continue;
                 e.Age += dt;
                 e.TimeSinceHit += dt;
-                if (e.SlowTimer > 0f)
-                {
-                    e.SlowTimer -= dt;
-                    if (e.SlowTimer <= 0f) { e.SlowTimer = 0f; e.SlowAmount = 0f; }
-                }
                 e.Distance += e.CurrentSpeed * dt;
                 e.Position = road.Sample(e.Distance, ref e.SegmentHint, out var dir);
                 e.Direction = dir;
+                e.UpdateSlows(dt);
                 if (e.Distance >= road.Length)
                 {
                     e.IsAlive = false;
@@ -264,7 +260,7 @@ namespace Technomancer.Core
         public float ApplyDamage(Enemy e, in DamageInfo info)
         {
             if (e == null || !e.IsAlive) return 0f;
-            if (info.slowAmount > 0f) e.ApplySlow(info.slowAmount, info.slowDuration);
+            if (info.slowAmount > 0f) e.ApplySlow(info.slowAmount, info.slowDuration, info.source);
             float dmg = DamageCalculator.Compute(info, e);
             if (dmg <= 0f) return 0f;
             float applied = Math.Min(dmg, e.Health);
@@ -339,6 +335,7 @@ namespace Technomancer.Core
         {
             if (tower == null || Phase == RunPhase.Over || !_towers.Remove(tower)) return 0;
             if (tower.BeamActive) StopBeam(tower);
+            for (int i = 0; i < _enemies.Count; i++) _enemies[i].RemoveSlowsFrom(tower);
             int refund = SellValue(tower);
             Economy.Earn(refund, CreditSource.TowerSale);
             Events.RaiseTowerSold(tower, refund);

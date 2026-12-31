@@ -192,6 +192,61 @@ namespace Technomancer.Tests
                 Assert.AreEqual(farHealth, far.Health, "enemy outside the blast and range is untouched");
         }
 
+        [Test]
+        public void ThumperSlowEndsWhenTheEnemyLeavesItsRange()
+        {
+            var cfg = DefaultGameConfig.Create();
+            cfg.economy.startingCredits = 100000;
+            var s = new GameSession(cfg, 21);
+            float mid = (s.Map.EntranceDistance + s.Map.ExitDistance) * 0.5f;
+            var t = TestUtil.BuildNear(s, TowerType.Thumper, mid, out _);
+            TestUtil.UpgradeTo(s, t, 3, Specialization.PathB);
+            var e = s.DebugSpawn(EnemyType.Standard, s.Map.EntranceDistance);
+            int slowedTicks = 0, exits = 0;
+            bool wasSlowed = false;
+            while (e.IsAlive)
+            {
+                s.Tick(TestUtil.Dt);
+                bool inRange = Targeting.InRange(t.Position, t.Stats.range, e);
+                if (!inRange) Assert.AreEqual(e.BaseSpeed, e.CurrentSpeed, 1e-4f, "full speed as soon as it is out of range");
+                if (wasSlowed && !inRange) exits++;
+                wasSlowed = e.IsSlowed;
+                if (wasSlowed) slowedTicks++;
+            }
+            Assert.Greater(slowedTicks, 0);
+            Assert.Greater(exits, 0, "the enemy left the range while slowed");
+        }
+
+        [Test]
+        public void SlowsFromSeveralThumpersDoNotStack()
+        {
+            var s = Setup(TowerType.Thumper, out var strong, out float d);
+            TestUtil.UpgradeTo(s, strong, 3, Specialization.PathA);
+            var weak = TestUtil.BuildNear(s, TowerType.Thumper, d, out _);
+            var twin = TestUtil.BuildNear(s, TowerType.Thumper, d, out _);
+            TestUtil.UpgradeTo(s, weak, 2);
+            TestUtil.UpgradeTo(s, twin, 2);
+            Enemy e = null;
+            for (float at = d - 4f; at <= d + 4f && e == null; at += 0.1f)
+            {
+                Vec2 p = s.Map.Road.Sample(at);
+                bool Reaches(Tower t) => Vec2.Distance(t.Position, p) < t.Stats.range;
+                if (Reaches(strong) && Reaches(weak) && Reaches(twin)) e = s.DebugSpawn(EnemyType.Standard, at);
+            }
+            Assert.IsNotNull(e, "needs a road point that all three towers reach");
+            TestUtil.Run(s, 1f);
+            for (int i = 0; i < 120; i++)
+            {
+                TestUtil.Run(s, TestUtil.Dt);
+                Assert.AreEqual(0.25f, e.SlowAmount, 1e-4f, "only the strongest slow counts");
+            }
+            s.SellTower(strong);
+            Assert.AreEqual(0.1f, e.SlowAmount, 1e-4f, "the weaker towers take over, and equal slows do not add up");
+            s.SellTower(weak);
+            s.SellTower(twin);
+            Assert.AreEqual(0f, e.SlowAmount, "a sold tower stops slowing");
+        }
+
         [TestCase(1, Specialization.None, 0f, 0.05f)]
         [TestCase(2, Specialization.None, 0f, 0.1f)]
         [TestCase(3, Specialization.PathA, 30f, 0.25f)]
