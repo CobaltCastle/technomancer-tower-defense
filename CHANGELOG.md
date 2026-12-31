@@ -20,6 +20,7 @@ First complete version.
 - Procedurally synthesized synthwave soundtrack and sound effects, with separate music and SFX volume and mute
 - App icon: a constellation tower on a rune-ringed summoning circle (vector source in docs/app-icon.svg),
   with separate background and foreground layers so it fills the launcher's icon shape on Android 8 and later
+- Installs as "Techno TD", so the name fits under the home screen icon
 - Neon vector rendering, particle effects, and portrait UI scaled to any aspect ratio and safe area
 - Large, heavy text on every screen, which wraps, turns pages or shrinks to fit instead of overlapping
 - Checksummed save file with backup recovery; scores and statistics can be reset
