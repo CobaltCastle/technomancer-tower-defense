@@ -6,15 +6,20 @@ namespace Technomancer.Game
     public sealed class MainMenuScreen : UIScreen
     {
         private UILabel _title, _subtitle, _footer, _version;
-        private UIIcon _emblem, _emblemInner;
+        private UIIcon[] _circle;
         private UIButton _play, _scores, _settings, _exit;
+
+        // The summoning circle, from the outside in. Neighbouring layers turn in opposite directions.
+        private static readonly ShapeId[] CircleLayers = { ShapeId.SummonRunes, ShapeId.SummonKana, ShapeId.SummonStar, ShapeId.SummonCore };
+        private static readonly float[] CircleSpeeds = { -3f, 5f, -7f, 11f };
 
         protected override void Build()
         {
             Modal = true;
             Color cyan = C(Palette.Wave);
-            _emblem = new UIIcon(R, ShapeId.Hexagram, C(Palette.Sniper).WithAlpha(0.8f), 520f, 1);
-            _emblemInner = new UIIcon(R, ShapeId.PortalEntrance, cyan.WithAlpha(0.7f), 300f, 2);
+            _circle = new UIIcon[CircleLayers.Length];
+            for (int i = 0; i < _circle.Length; i++)
+                _circle[i] = new UIIcon(R, CircleLayers[i], cyan, 100f, 1);
             _title = Label("TECHNOMANCER", 64f, UIColors.White, TextAnchor.MiddleCenter, true).WithOutline(Color.black, 0.11f);
             _subtitle = Label("T O W E R   D E F E N S E", 42f, cyan).WithOutline(Color.black, 0.18f);
             _play = Button("PLAY", cyan, () => G.StartNewRun(), 60f).WithIcon(ShapeId.IconPlay, 60f, cyan);
@@ -33,10 +38,12 @@ namespace Technomancer.Game
             Rect s = Safe;
             float cx = s.center.x;
             float titleY = s.yMax - s.height * 0.24f;
-            _emblem.SetShape(ShapeId.Hexagram, C(Palette.Sniper).WithAlpha(0.8f), 560f);
-            _emblem.SetPosition(new Vector2(cx, titleY - S(10)));
-            _emblemInner.SetShape(ShapeId.PortalEntrance, C(Palette.Wave).WithAlpha(0.7f), 320f);
-            _emblemInner.SetPosition(new Vector2(cx, titleY - S(10)));
+            for (int i = 0; i < _circle.Length; i++)
+            {
+                Color color = i % 2 == 0 ? C(Palette.Sniper) : C(Palette.Wave);
+                _circle[i].SetShape(CircleLayers[i], color.WithAlpha(i == 3 ? 0.5f : 0.85f), 900f, 3.2f, 11f);
+                _circle[i].SetPosition(new Vector2(cx, titleY - S(10)));
+            }
             Cap(_title, 72f); _title.SetPosition(cx, titleY + S(34)); _title.FitWidth(s.width * 0.95f);
             Cap(_subtitle, 42f); _subtitle.SetPosition(cx, titleY - S(62)); _subtitle.FitWidth(s.width * 0.9f);
 
@@ -58,10 +65,9 @@ namespace Technomancer.Game
         public override void Tick(float dt)
         {
             float t = Time.unscaledTime;
-            _emblem.SetRotation(t * 6f);
-            _emblemInner.SetRotation(-t * 14f);
+            for (int i = 0; i < _circle.Length; i++) _circle[i].SetRotation(t * CircleSpeeds[i]);
             float pulse = 1f + 0.015f * Mathf.Sin(t * 1.5f);
-            _emblemInner.T.localScale = new Vector3(pulse, pulse, 1f);
+            _circle[_circle.Length - 1].T.localScale = new Vector3(pulse, pulse, 1f);
         }
 
         public override bool OnBack()
