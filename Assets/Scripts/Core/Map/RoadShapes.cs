@@ -11,17 +11,17 @@ namespace Technomancer.Core
     {
         public static readonly string[] Names =
         {
-            "Loops", "Twist", "Hourglass", "Arch", "Switchback", "Triangles", "Diamonds", "Rune", "Lattice", "Heart",
+            "Loops", "Twist", "Hourglass", "Arch", "Switchback", "Diamonds", "Rune", "Lattice", "Heart",
         };
         /// <summary>How often each shape is used, on the same scale as the pattern weights.</summary>
-        public static readonly int[] Weights = { 7, 6, 6, 4, 5, 3, 6, 3, 3, 3 };
+        public static readonly int[] Weights = { 7, 6, 6, 4, 5, 6, 3, 3, 3 };
 
         private const float CurveStep = 15f;
         /// <summary>How far short of its own first leg a road ends when it draws a closed figure.</summary>
-        private const float ClosingGap = 1.3f;
-        /// <summary>Half the space between two corners that face each other along one straight side.</summary>
-        private const float SideGap = 0.65f;
-        private const int MinLoops = 3, MaxLoops = 7;
+        private const float ClosingGap = 2.1f;
+        /// <summary>A tower fits inside the tightest loop.</summary>
+        private const float MinLoopRadius = 0.95f;
+        private const int MinLoops = 3, MaxLoops = 5;
         private const int MinTwists = 2, MaxTwists = 5;
 
         /// <summary>Draws a shape, or returns null when no fitting one was found.</summary>
@@ -49,10 +49,9 @@ namespace Technomancer.Core
                 case 2: return rng.Chance(0.5f) ? HourglassCrossed(rng, c) : HourglassWoven(rng, c);
                 case 3: return Arch(rng, c);
                 case 4: return Switchback(rng, c);
-                case 5: return Triangles(rng, c);
-                case 6: return rng.Chance(0.5f) ? DiamondsStacked(rng, c) : DiamondsSideBySide(rng, c);
-                case 7: return Rune(rng, c);
-                case 8: return Lattice(rng, c);
+                case 5: return rng.Chance(0.5f) ? DiamondsStacked(rng, c) : DiamondsSideBySide(rng, c);
+                case 6: return Rune(rng, c);
+                case 7: return Lattice(rng, c);
                 default: return Heart(rng, c);
             }
         }
@@ -96,12 +95,11 @@ namespace Technomancer.Core
             float x = rng.Range(0f, 0.9f), top = c.h - rng.Range(0.6f, 1.6f), bottom = rng.Range(0f, 0.8f);
             float middle = 0.5f * (top + bottom);
             return Shape(true).Start(x, c.h + c.outside).To(x, top).To(c.w - x, bottom).To(x, bottom).To(c.w - x, top)
-                .To(0.5f * c.w, top).To(0.5f * c.w, middle + rng.Range(2.2f, 3f));
+                .To(0.5f * c.w, top).To(0.5f * c.w, middle + rng.Range(3.5f, 4f));
         }
 
-        // Two closed figures that overlap cannot be drawn in one go. In Triangles the road crosses itself on one side of
-        // the overlap and swaps figures on the other. In the other shapes the figures meet in a small diamond of their
-        // own, so that one line can draw everything and every crossing is real.
+        // Two closed figures that overlap cannot be drawn in one go. In these shapes the figures meet in a small
+        // diamond of their own, so that one line can draw everything and every crossing is real.
 
         /// <summary>Two triangles with a small diamond between their tips.</summary>
         private static PatternResult HourglassWoven(Rng rng, PatternCanvas c)
@@ -110,18 +108,7 @@ namespace Technomancer.Core
             float slope = height / (2f * (half + small)), mid = 0.5f * c.h, y = mid - 0.5f * height;
             float lead = cx - half + c.outside;
             return Shape(true).Start(-c.outside, y - slope * lead).To(cx + small, mid).To(cx - half, y + height)
-                .To(cx + half, y + height).To(cx - small, mid).To(cx + half, y).EndShortOf(cx - half, y, ClosingGap * 1.2f);
-        }
-
-        /// <summary>Two triangles, one a little below the other.</summary>
-        private static PatternResult Triangles(Rng rng, PatternCanvas c)
-        {
-            float cx = 0.5f * c.w, half = rng.Range(4f, 4.4f), height = rng.Range(7.2f, 8.6f), drop = rng.Range(4.2f, 5.2f);
-            float y = rng.Range(0f, c.h - height - drop), slope = height / half, across = (height - drop) / slope;
-            float left = cx - across, level = y + drop;
-            return Shape(true).Start(c.w + c.outside, y).To(cx - half, y).To(left + SideGap, level).To(cx + half, level)
-                .To(cx, level + height).To(cx - half, level).To(left - SideGap, level).To(cx, y + height)
-                .EndShortOf(cx + half, y, ClosingGap * 1.2f);
+                .To(cx + half, y + height).To(cx - small, mid).To(cx + half, y).EndShortOf(cx - half, y, ClosingGap * 1.35f);
         }
 
         /// <summary>A large, a small and another large diamond in a column, tip to tip.</summary>
@@ -267,7 +254,7 @@ namespace Technomancer.Core
         }
 
         /// <summary>
-        /// A wandering road with three to seven loop-de-loops. The number of loops is drawn first and kept for many
+        /// A wandering road with three to five loop-de-loops. The number of loops is drawn first and kept for many
         /// tries, or roads with many loops, which rarely fit, would hardly ever appear.
         /// </summary>
         private static PatternResult Loops(Rng rng, PatternCanvas c, MapSettings s)
@@ -285,7 +272,7 @@ namespace Technomancer.Core
         {
             // Fewer loops leave room for bigger ones and for longer ways between them.
             float room = (MaxLoops - loops) / (float)(MaxLoops - MinLoops);
-            float maxRadius = MathUtil.Lerp(1.05f, 1.9f, room), maxStretch = MathUtil.Lerp(1.2f, 3f, room);
+            float maxRadius = MathUtil.Lerp(1.2f, 1.9f, room), maxStretch = MathUtil.Lerp(1.2f, 3f, room);
             var p = Shape(true);
             float heading;
             if (rng.Chance(0.6f))
@@ -370,7 +357,7 @@ namespace Technomancer.Core
         {
             const int parts = 4;
             float side = rng.Chance(0.5f) ? 1f : -1f, turn = rng.Range(225f, 310f);
-            float radius = rng.Range(0.8f, maxRadius), end = MathUtil.Clamp(radius * rng.Range(0.65f, 1.5f), 0.8f, maxRadius);
+            float radius = rng.Range(MinLoopRadius, maxRadius), end = MathUtil.Clamp(radius * rng.Range(0.65f, 1.5f), MinLoopRadius, maxRadius);
             // From here a circle of the larger radius would touch both straights, so they reach their crossing.
             float tail = Math.Max(radius, end) / (float)Math.Tan(0.5f * (turn - 180f) * MathUtil.Deg2Rad);
             p.Forward(heading, tail + rng.Range(0.5f, 1.1f));

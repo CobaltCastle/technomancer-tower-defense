@@ -7,23 +7,27 @@ namespace Technomancer.Core
     {
         public float fieldWidth = 10f;
         public float fieldHeight = 15f;
-        public float roadWidth = 0.536f;
+        /// <summary>As wide as a tower.</summary>
+        public float roadWidth = 0.843f;
         /// <summary>Extra no-build boundary around the road edge. At 0, towers may touch the road but not overlap it.</summary>
         public float placementMargin = 0f;
-        public float towerRadius = 0.562f;
+        public float towerRadius = 0.4215f;
         /// <summary>Distance between the field border and the outermost road centre line.</summary>
         public float edgeMargin = 0.6f;
         public float minRoadLength = 22f;
         public float maxRoadLength = 85f;
         /// <summary>Allowed number of corners. They share one angle (15 to 90 degrees). Hand-designed shapes are exempt.</summary>
-        public int minTurns = 8;
-        public int maxTurns = 16;
+        public int minTurns = 6;
+        public int maxTurns = 12;
         /// <summary>Shortest straight leg between two corners. At least minSectionSeparation, so U-turns stay open.</summary>
-        public float minLegLength = 1.1f;
+        public float minLegLength = 1.95f;
         /// <summary>Shortest leg on maps with 15 or 30 degree turns, whose bends stay wide with shorter legs.</summary>
-        public float minShallowLegLength = 0.6f;
-        /// <summary>Minimum centre-line distance between road sections that do not cross.</summary>
-        public float minSectionSeparation = 1f;
+        public float minShallowLegLength = 0.8f;
+        /// <summary>
+        /// Minimum centre-line distance between road sections that do not cross. At least roadWidth + 2 * towerRadius,
+        /// so a tower fits between parallel sections.
+        /// </summary>
+        public float minSectionSeparation = 1.95f;
         /// <summary>How often a road may cross itself, and the smallest angle at which it may do so.</summary>
         public int maxCrossings = 3;
         public float minCrossingAngle = 45f;
@@ -35,16 +39,16 @@ namespace Technomancer.Core
         public float minBuildableFraction = 0.20f;
         /// <summary>Minimum number of tower-sized build spots within strike range of the road.</summary>
         public int minUsefulBuildSpots = 28;
-        public float portalRadius = 0.5f;
+        public float portalRadius = 0.79f;
         public int maxGenerationAttempts = 800;
         /// <summary>
         /// Good maps have at least this much road, and a tower spot with at least this much road within
         /// bestSpotRange. Valid maps that fall short are plain: only this fraction of them is kept.
         /// </summary>
         public float goodRoadLength = 30f;
-        public float goodSpotCoverage = 12f;
+        public float goodSpotCoverage = 11.5f;
         public float bestSpotRange = 2.7f;
-        public float plainMapChance = 0.1f;
+        public float plainMapChance = 0.05f;
     }
 
     [Serializable]

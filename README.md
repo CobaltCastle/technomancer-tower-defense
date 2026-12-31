@@ -12,8 +12,8 @@ procedurally generated roads, six towers with branching upgrades, and endless wa
 
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 32 on a road of slanted parallel runs, with every tower specialized" width="240"></a><br>Late battle</td>
-    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 17 on a road that crosses itself in a net of diamonds, with a laser beam hitting a column of enemies" width="240"></a><br>Laser firing</td>
+    <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 18 on a tall arch, with towers of every type between its legs" width="240"></a><br>Late battle</td>
+    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 24 on a road with four loop-de-loops, with laser beams hitting a column of enemies" width="240"></a><br>Laser firing</td>
     <td align="center"><a href="docs/screenshots/build.png"><img src="docs/screenshots/build.png" alt="The build bar with all six towers before wave 1" width="240"></a><br>Build bar</td>
   </tr>
   <tr>
@@ -49,7 +49,7 @@ Technomancer Tower Defense is free and open source, and it will stay that way:
 ## How to play
 
 Enemies enter through the summoning portal and follow the road to the exit core. On most maps the road
-turns 8 to 16 times, always by the same angle. Others are special shapes, such as loop-de-loops, hearts and hourglasses. Where a
+turns 6 to 12 times, always by the same angle. Others are special shapes, such as loop-de-loops, hearts and hourglasses. Where a
 road crosses itself, enemies always go straight on. Each one that escapes costs a life. You start with 20 lives, and the run ends when they run out. Waves are endless. Survive as long as you can
 and chase a place on your local top 10.
 
@@ -170,7 +170,9 @@ Every gameplay number is data, not code:
 - In Unity, edit the assets in `Assets/Resources/Config` (one per tower and enemy, plus `Waves` and `Balance`).
   Use **Technomancer → Validate Config Assets** to check them. Invalid or missing assets fall back to the
   built-in defaults with a console error, so a bad edit can never break the game.
-- `minTurns` and `maxTurns` in the `Balance` asset's map settings set how many turns a road has (8 to 16).
+- `minTurns` and `maxTurns` in the `Balance` asset's map settings set how many turns a road has (6 to 12).
+- `roadWidth`, `towerRadius` and `minSectionSeparation` in the same settings belong together. Keep the separation above
+  the road width plus two tower radiuses, so a tower fits between parallel roads.
 - The built-in defaults live in `Assets/Scripts/Core/Config/DefaultGameConfig.cs` and `Settings.cs`.
   Regenerate the assets from them with **Technomancer → Generate Default Config Assets**. Do this after pulling
   a change to the defaults, because existing assets keep their old values.
