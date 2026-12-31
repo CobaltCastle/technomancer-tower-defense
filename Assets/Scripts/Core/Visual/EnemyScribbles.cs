@@ -47,32 +47,20 @@ namespace Technomancer.Core
         public static ShapeDef Frame(EnemyType type, int frame)
         {
             float time = (frame % FrameCount) / (float)FrameCount;
-            var rng = Rng.Derive(71, (int)type);
-            var line = new ShapeStroke { closed = true, width = 0.38f };
+            // The Standard's ball looks best with the seed it had when it was the Tank's.
+            var rng = Rng.Derive(71, type == EnemyType.Standard ? (int)EnemyType.Tank : (int)type);
+            // Standards are small, so a thinner line keeps the ball from filling up.
+            var line = new ShapeStroke { closed = true, width = type == EnemyType.Standard ? 0.3f : 0.38f };
             switch (type)
             {
                 case EnemyType.Scout: Spikes(line.points, rng, time); break;
-                case EnemyType.Tank: YarnBall(line.points, rng, time); break;
+                case EnemyType.Tank: Thorns(line.points, rng, time); break;
                 case EnemyType.Armored: Curls(line.points, rng, time); break;
-                default: Tangle(line.points, rng, time); break;
+                default: YarnBall(line.points, rng, time); break;
             }
             var def = new ShapeDef();
             def.strokes.Add(line);
             return def;
-        }
-
-        /// <summary>Loose loops of every size around a wandering centre.</summary>
-        private static void Tangle(List<Vec2> points, Rng rng, float time)
-        {
-            const int count = 300, turns = 13;
-            Noise radius = new Noise(rng, 5, 19), bend = new Noise(rng, 2, 9), x = new Noise(rng, 2, 7), y = new Noise(rng, 2, 7);
-            for (int i = 0; i < count; i++)
-            {
-                float u = i / (float)count;
-                float angle = Tau * turns * u + 1.3f * bend.At(u, time);
-                float r = 0.5f + 0.36f * radius.At(u, time);
-                points.Add(new Vec2(r * Cos(angle) + 0.32f * x.At(u, time), r * Sin(angle) + 0.32f * y.At(u, time)));
-            }
         }
 
         /// <summary>Needles of uneven length that shoot in and out of a knot, longest towards the back.</summary>
@@ -93,7 +81,7 @@ namespace Technomancer.Core
             }
         }
 
-        /// <summary>A heavy ball of wound thread, lumpy and with a few loops coming loose.</summary>
+        /// <summary>A ball of wound thread, lumpy and with a few loops coming loose.</summary>
         private static void YarnBall(List<Vec2> points, Rng rng, float time)
         {
             const int count = 440, turns = 18;
@@ -107,6 +95,37 @@ namespace Technomancer.Core
                 var p = new Vec2(r * Cos(angle), r * Sin(angle) * (0.75f * squash.At(u, time)));
                 float c = Cos(axis), s = Sin(axis);
                 points.Add(new Vec2(p.x * c - p.y * s + 0.16f * x.At(u, time), p.x * s + p.y * c + 0.16f * y.At(u, time)));
+            }
+        }
+
+        /// <summary>
+        /// A heavy, jagged scrawl: bowed strokes dashed back and forth across the body, with a sharp corner at each end.
+        /// The corners are wide where a Scout's needles are thin.
+        /// </summary>
+        private static void Thorns(List<Vec2> points, Rng rng, float time)
+        {
+            const int corners = 46, steps = 7;
+            Noise reach = new Noise(rng, 5, 19), sway = new Noise(rng, 3, 13), bow = new Noise(rng, 4, 17);
+            var corner = new Vec2[corners];
+            float angle = 0f;
+            for (int i = 0; i < corners; i++)
+            {
+                float u = i / (float)corners;
+                // Each stroke crosses to somewhere on the far side.
+                angle += rng.Range(0.3f, 0.7f) * Tau;
+                float r = rng.Range(0.62f, 1f) * (1f + 0.22f * reach.At(u, time));
+                float a = angle + 0.35f * sway.At(u, time);
+                corner[i] = new Vec2(r * Cos(a), r * Sin(a));
+            }
+            for (int i = 0; i < corners; i++)
+            {
+                Vec2 from = corner[i], to = corner[(i + 1) % corners];
+                Vec2 side = (to - from).Perp * (0.2f * bow.At(i / (float)corners, time));
+                for (int k = 0; k < steps; k++)
+                {
+                    float t = k / (float)steps;
+                    points.Add(Vec2.Lerp(from, to, t) + side * (4f * t * (1f - t)));
+                }
             }
         }
 
