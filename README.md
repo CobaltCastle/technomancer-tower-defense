@@ -84,6 +84,63 @@ and chase a place on your local top 10.
 | <img src="docs/screenshots/enemy-tank.png" alt="Tank" width="72"> | Tank (crimson) | Slow, huge health | 4 |
 | <img src="docs/screenshots/enemy-armored.png" alt="Armored" width="72"> | Armored (orange) | Resists small hits | 8 |
 
+## Stats
+
+Distances are in world units. The battlefield is 10 units wide and 15 tall, and a tower is about 0.84 wide.
+
+### Towers
+
+| Tower | Level | Cost (total) | Damage | Attack rate | Range | DPS | Armor pierce | Special |
+|---|---|---|---|---|---|---|---|---|
+| **Railgun** | 1 | 70 | 15 | 1 per second | 4 | 15 | 2 | – |
+| | 2 | 60 (130) | 18.75 | 1 per second | 4 | 18.8 | 2 | – |
+| | 3: Armor Piercing Rounds | 110 (240) | 18.75 | 1 per second | 4 | 18.8 | All | Hits 3 enemies for 100%, 70% and 50% damage |
+| | 3: Plasma Rounds | 120 (250) | 18.75 | 1 per second | 4 | 48.8 | 2 | Each hit burns for 3 per second over 10 s, and burns stack |
+| **Autocannon** | 1 | 45 | 4 | 4 per second | 2.5 | 16 | – | – |
+| | 2 | 45 (90) | 8 | 4 per second | 2.5 | 32 | – | – |
+| | 3: Accelerator | 85 (175) | 8 | 5 per second | 2.5 | 40 | – | – |
+| | 3: Overcharger | 90 (180) | 10 | 4 per second | 2.5 | 40 | – | – |
+| **Burst** | 1 | 55 | 75 + 6 splash | 1 volley every 4 s | 3 | 20.3 | – | Blast radius 0.5 |
+| | 2 | 50 (105) | 2 × 75 + 2 × 6 splash | 1 volley every 4 s | 3 | 40.5 | – | Blast radius 0.5 |
+| | 3: Clusterbomb | 95 (200) | 3 × 18.67 splash | 1 volley every 4 s | 3 | 14 | – | Blast radius 1.75 |
+| | 3: Tactical Strike | 100 (205) | 3 × 66.67 | 1 volley every 4 s | 3 | 50 | – | – |
+| **Thumper** | 1 | 60 | – | 1.5 per second | 1.5 | – | – | Slows by 5% |
+| | 2 | 55 (115) | – | 1.5 per second | 2.5 | – | – | Slows by 10% |
+| | 3: Earthquake | 100 (215) | 30 to all in range | 1.5 per second | 3 | 45 | – | Slows by 25% |
+| | 3: Tesla Tower | 100 (215) | – | 1.5 per second | 2 | – | – | Slows by 50% |
+| **Laser** | 1 | 85 | 20 per second | 3.5 s beam, 5 s recharge | 5 | 8.2 | 1 | Hits everything in the beam |
+| | 2 | 70 (155) | 40 per second | 3.5 s beam, 5 s recharge | 5 | 16.5 | 1 | Hits everything in the beam |
+| | 3: Refraction | 125 (280) | 40 per second | 3.5 s beam, 5 s recharge | 5 | 16.5 | 1 | Hits everything in the beam, bounces twice |
+| | 3: Amplifier | 130 (285) | 120 per second | 3.5 s beam, 15 s recharge | 5 | 22.7 | 1 | Hits everything in the beam |
+| **Sniper** | 1 | 95 | 8 × 20 | 8 shots, 0.5 s apart, 3.5 s reload | 8 | 22.9 | 2 | – |
+| | 2 | 75 (170) | 8 × 40 | 8 shots, 0.5 s apart, 3.5 s reload | 8 | 45.7 | 2 | – |
+| | 3: Extended Mag | 140 (310) | 12 × 40 | 12 shots, 0.5 s apart, 3.5 s reload | 8 | 53.3 | 2 | – |
+| | 3: Sharpshooter | 135 (305) | 8 × 70 | 8 shots, 0.75 s apart, 3.5 s reload | 8 | 64 | 2 | – |
+
+- **Cost** is the price of that level, with the total spent on the tower so far in brackets.
+- **DPS** is the average against one unarmored enemy that stays in range, including reloads. Attacks that hit several
+  enemies deal that much to each of them, except for the Railgun's weaker 2nd and 3rd hits and the Burst's splash.
+  The figure for Plasma Rounds is with burns fully stacked.
+- **Armor pierce** is how much of the target's armor the attack ignores.
+- Slows from several Thumpers don't add up. Only the strongest one counts.
+
+### Enemies
+
+| Enemy | Base health | Health at wave 10 | Health at wave 20 | Health at wave 30 | Speed | Armor | Resistance | Credits | Score |
+|---|---|---|---|---|---|---|---|---|---|
+| **Standard** | 45 | 195 | 618 | 1,311 | 1.25 | 0 | 0% | 3 | 20 |
+| **Scout** | 19.5 | 84 | 268 | 568 | 2.3 | 0 | 0% | 2 | 10 |
+| **Tank** | 225 | 974 | 3,089 | 6,554 | 0.7 | 1 (+0.5 every 10 waves) | 10% | 9 | 100 |
+| **Armored** | 82.5 | 357 | 1,133 | 2,403 | 1.05 | 4 (+1 every 10 waves) | 20% | 8 | 50 |
+
+- **Health** grows every wave. At wave *n* it is the base health × (1 + 0.1 × (*n* − 1) + 0.03 × (*n* − 1)²).
+- **Speed** is in units per second. It rises by 0.6% of the base speed per wave, up to 35%.
+- **Resistance** removes a percentage of each hit, then **armor** subtracts a flat amount (per second for the Laser).
+  A hit always deals at least 12% of its damage after resistance. Burns ignore armor.
+- **Credits** are the base reward. It shrinks each wave, to about 65% at wave 10, but is never less than 1.
+
+These are the built-in defaults from `Assets/Scripts/Core/Config/DefaultGameConfig.cs` and `Settings.cs`.
+
 ## Building the game
 
 Requirements: **Unity 2022.3 LTS** with the **Android Build Support** module (OpenJDK, SDK and NDK).
