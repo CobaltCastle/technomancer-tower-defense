@@ -81,6 +81,18 @@ namespace Technomancer.Tests
         }
 
         [Test]
+        public void FireStandsAllAroundTheEnemy()
+        {
+            for (int f = 0; f < StatusEffects.FireFrames; f++)
+            {
+                var fire = StatusEffects.Fire(f);
+                Assert.Greater(fire.Count(t => t.depth > 0f), 4, "in front");
+                Assert.Greater(fire.Count(t => t.depth < 0f), 4, "behind");
+                Assert.IsTrue(fire.Zip(fire.Skip(1), (a, b) => a.depth <= b.depth).All(sorted => sorted), "drawn from back to front");
+            }
+        }
+
+        [Test]
         public void RailgunFlashesFasterAsItChargesAndPeaksWhenReady()
         {
             Assert.AreEqual(0f, StatusEffects.ChargeFlash(0f), 1e-4f);

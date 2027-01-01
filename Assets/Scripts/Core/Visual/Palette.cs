@@ -54,7 +54,7 @@ namespace Technomancer.Core
 
         // Enemies
         public static readonly Rgba Standard = Rgba.Hex(0xFFE53B);     // yellow
-        public static readonly Rgba Scout = Rgba.Hex(0xFF2BD6);        // magenta
+        public static readonly Rgba Scout = Rgba.Hex(0xFF6AD5);        // pink
         public static readonly Rgba Tank = Rgba.Hex(0xFF1F4B);         // crimson
         public static readonly Rgba Armored = Rgba.Hex(0xFF8A1F);      // orange
 

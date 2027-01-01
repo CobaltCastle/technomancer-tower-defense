@@ -180,8 +180,8 @@ namespace Technomancer.Game
                 color.a = alpha * flame.strength * (1f - 0.6f * t);
                 Color edge = color.WithAlpha(0f);
                 _v.Add(p + side); _c.Add(edge);
-                _v.Add(p + side * 0.55f); _c.Add(color);
-                _v.Add(p - side * 0.55f); _c.Add(color);
+                _v.Add(p + side * 0.25f); _c.Add(color);
+                _v.Add(p - side * 0.25f); _c.Add(color);
                 _v.Add(p - side); _c.Add(edge);
             }
             for (int i = 0; i < n - 1; i++)

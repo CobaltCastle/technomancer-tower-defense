@@ -10,7 +10,7 @@ namespace Technomancer.Game
     /// </summary>
     public sealed class EnemyController : MonoBehaviour
     {
-        private MeshRenderer _body, _barBack, _barFill, _shock, _fire;
+        private MeshRenderer _body, _barBack, _barFill, _shock, _fireBack, _fireFront;
         // One bolt per Tesla Tower that is zapping this enemy, created when first needed.
         private readonly List<MeshRenderer> _bolts = new List<MeshRenderer>();
         private Mesh[] _frames;
@@ -33,7 +33,9 @@ namespace Technomancer.Game
             c._body = MeshObject.Create("Body", go.transform, null, MaterialLibrary.Alpha, SortOrder.Enemy);
             c._barBack = MeshObject.Create("BarBack", go.transform, QuadMeshes.Get(new Color(1f, 1f, 1f, 0.18f)), MaterialLibrary.Alpha, SortOrder.EnemyBar);
             c._barFill = MeshObject.Create("BarFill", go.transform, null, MaterialLibrary.Additive, SortOrder.EnemyBar + 1);
-            c._fire = MeshObject.Create("Fire", go.transform, null, MaterialLibrary.Alpha, SortOrder.EnemyFire);
+            // The enemy stands inside its fire, between the flames behind it and those in front.
+            c._fireBack = MeshObject.Create("FireBack", go.transform, null, MaterialLibrary.Additive, SortOrder.Enemy - 1);
+            c._fireFront = MeshObject.Create("FireFront", go.transform, null, MaterialLibrary.Alpha, SortOrder.EnemyFire);
             c._shock = MeshObject.Create("Shock", go.transform, null, MaterialLibrary.Additive, SortOrder.EnemyShock);
             c._mpb = new MaterialPropertyBlock();
             return c;
@@ -57,7 +59,7 @@ namespace Technomancer.Game
             _barBack.transform.localScale = new Vector3(BarWidth, BarHeight, 1f);
             _barFill.transform.localPosition = new Vector3(-BarWidth * 0.5f, barY, 0f);
             _shock.transform.localScale = new Vector3(r, r, 1f);
-            _fire.transform.localScale = new Vector3(r, r, 1f);
+            _fireBack.transform.localScale = _fireFront.transform.localScale = new Vector3(r, r, 1f);
             gameObject.SetActive(true);
             Sync(Time.time);
         }
@@ -92,8 +94,11 @@ namespace Technomancer.Game
             SyncLightning(time);
 
             bool burning = e.IsBurning;
-            if (_fire.enabled != burning) _fire.enabled = burning;
-            if (burning) MeshObject.SetMesh(_fire, EffectMeshes.Fire(time / StatusEffects.FireLoopSeconds + _loopOffset));
+            if (_fireBack.enabled != burning) _fireBack.enabled = _fireFront.enabled = burning;
+            if (!burning) return;
+            float fire = time / StatusEffects.FireLoopSeconds + _loopOffset;
+            MeshObject.SetMesh(_fireBack, EffectMeshes.Fire(fire, false));
+            MeshObject.SetMesh(_fireFront, EffectMeshes.Fire(fire, true));
         }
 
         private void SyncLightning(float time)
@@ -140,7 +145,7 @@ namespace Technomancer.Game
         /// <summary>Bolts are drawn at this length and then stretched to reach the enemy, so that their lines keep an even width.</summary>
         public const float BoltLength = 1.3f;
         private static readonly Mesh[] Bolts = new Mesh[StatusEffects.LightningVariants], Shocks = new Mesh[StatusEffects.LightningVariants];
-        private static readonly Mesh[] Fires = new Mesh[StatusEffects.FireFrames];
+        private static readonly Mesh[] FiresBehind = new Mesh[StatusEffects.FireFrames], FiresInFront = new Mesh[StatusEffects.FireFrames];
         private static readonly NeonMeshBuilder Builder = new NeonMeshBuilder();
 
         public static Mesh Bolt(int step)
@@ -163,19 +168,29 @@ namespace Technomancer.Game
             return Finish("Lightning");
         }
 
-        /// <summary>For an enemy of radius 1. One loop is 1 long.</summary>
-        public static Mesh Fire(float loop)
+        /// <summary>The flames behind or in front of an enemy of radius 1. One loop is 1 long.</summary>
+        public static Mesh Fire(float loop, bool inFront)
         {
-            int i = (int)((loop - (int)loop) * Fires.Length) % Fires.Length;
-            if (Fires[i] != null) return Fires[i];
+            var frames = inFront ? FiresInFront : FiresBehind;
+            int i = (int)((loop - (int)loop) * frames.Length) % frames.Length;
+            if (frames[i] != null) return frames[i];
             Color orange = Palette.Burn.ToColor();
-            Color hot = new Color(1f, 0.78f, 0.25f), ember = new Color(1f, 0.25f, 0.03f);
+            Color hot = new Color(1f, 0.74f, 0.16f), ember = new Color(1f, 0.3f, 0f);
             Builder.Clear();
-            // Normal blending, back to front: added up, so many flames would turn yellow and then white.
-            var flames = StatusEffects.Fire(i);
-            foreach (var flame in flames) Builder.AddFlame(flame, 1f, 1.5f, orange, ember, 0.62f);
-            foreach (var flame in flames) Builder.AddFlame(flame, 1f, 0.6f, hot, orange, 0.6f);
-            return Fires[i] = Finish("Fire");
+            // The fire lights up the ground and the air behind the enemy.
+            if (!inFront) Builder.AddBlur(new Vector2(0f, 0.15f), new Vector2(0f, 1f), 2f, 1.3f, 1.6f, orange.WithAlpha(0.4f), ember);
+            foreach (var flame in StatusEffects.Fire(i))
+            {
+                if (flame.depth > 0f != inFront) continue;
+                // Each flame is three see-through shells, one inside the other, so that it is densest in the middle like a round body.
+                // Flames further back are dimmer and redder.
+                float near = 0.5f + 0.5f * flame.depth;
+                Color outer = Color.Lerp(ember, orange, near), inner = Color.Lerp(orange, hot, near);
+                Builder.AddFlame(flame, 1f, 1.7f, outer, ember, 0.22f);
+                Builder.AddFlame(flame, 1f, 1.05f, orange, ember, 0.3f);
+                Builder.AddFlame(flame, 1f, 0.5f, inner, orange, 0.35f + 0.4f * near);
+            }
+            return frames[i] = Finish("Fire");
         }
 
         private static Mesh Finish(string name)

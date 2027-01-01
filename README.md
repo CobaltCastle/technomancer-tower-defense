@@ -82,7 +82,7 @@ and chase a place on your local top 10.
 | | Enemy | Traits | First wave |
 |---|---|---|---|
 | <img src="docs/screenshots/enemy-standard.png" alt="Standard" width="72"> | Standard (yellow) | Balanced speed and health | 1 |
-| <img src="docs/screenshots/enemy-scout.png" alt="Scout" width="72"> | Scout (magenta) | Fast, low health | 1 |
+| <img src="docs/screenshots/enemy-scout.png" alt="Scout" width="72"> | Scout (pink) | Fast, low health | 1 |
 | <img src="docs/screenshots/enemy-tank.png" alt="Tank" width="72"> | Tank (crimson) | Slow, huge health | 4 |
 | <img src="docs/screenshots/enemy-armored.png" alt="Armored" width="72"> | Armored (orange) | Resists small hits | 8 |
 

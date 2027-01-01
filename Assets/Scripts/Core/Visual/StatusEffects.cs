@@ -11,6 +11,8 @@ namespace Technomancer.Core
         public readonly float[] halfWidth = new float[FlameSteps];
         /// <summary>0 when the flame flares up or dies, 1 at its height.</summary>
         public float strength;
+        /// <summary>Where the flame stands: 1 is closest to the viewer, 0 beside the enemy, -1 right behind it.</summary>
+        public float depth;
 
         public const int FlameSteps = 9;
     }
@@ -94,9 +96,12 @@ namespace Technomancer.Core
 
         public const int FireFrames = 30;
         public const float FireLoopSeconds = 1f;
-        private const int Tongues = 11;
+        private const int Tongues = 16;
 
-        /// <summary>A fire that engulfs an enemy, at one frame of a seamless loop. Flames flare up around it, lick upwards and die.</summary>
+        /// <summary>
+        /// A fire that engulfs an enemy, at one frame of a seamless loop, sorted from back to front. The flames stand in a ring
+        /// around the enemy, seen slightly from above, and circle it while they flare up, lick upwards and die.
+        /// </summary>
         public static FlameTongue[] Fire(int frame)
         {
             float time = (frame % FireFrames) / (float)FireFrames;
@@ -104,26 +109,29 @@ namespace Technomancer.Core
             var tongues = new FlameTongue[Tongues];
             for (int i = 0; i < Tongues; i++)
             {
-                float across = (i + 0.5f) / Tongues * 2f - 1f; // -1 at the left edge of the enemy, 1 at the right
-                float life = time * (i % 3 == 0 ? 2f : 1f) + i * 0.382f + rng.Range(0f, 0.1f);
+                float life = time + i * 0.382f + rng.Range(0f, 0.1f);
                 life -= (float)Math.Floor(life);
-                float swayPhase = rng.Range(0f, Tau), size = rng.Range(0.85f, 1.15f);
-                var flame = new FlameTongue { strength = (float)Math.Sin(Math.PI * life) };
-                float middle = 1f - across * across;
-                float height = size * (1.05f + 1.1f * middle) * (0.35f + 0.65f * flame.strength);
-                float width = size * (0.24f + 0.12f * middle) * (0.5f + 0.5f * flame.strength);
-                var root = new Vec2(across * 1.05f, -1f * (float)Math.Sqrt(middle) + 0.1f + 0.5f * life);
+                float swayPhase = rng.Range(0f, Tau), size = rng.Range(0.8f, 1.2f);
+                // The middle of a flame's walk decides whether it is in front, so that none of them passes through the enemy.
+                float angle = Tau * (i + 0.5f) / Tongues, walk = angle + 0.5f * (life - 0.5f);
+                var flame = new FlameTongue { strength = (float)Math.Sin(Math.PI * life), depth = -(float)Math.Sin(angle) };
+                float near = 1f + 0.18f * flame.depth; // closer flames look bigger
+                float height = near * size * 1.6f * (0.35f + 0.65f * flame.strength);
+                float width = near * size * 0.3f * (0.5f + 0.5f * flame.strength);
+                float across = (float)Math.Cos(walk);
+                var root = new Vec2(across * 0.88f, 0.5f * (float)Math.Sin(walk) - 0.35f + 0.3f * life);
                 for (int k = 0; k < FlameTongue.FlameSteps; k++)
                 {
                     float t = k / (float)(FlameTongue.FlameSteps - 1);
-                    float sway = 0.2f * t * (float)Math.Sin(Tau * (2f * time - 0.9f * t) + swayPhase);
-                    // Flames lean towards the middle as they rise.
-                    flame.spine[k] = root + new Vec2(sway - 0.35f * across * t, height * t);
+                    float sway = 0.18f * t * (float)Math.Sin(Tau * (2f * time - 0.9f * t) + swayPhase);
+                    // Flames lean towards the middle as they rise, like the sides of a cone.
+                    flame.spine[k] = root + new Vec2(sway - 0.5f * across * t * t, height * t);
                     // Round at the base, widest a quarter of the way up, pointed at the tip.
                     flame.halfWidth[k] = width * (t < 0.25f ? (float)Math.Sqrt(1f - (1f - 4f * t) * (1f - 4f * t)) : (float)Math.Pow((1f - t) / 0.75f, 1.2));
                 }
                 tongues[i] = flame;
             }
+            Array.Sort(tongues, (a, b) => a.depth.CompareTo(b.depth));
             return tongues;
         }
     }
