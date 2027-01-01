@@ -6,7 +6,7 @@ First complete version.
 
 - Hybrid procedural maps: six road patterns with 6 to 12 turns and one turn angle per map (30 to 90 degrees), plus nine
   hand-designed shapes such as loop-de-loops, hearts and hourglasses, randomized and validated, with the seed saved per score
-- Roads as wide as the towers, always with room for a tower between parallel stretches
+- Roads three quarters as wide as the towers, always with room for a tower between parallel stretches
 - Four enemy types and six towers, each with three levels and a choice of two exclusive specializations at level 3
 - Enemies drawn as chaotic scribbles that never stop squirming, and sparks that linger where one is destroyed
 - Specializations with their own mechanics: burns that stack, a beam that reflects, shots that ignore armor, and slows

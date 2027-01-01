@@ -10,10 +10,10 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
 | Group | Maps |
 |---|---|
 | [30 degree turns](#30-degree-turns) | 4 |
-| [60 degree turns](#60-degree-turns) | 9 |
-| [75 degree turns](#75-degree-turns) | 26 |
-| [90 degree turns](#90-degree-turns) | 35 |
-| [Shapes](#shapes) | 73 |
+| [60 degree turns](#60-degree-turns) | 10 |
+| [75 degree turns](#75-degree-turns) | 27 |
+| [90 degree turns](#90-degree-turns) | 34 |
+| [Shapes](#shapes) | 72 |
 
 ## 30 degree turns
 
@@ -38,10 +38,11 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
   <tr>
     <td align="center"><a href="docs/screenshots/maps/map-060.jpg"><img src="docs/screenshots/maps/map-060.jpg" alt="Map 60: Loop, 7 turns, 1 crossing" width="200"></a><br><b>60</b> · Loop<br>7 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-068.jpg"><img src="docs/screenshots/maps/map-068.jpg" alt="Map 68: Weave, 9 turns, 1 crossing" width="200"></a><br><b>68</b> · Weave<br>9 turns, 1 crossing</td>
+    <td align="center"><a href="docs/screenshots/maps/map-078.jpg"><img src="docs/screenshots/maps/map-078.jpg" alt="Map 78: Loop, 9 turns, 1 crossing" width="200"></a><br><b>78</b> · Loop<br>9 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-082.jpg"><img src="docs/screenshots/maps/map-082.jpg" alt="Map 82: Loop, 6 turns, 1 crossing" width="200"></a><br><b>82</b> · Loop<br>6 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-092.jpg"><img src="docs/screenshots/maps/map-092.jpg" alt="Map 92: Loop, 7 turns, 1 crossing" width="200"></a><br><b>92</b> · Loop<br>7 turns, 1 crossing</td>
   </tr>
   <tr>
+    <td align="center"><a href="docs/screenshots/maps/map-092.jpg"><img src="docs/screenshots/maps/map-092.jpg" alt="Map 92: Loop, 7 turns, 1 crossing" width="200"></a><br><b>92</b> · Loop<br>7 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-098.jpg"><img src="docs/screenshots/maps/map-098.jpg" alt="Map 98: Loop, 8 turns, 1 crossing" width="200"></a><br><b>98</b> · Loop<br>8 turns, 1 crossing</td>
   </tr>
 </table>
@@ -57,7 +58,7 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
   </tr>
   <tr>
     <td align="center"><a href="docs/screenshots/maps/map-027.jpg"><img src="docs/screenshots/maps/map-027.jpg" alt="Map 27: Weave, 7 turns, 1 crossing" width="200"></a><br><b>27</b> · Weave<br>7 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-037.jpg"><img src="docs/screenshots/maps/map-037.jpg" alt="Map 37: Meander, 7 turns" width="200"></a><br><b>37</b> · Meander<br>7 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-037.jpg"><img src="docs/screenshots/maps/map-037.jpg" alt="Map 37: Meander, 6 turns" width="200"></a><br><b>37</b> · Meander<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-039.jpg"><img src="docs/screenshots/maps/map-039.jpg" alt="Map 39: Meander, 7 turns" width="200"></a><br><b>39</b> · Meander<br>7 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-040.jpg"><img src="docs/screenshots/maps/map-040.jpg" alt="Map 40: Meander, 9 turns" width="200"></a><br><b>40</b> · Meander<br>9 turns</td>
   </tr>
@@ -65,27 +66,28 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
     <td align="center"><a href="docs/screenshots/maps/map-041.jpg"><img src="docs/screenshots/maps/map-041.jpg" alt="Map 41: Weave, 7 turns, 1 crossing" width="200"></a><br><b>41</b> · Weave<br>7 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-042.jpg"><img src="docs/screenshots/maps/map-042.jpg" alt="Map 42: Weave, 8 turns, 1 crossing" width="200"></a><br><b>42</b> · Weave<br>8 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-043.jpg"><img src="docs/screenshots/maps/map-043.jpg" alt="Map 43: Weave, 7 turns, 1 crossing" width="200"></a><br><b>43</b> · Weave<br>7 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-053.jpg"><img src="docs/screenshots/maps/map-053.jpg" alt="Map 53: Meander, 8 turns" width="200"></a><br><b>53</b> · Meander<br>8 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-049.jpg"><img src="docs/screenshots/maps/map-049.jpg" alt="Map 49: Weave, 8 turns, 1 crossing" width="200"></a><br><b>49</b> · Weave<br>8 turns, 1 crossing</td>
   </tr>
   <tr>
+    <td align="center"><a href="docs/screenshots/maps/map-053.jpg"><img src="docs/screenshots/maps/map-053.jpg" alt="Map 53: Meander, 8 turns" width="200"></a><br><b>53</b> · Meander<br>8 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-054.jpg"><img src="docs/screenshots/maps/map-054.jpg" alt="Map 54: Serpentine, 6 turns" width="200"></a><br><b>54</b> · Serpentine<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-057.jpg"><img src="docs/screenshots/maps/map-057.jpg" alt="Map 57: Weave, 7 turns, 1 crossing" width="200"></a><br><b>57</b> · Weave<br>7 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-063.jpg"><img src="docs/screenshots/maps/map-063.jpg" alt="Map 63: Meander, 6 turns" width="200"></a><br><b>63</b> · Meander<br>6 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-065.jpg"><img src="docs/screenshots/maps/map-065.jpg" alt="Map 65: Serpentine, 6 turns" width="200"></a><br><b>65</b> · Serpentine<br>6 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-063.jpg"><img src="docs/screenshots/maps/map-063.jpg" alt="Map 63: Meander, 8 turns" width="200"></a><br><b>63</b> · Meander<br>8 turns</td>
   </tr>
   <tr>
+    <td align="center"><a href="docs/screenshots/maps/map-065.jpg"><img src="docs/screenshots/maps/map-065.jpg" alt="Map 65: Serpentine, 6 turns" width="200"></a><br><b>65</b> · Serpentine<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-069.jpg"><img src="docs/screenshots/maps/map-069.jpg" alt="Map 69: Meander, 6 turns" width="200"></a><br><b>69</b> · Meander<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-070.jpg"><img src="docs/screenshots/maps/map-070.jpg" alt="Map 70: Meander, 7 turns" width="200"></a><br><b>70</b> · Meander<br>7 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-071.jpg"><img src="docs/screenshots/maps/map-071.jpg" alt="Map 71: Loop, 6 turns, 1 crossing" width="200"></a><br><b>71</b> · Loop<br>6 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-083.jpg"><img src="docs/screenshots/maps/map-083.jpg" alt="Map 83: Serpentine, 6 turns" width="200"></a><br><b>83</b> · Serpentine<br>6 turns</td>
   </tr>
   <tr>
+    <td align="center"><a href="docs/screenshots/maps/map-083.jpg"><img src="docs/screenshots/maps/map-083.jpg" alt="Map 83: Serpentine, 6 turns" width="200"></a><br><b>83</b> · Serpentine<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-084.jpg"><img src="docs/screenshots/maps/map-084.jpg" alt="Map 84: Meander, 8 turns" width="200"></a><br><b>84</b> · Meander<br>8 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-085.jpg"><img src="docs/screenshots/maps/map-085.jpg" alt="Map 85: Meander, 6 turns" width="200"></a><br><b>85</b> · Meander<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-087.jpg"><img src="docs/screenshots/maps/map-087.jpg" alt="Map 87: Weave, 7 turns, 1 crossing" width="200"></a><br><b>87</b> · Weave<br>7 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-089.jpg"><img src="docs/screenshots/maps/map-089.jpg" alt="Map 89: Serpentine, 6 turns" width="200"></a><br><b>89</b> · Serpentine<br>6 turns</td>
   </tr>
   <tr>
+    <td align="center"><a href="docs/screenshots/maps/map-089.jpg"><img src="docs/screenshots/maps/map-089.jpg" alt="Map 89: Serpentine, 6 turns" width="200"></a><br><b>89</b> · Serpentine<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-090.jpg"><img src="docs/screenshots/maps/map-090.jpg" alt="Map 90: Serpentine, 6 turns" width="200"></a><br><b>90</b> · Serpentine<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-100.jpg"><img src="docs/screenshots/maps/map-100.jpg" alt="Map 100: Meander, 7 turns" width="200"></a><br><b>100</b> · Meander<br>7 turns</td>
   </tr>
@@ -95,16 +97,16 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
 
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-001.jpg"><img src="docs/screenshots/maps/map-001.jpg" alt="Map 1: Spiral, 7 turns" width="200"></a><br><b>1</b> · Spiral<br>7 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-003.jpg"><img src="docs/screenshots/maps/map-003.jpg" alt="Map 3: Spiral, 7 turns" width="200"></a><br><b>3</b> · Spiral<br>7 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-001.jpg"><img src="docs/screenshots/maps/map-001.jpg" alt="Map 1: Spiral, 8 turns" width="200"></a><br><b>1</b> · Spiral<br>8 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-003.jpg"><img src="docs/screenshots/maps/map-003.jpg" alt="Map 3: Spiral, 8 turns" width="200"></a><br><b>3</b> · Spiral<br>8 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-009.jpg"><img src="docs/screenshots/maps/map-009.jpg" alt="Map 9: Spiral, 7 turns" width="200"></a><br><b>9</b> · Spiral<br>7 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-010.jpg"><img src="docs/screenshots/maps/map-010.jpg" alt="Map 10: Weave, 10 turns, 1 crossing" width="200"></a><br><b>10</b> · Weave<br>10 turns, 1 crossing</td>
+    <td align="center"><a href="docs/screenshots/maps/map-010.jpg"><img src="docs/screenshots/maps/map-010.jpg" alt="Map 10: Weave, 8 turns, 1 crossing" width="200"></a><br><b>10</b> · Weave<br>8 turns, 1 crossing</td>
   </tr>
   <tr>
     <td align="center"><a href="docs/screenshots/maps/map-012.jpg"><img src="docs/screenshots/maps/map-012.jpg" alt="Map 12: Spiral, 6 turns" width="200"></a><br><b>12</b> · Spiral<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-014.jpg"><img src="docs/screenshots/maps/map-014.jpg" alt="Map 14: Weave, 8 turns, 1 crossing" width="200"></a><br><b>14</b> · Weave<br>8 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-016.jpg"><img src="docs/screenshots/maps/map-016.jpg" alt="Map 16: Weave, 8 turns, 1 crossing" width="200"></a><br><b>16</b> · Weave<br>8 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-018.jpg"><img src="docs/screenshots/maps/map-018.jpg" alt="Map 18: Staircase, 8 turns" width="200"></a><br><b>18</b> · Staircase<br>8 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-016.jpg"><img src="docs/screenshots/maps/map-016.jpg" alt="Map 16: Weave, 10 turns, 1 crossing" width="200"></a><br><b>16</b> · Weave<br>10 turns, 1 crossing</td>
+    <td align="center"><a href="docs/screenshots/maps/map-018.jpg"><img src="docs/screenshots/maps/map-018.jpg" alt="Map 18: Staircase, 10 turns" width="200"></a><br><b>18</b> · Staircase<br>10 turns</td>
   </tr>
   <tr>
     <td align="center"><a href="docs/screenshots/maps/map-021.jpg"><img src="docs/screenshots/maps/map-021.jpg" alt="Map 21: Spiral, 8 turns" width="200"></a><br><b>21</b> · Spiral<br>8 turns</td>
@@ -120,32 +122,31 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
   </tr>
   <tr>
     <td align="center"><a href="docs/screenshots/maps/map-045.jpg"><img src="docs/screenshots/maps/map-045.jpg" alt="Map 45: Spiral, 7 turns" width="200"></a><br><b>45</b> · Spiral<br>7 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-049.jpg"><img src="docs/screenshots/maps/map-049.jpg" alt="Map 49: Weave, 9 turns, 1 crossing" width="200"></a><br><b>49</b> · Weave<br>9 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-052.jpg"><img src="docs/screenshots/maps/map-052.jpg" alt="Map 52: Spiral, 6 turns" width="200"></a><br><b>52</b> · Spiral<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-055.jpg"><img src="docs/screenshots/maps/map-055.jpg" alt="Map 55: Loop, 9 turns, 1 crossing" width="200"></a><br><b>55</b> · Loop<br>9 turns, 1 crossing</td>
+    <td align="center"><a href="docs/screenshots/maps/map-059.jpg"><img src="docs/screenshots/maps/map-059.jpg" alt="Map 59: Spiral, 6 turns" width="200"></a><br><b>59</b> · Spiral<br>6 turns</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-059.jpg"><img src="docs/screenshots/maps/map-059.jpg" alt="Map 59: Spiral, 6 turns" width="200"></a><br><b>59</b> · Spiral<br>6 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-066.jpg"><img src="docs/screenshots/maps/map-066.jpg" alt="Map 66: Weave, 9 turns, 1 crossing" width="200"></a><br><b>66</b> · Weave<br>9 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-072.jpg"><img src="docs/screenshots/maps/map-072.jpg" alt="Map 72: Spiral, 8 turns" width="200"></a><br><b>72</b> · Spiral<br>8 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-073.jpg"><img src="docs/screenshots/maps/map-073.jpg" alt="Map 73: Staircase, 10 turns" width="200"></a><br><b>73</b> · Staircase<br>10 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-074.jpg"><img src="docs/screenshots/maps/map-074.jpg" alt="Map 74: Weave, 10 turns, 1 crossing" width="200"></a><br><b>74</b> · Weave<br>10 turns, 1 crossing</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-074.jpg"><img src="docs/screenshots/maps/map-074.jpg" alt="Map 74: Weave, 8 turns, 1 crossing" width="200"></a><br><b>74</b> · Weave<br>8 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-075.jpg"><img src="docs/screenshots/maps/map-075.jpg" alt="Map 75: Weave, 7 turns, 1 crossing" width="200"></a><br><b>75</b> · Weave<br>7 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-076.jpg"><img src="docs/screenshots/maps/map-076.jpg" alt="Map 76: Staircase, 12 turns" width="200"></a><br><b>76</b> · Staircase<br>12 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-079.jpg"><img src="docs/screenshots/maps/map-079.jpg" alt="Map 79: Spiral, 6 turns" width="200"></a><br><b>79</b> · Spiral<br>6 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-081.jpg"><img src="docs/screenshots/maps/map-081.jpg" alt="Map 81: Weave, 8 turns, 1 crossing" width="200"></a><br><b>81</b> · Weave<br>8 turns, 1 crossing</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-081.jpg"><img src="docs/screenshots/maps/map-081.jpg" alt="Map 81: Weave, 8 turns, 1 crossing" width="200"></a><br><b>81</b> · Weave<br>8 turns, 1 crossing</td>
     <td align="center"><a href="docs/screenshots/maps/map-086.jpg"><img src="docs/screenshots/maps/map-086.jpg" alt="Map 86: Staircase, 8 turns" width="200"></a><br><b>86</b> · Staircase<br>8 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-088.jpg"><img src="docs/screenshots/maps/map-088.jpg" alt="Map 88: Weave, 7 turns, 1 crossing" width="200"></a><br><b>88</b> · Weave<br>7 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-093.jpg"><img src="docs/screenshots/maps/map-093.jpg" alt="Map 93: Weave, 10 turns, 1 crossing" width="200"></a><br><b>93</b> · Weave<br>10 turns, 1 crossing</td>
+    <td align="center"><a href="docs/screenshots/maps/map-093.jpg"><img src="docs/screenshots/maps/map-093.jpg" alt="Map 93: Weave, 7 turns, 1 crossing" width="200"></a><br><b>93</b> · Weave<br>7 turns, 1 crossing</td>
+    <td align="center"><a href="docs/screenshots/maps/map-095.jpg"><img src="docs/screenshots/maps/map-095.jpg" alt="Map 95: Weave, 10 turns, 1 crossing" width="200"></a><br><b>95</b> · Weave<br>10 turns, 1 crossing</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-095.jpg"><img src="docs/screenshots/maps/map-095.jpg" alt="Map 95: Weave, 10 turns, 1 crossing" width="200"></a><br><b>95</b> · Weave<br>10 turns, 1 crossing</td>
-    <td align="center"><a href="docs/screenshots/maps/map-097.jpg"><img src="docs/screenshots/maps/map-097.jpg" alt="Map 97: Spiral, 6 turns" width="200"></a><br><b>97</b> · Spiral<br>6 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-099.jpg"><img src="docs/screenshots/maps/map-099.jpg" alt="Map 99: Staircase, 10 turns" width="200"></a><br><b>99</b> · Staircase<br>10 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-097.jpg"><img src="docs/screenshots/maps/map-097.jpg" alt="Map 97: Spiral, 8 turns" width="200"></a><br><b>97</b> · Spiral<br>8 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-099.jpg"><img src="docs/screenshots/maps/map-099.jpg" alt="Map 99: Loop, 7 turns, 1 crossing" width="200"></a><br><b>99</b> · Loop<br>7 turns, 1 crossing</td>
   </tr>
 </table>
 
@@ -227,7 +228,7 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
   <tr>
     <td align="center"><a href="docs/screenshots/maps/map-031.jpg"><img src="docs/screenshots/maps/map-031.jpg" alt="Map 31: Loops, 3 loops" width="200"></a><br><b>31</b> · Loops<br>3 loops</td>
     <td align="center"><a href="docs/screenshots/maps/map-051.jpg"><img src="docs/screenshots/maps/map-051.jpg" alt="Map 51: Loops, 5 loops" width="200"></a><br><b>51</b> · Loops<br>5 loops</td>
-    <td align="center"><a href="docs/screenshots/maps/map-067.jpg"><img src="docs/screenshots/maps/map-067.jpg" alt="Map 67: Loops, 4 loops" width="200"></a><br><b>67</b> · Loops<br>4 loops</td>
+    <td align="center"><a href="docs/screenshots/maps/map-067.jpg"><img src="docs/screenshots/maps/map-067.jpg" alt="Map 67: Loops, 3 loops" width="200"></a><br><b>67</b> · Loops<br>3 loops</td>
     <td align="center"><a href="docs/screenshots/maps/map-077.jpg"><img src="docs/screenshots/maps/map-077.jpg" alt="Map 77: Loops, 3 loops" width="200"></a><br><b>77</b> · Loops<br>3 loops</td>
   </tr>
   <tr>
@@ -243,24 +244,21 @@ As in the [README](README.md#screenshots), the pictures come from the game's own
     <td align="center"><a href="docs/screenshots/maps/map-271.jpg"><img src="docs/screenshots/maps/map-271.jpg" alt="Map 271: Rune, 5 turns, 3 crossings" width="200"></a><br><b>271</b> · Rune<br>5 turns, 3 crossings</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-005.jpg"><img src="docs/screenshots/maps/map-005.jpg" alt="Map 5: Switchback, 7 turns" width="200"></a><br><b>5</b> · Switchback<br>7 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-005.jpg"><img src="docs/screenshots/maps/map-005.jpg" alt="Map 5: Switchback, 9 turns" width="200"></a><br><b>5</b> · Switchback<br>9 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-028.jpg"><img src="docs/screenshots/maps/map-028.jpg" alt="Map 28: Switchback, 7 turns" width="200"></a><br><b>28</b> · Switchback<br>7 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-078.jpg"><img src="docs/screenshots/maps/map-078.jpg" alt="Map 78: Switchback, 7 turns" width="200"></a><br><b>78</b> · Switchback<br>7 turns</td>
-    <td align="center"><a href="docs/screenshots/maps/map-132.jpg"><img src="docs/screenshots/maps/map-132.jpg" alt="Map 132: Switchback, 7 turns" width="200"></a><br><b>132</b> · Switchback<br>7 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-132.jpg"><img src="docs/screenshots/maps/map-132.jpg" alt="Map 132: Switchback, 9 turns" width="200"></a><br><b>132</b> · Switchback<br>9 turns</td>
+    <td align="center"><a href="docs/screenshots/maps/map-152.jpg"><img src="docs/screenshots/maps/map-152.jpg" alt="Map 152: Switchback, 7 turns" width="200"></a><br><b>152</b> · Switchback<br>7 turns</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-152.jpg"><img src="docs/screenshots/maps/map-152.jpg" alt="Map 152: Switchback, 7 turns" width="200"></a><br><b>152</b> · Switchback<br>7 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-159.jpg"><img src="docs/screenshots/maps/map-159.jpg" alt="Map 159: Switchback, 7 turns" width="200"></a><br><b>159</b> · Switchback<br>7 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-227.jpg"><img src="docs/screenshots/maps/map-227.jpg" alt="Map 227: Switchback, 7 turns" width="200"></a><br><b>227</b> · Switchback<br>7 turns</td>
     <td align="center"><a href="docs/screenshots/maps/map-096.jpg"><img src="docs/screenshots/maps/map-096.jpg" alt="Map 96: Twist, 2 twists" width="200"></a><br><b>96</b> · Twist<br>2 twists</td>
+    <td align="center"><a href="docs/screenshots/maps/map-128.jpg"><img src="docs/screenshots/maps/map-128.jpg" alt="Map 128: Twist, 4 twists" width="200"></a><br><b>128</b> · Twist<br>4 twists</td>
   </tr>
   <tr>
-    <td align="center"><a href="docs/screenshots/maps/map-128.jpg"><img src="docs/screenshots/maps/map-128.jpg" alt="Map 128: Twist, 4 twists" width="200"></a><br><b>128</b> · Twist<br>4 twists</td>
     <td align="center"><a href="docs/screenshots/maps/map-134.jpg"><img src="docs/screenshots/maps/map-134.jpg" alt="Map 134: Twist, 5 twists" width="200"></a><br><b>134</b> · Twist<br>5 twists</td>
     <td align="center"><a href="docs/screenshots/maps/map-138.jpg"><img src="docs/screenshots/maps/map-138.jpg" alt="Map 138: Twist, 2 twists" width="200"></a><br><b>138</b> · Twist<br>2 twists</td>
     <td align="center"><a href="docs/screenshots/maps/map-141.jpg"><img src="docs/screenshots/maps/map-141.jpg" alt="Map 141: Twist, 2 twists" width="200"></a><br><b>141</b> · Twist<br>2 twists</td>
-  </tr>
-  <tr>
     <td align="center"><a href="docs/screenshots/maps/map-191.jpg"><img src="docs/screenshots/maps/map-191.jpg" alt="Map 191: Twist, 3 twists" width="200"></a><br><b>191</b> · Twist<br>3 twists</td>
   </tr>
 </table>

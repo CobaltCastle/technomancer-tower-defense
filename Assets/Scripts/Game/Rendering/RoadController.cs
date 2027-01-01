@@ -68,16 +68,16 @@ namespace Technomancer.Game
 
             // Portals
             _entrance = MeshObject.Create("Entrance", transform,
-                ShapeMeshCache.Get(ShapeId.PortalEntrance, Palette.White.ToColor().WithAlpha(0.8f), settings.portalRadius, 0.055f, 0.157f),
+                ShapeMeshCache.Get(ShapeId.PortalEntrance, Palette.White.ToColor().WithAlpha(0.8f), settings.portalRadius, 0.041f, 0.118f),
                 MaterialLibrary.Additive, SortOrder.Portal);
             _entrance.transform.position = map.Entrance.ToV3();
             _exit = MeshObject.Create("Exit", transform,
-                ShapeMeshCache.Get(ShapeId.PortalExit, Palette.Lives.ToColor(), settings.portalRadius, 0.063f, 0.19f),
+                ShapeMeshCache.Get(ShapeId.PortalExit, Palette.Lives.ToColor(), settings.portalRadius, 0.047f, 0.143f),
                 MaterialLibrary.Additive, SortOrder.Portal);
             _exit.transform.position = map.Exit.ToV3();
 
             // Flow chevrons
-            Mesh chevron = ShapeMeshCache.Get(ShapeId.Chevron, Palette.Road.ToColor().WithAlpha(0.5f), 0.211f, 0.035f, 0.07f, 0.4f, 0.4f);
+            Mesh chevron = ShapeMeshCache.Get(ShapeId.Chevron, Palette.Road.ToColor().WithAlpha(0.5f), 0.158f, 0.026f, 0.053f, 0.4f, 0.4f);
             int count = Mathf.CeilToInt(map.OnFieldLength / ChevronSpacing) + 1;
             for (int i = 0; i < count; i++)
                 _chevrons.Add(MeshObject.Create("Chevron", transform, chevron, MaterialLibrary.Additive, SortOrder.RoadFlow).transform);
