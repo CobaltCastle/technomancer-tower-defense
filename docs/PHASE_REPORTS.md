@@ -191,7 +191,7 @@ bounded and changes over time, and rendering music allocates nothing per call.
 ## Phase 10: Testing, performance and release
 
 **Summary.** Release setup is in place. `ProjectSetup` configures the project on first open: product name
-"Technomancer Tower Defense", package `io.github.rakiir.technomancertd`, version 1.0.0 (code 1), portrait only,
+"Techno TD" (short enough to fit under the launcher icon), package `io.github.rakiir.technomancertd`, version 1.0.0 (code 1), portrait only,
 IL2CPP ARMv7+ARM64, minimum API level 23, icon, dark launch screen, no internet permission, and analytics and
 crash reporting off. `BuildScript` handles menu and command-line APK and AAB builds with optional release signing.
 The save file is validated against corruption, and scores and statistics can be reset. The project includes

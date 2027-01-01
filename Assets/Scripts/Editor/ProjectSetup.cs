@@ -14,7 +14,8 @@ namespace Technomancer.EditorTools
     [InitializeOnLoad]
     public static class ProjectSetup
     {
-        public const string ProductName = "Technomancer Tower Defense";
+        /// <summary>The name under the launcher icon. Kept short so Android does not cut it off; the game itself shows the full title.</summary>
+        public const string ProductName = "Techno TD";
         public const string CompanyName = "Technomancer";
         public const string PackageId = "io.github.rakiir.technomancertd";
         public const string Version = "1.0.0";
