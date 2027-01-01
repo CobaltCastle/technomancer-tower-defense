@@ -29,7 +29,7 @@ namespace Technomancer.Game
 
             var b = new NeonMeshBuilder();
             Color violet = Palette.Sniper.ToColor().WithAlpha(0.22f);
-            Color cyan = Palette.Railgun.ToColor().WithAlpha(0.16f);
+            Color cyan = Palette.Wave.ToColor().WithAlpha(0.16f);
             Color blue = Palette.Laser.ToColor().WithAlpha(0.18f);
             _rings = new MeshRenderer[4];
             _ringSpeeds = new[] { 2.5f, -4f, 6f, -1.5f };

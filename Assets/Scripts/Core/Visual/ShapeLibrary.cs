@@ -33,12 +33,24 @@ namespace Technomancer.Core
         public float radius;
     }
 
-    /// <summary>Vector artwork described as strokes, glowing discs and stars.</summary>
+    /// <summary>A soft smear of light without an edge, like something too fast to see. White-hot in the middle.</summary>
+    public struct ShapeBlur
+    {
+        public Vec2 center;
+        /// <summary>How far the light reaches ahead (+X), behind and to each side of the centre.</summary>
+        public float front, back, side;
+        public float alpha;
+        /// <summary>Blend toward white in the middle (0..1).</summary>
+        public float whiteness;
+    }
+
+    /// <summary>Vector artwork described as strokes, glowing discs, stars and blurs.</summary>
     public sealed class ShapeDef
     {
         public readonly List<ShapeStroke> strokes = new List<ShapeStroke>();
         public readonly List<ShapeDisc> discs = new List<ShapeDisc>();
         public readonly List<ShapeStar> stars = new List<ShapeStar>();
+        public readonly List<ShapeBlur> blurs = new List<ShapeBlur>();
 
         public ShapeDef Polygon(int sides, float radius, float rotationDeg = 0f, float width = 1f, float whiteness = 0f, Vec2 offset = default(Vec2))
         {
@@ -82,6 +94,12 @@ namespace Technomancer.Core
             return this;
         }
 
+        public ShapeDef Blur(float front, float back, float side, float alpha, float whiteness, Vec2 center = default(Vec2))
+        {
+            blurs.Add(new ShapeBlur { center = center, front = front, back = back, side = side, alpha = alpha, whiteness = whiteness });
+            return this;
+        }
+
         /// <summary>Fills the last stroke. The outline must be visible in full from the average of its points.</summary>
         public ShapeDef Filled(float alpha)
         {
@@ -115,6 +133,8 @@ namespace Technomancer.Core
         EmblemPathA, EmblemPathB,
         // Projectiles
         ProjRailgun, ProjAutocannon, ProjBurst, ProjSniper,
+        /// <summary>Light that builds up between a Railgun's rails.</summary>
+        RailgunCharge,
         // World
         PortalEntrance, PortalExit, Chevron, Ring, RingThin, Disc, Hexagram, Square,
         // Icons
@@ -219,8 +239,14 @@ namespace Technomancer.Core
                     break;
 
                 // ---------------------------------------------------------- Projectiles (length ~1)
-                case ShapeId.ProjRailgun: // arrowhead with a notched back
-                    d.Path(true, 0.8f, 0.4f, V(0.6f, 0f), V(-0.45f, 0.42f), V(-0.2f, 0f), V(-0.45f, -0.42f)).Filled(0.75f);
+                case ShapeId.ProjRailgun: // a blurred flash: a wide glow with a long smear behind it, hottest at the front
+                    d.Blur(0.8f, 2f, 0.62f, 0.55f, 0f);
+                    d.Blur(0.55f, 1.6f, 0.3f, 0.8f, 0.45f);
+                    d.Blur(0.42f, 0.8f, 0.2f, 1f, 0.95f);
+                    break;
+                case ShapeId.RailgunCharge:
+                    d.Blur(0.95f, 0.9f, 0.62f, 0.75f, 0.35f, V(0.3f, 0f));
+                    d.Blur(0.4f, 0.4f, 0.3f, 0.9f, 0.9f, V(0.35f, 0f));
                     break;
                 case ShapeId.ProjAutocannon: // sphere
                     d.Circle(0.3f, 0.6f, 0f, 16);

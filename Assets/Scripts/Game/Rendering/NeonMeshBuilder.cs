@@ -135,6 +135,63 @@ namespace Technomancer.Game
             }
         }
 
+        /// <summary>Adds a soft ellipse that fades out in every direction, with a longer reach ahead than behind or the other way round.</summary>
+        public void AddBlur(Vector2 center, Vector2 forward, float front, float back, float side, Color middle, Color outer)
+        {
+            const int rings = 6, segments = 24;
+            Vector2 up = new Vector2(-forward.y, forward.x);
+            int c = _v.Count;
+            _v.Add(center); _c.Add(middle);
+            for (int ring = 1; ring <= rings; ring++)
+            {
+                float t = ring / (float)rings, fade = (1f - t * t) * (1f - t * t);
+                Color color = Color.Lerp(outer, middle, fade);
+                color.a = middle.a * fade;
+                for (int i = 0; i < segments; i++)
+                {
+                    float a = i * Mathf.PI * 2f / segments, x = Mathf.Cos(a) * t;
+                    _v.Add(center + forward * (x * (x > 0f ? front : back)) + up * (Mathf.Sin(a) * t * side));
+                    _c.Add(color);
+                }
+            }
+            for (int i = 0; i < segments; i++)
+            {
+                int next = (i + 1) % segments;
+                _t.Add(c); _t.Add(c + 1 + i); _t.Add(c + 1 + next);
+                for (int ring = 0; ring < rings - 1; ring++)
+                {
+                    int a = c + 1 + ring * segments, b = a + segments;
+                    Quad(a + i, b + i, b + next, a + next);
+                }
+            }
+        }
+
+        /// <summary>Adds a flame that is brightest along its spine, and fades towards its sides and tip.</summary>
+        public void AddFlame(FlameTongue flame, float scale, float width, Color root, Color tip, float alpha)
+        {
+            int first = _v.Count, n = flame.spine.Length;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)(n - 1);
+                Vector2 p = flame.spine[i].ToV2() * scale;
+                Vector2 along = (flame.spine[Mathf.Min(i + 1, n - 1)] - flame.spine[Mathf.Max(i - 1, 0)]).ToV2().normalized;
+                Vector2 side = new Vector2(-along.y, along.x) * (flame.halfWidth[i] * scale * width);
+                Color color = Color.Lerp(root, tip, t);
+                color.a = alpha * flame.strength * (1f - 0.6f * t);
+                Color edge = color.WithAlpha(0f);
+                _v.Add(p + side); _c.Add(edge);
+                _v.Add(p + side * 0.55f); _c.Add(color);
+                _v.Add(p - side * 0.55f); _c.Add(color);
+                _v.Add(p - side); _c.Add(edge);
+            }
+            for (int i = 0; i < n - 1; i++)
+                for (int k = 0; k < 3; k++)
+                {
+                    int a = first + i * 4 + k;
+                    Quad(a, a + 1, a + 5, a + 4);
+                }
+        }
+
         public void AddTriangle(Vector2 a, Vector2 b, Vector2 c, Color color)
         {
             int i = _v.Count;
@@ -192,6 +249,12 @@ namespace Technomancer.Game
                 core.a = color.a;
                 Color glow = color.WithAlpha(glowAlpha * color.a);
                 AddStroke(_pts, stroke.closed, lineWidth * stroke.width, core, glow, glowWidth * Mathf.Sqrt(stroke.width) * stroke.glow);
+            }
+            foreach (var blur in def.blurs)
+            {
+                float x = blur.center.x * scale, y = blur.center.y * scale;
+                AddBlur(offset + new Vector2(x * cs - y * sn, x * sn + y * cs), new Vector2(cs, sn), blur.front * scale, blur.back * scale, blur.side * scale,
+                    color.Whiten(blur.whiteness).WithAlpha(blur.alpha * color.a), color);
             }
             foreach (var disc in def.discs)
             {

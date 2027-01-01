@@ -166,7 +166,7 @@ namespace Technomancer.Game
             Effects.Pulse(t.Position, Palette.Credits.ToColor(), 0.6f);
         }
 
-        private void OnTowerPulsed(Tower t, float radius) => Effects.Pulse(t.Position, Palette.ForTower(t.Type).ToColor(), radius);
+        private void OnTowerPulsed(Tower t, float radius) => Effects.Pulse(t.Position, Palette.ForPulse(t.Specialization).ToColor(), radius);
 
         private void OnTowerFired(Tower t)
         {

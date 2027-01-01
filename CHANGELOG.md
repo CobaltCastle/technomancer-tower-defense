@@ -11,8 +11,11 @@ First complete version.
 - Enemies drawn as chaotic scribbles that never stop squirming, and sparks that linger where one is destroyed
 - Specializations with their own mechanics: burns that stack, a beam that reflects, shots that ignore armor, and slows
 - Attacks that grow with each level: the Burst fires one more missile that shares the volley's damage, the Autocannon and
-  Laser draw one more line of bullets or beam (the Amplifier fires one large beam instead), and Railgun arrowheads and
+  Laser draw one more line of bullets or beam (the Amplifier fires one large beam instead), and Railgun flashes and
   Sniper tear drops get bigger
+- A Railgun that flashes faster and faster as it charges its next shot
+- Enemies that show what is hitting them: blue when slowed, brown in an Earthquake, crackling with a Tesla Tower's
+  lightning, or on fire from Plasma Rounds
 - Burst missiles that swing outwards before they lock onto their target
 - Five targeting priorities, a 70% sell refund, and stat previews before every upgrade
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses

@@ -56,14 +56,45 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void RailgunFiresOncePerSecond()
+        public void RailgunFiresOnceEveryTwoSeconds()
         {
             var s = Setup(TowerType.Railgun, out var t, out float d);
             s.DebugSpawn(EnemyType.Tank, d);
             var times = RecordFireTimes(s, t);
             TestUtil.Run(s, 30.5f);
-            Assert.That(times.Count, Is.InRange(29, 31));
-            for (int i = 1; i < times.Count; i++) Assert.AreEqual(1f, times[i] - times[i - 1], 0.05f);
+            Assert.That(times.Count, Is.InRange(15, 16));
+            for (int i = 1; i < times.Count; i++) Assert.AreEqual(2f, times[i] - times[i - 1], 0.05f);
+        }
+
+        [TestCase(1, Specialization.None, 15f)]
+        [TestCase(2, Specialization.None, 18.75f)]
+        [TestCase(3, Specialization.PathA, 18.75f)]
+        [TestCase(3, Specialization.PathB, 48.75f)]
+        public void SlowerRailgunKeepsItsDamagePerSecond(int level, Specialization path, float dps)
+        {
+            var s = Setup(TowerType.Railgun, out var t, out _);
+            TestUtil.UpgradeTo(s, t, level, path);
+            Assert.AreEqual(dps, t.Stats.EstimatedDps(t.Mode), 0.01f);
+        }
+
+        [TestCase(1, Specialization.None)]
+        [TestCase(2, Specialization.None)]
+        [TestCase(3, Specialization.PathA)]
+        [TestCase(3, Specialization.PathB)]
+        public void ThumperChangesTheColorOfSlowedEnemies(int level, Specialization path)
+        {
+            var s = Setup(TowerType.Thumper, out var t, out float d);
+            TestUtil.UpgradeTo(s, t, level, path);
+            var e = s.DebugSpawn(EnemyType.Tank, d);
+            Assert.AreEqual(Palette.Tank, Palette.ForEnemy(e));
+            TestUtil.Run(s, 1f);
+            Assert.IsTrue(e.IsSlowed);
+            Assert.AreSame(t, e.SlowSource(0));
+            // The Tesla Tower zaps enemies with lightning instead of coloring them.
+            Rgba expected = path == Specialization.PathA ? Palette.Earthquake : path == Specialization.PathB ? Palette.Tank : Palette.Slowed;
+            Assert.AreEqual(expected, Palette.ForEnemy(e));
+            s.SellTower(t);
+            Assert.AreEqual(Palette.Tank, Palette.ForEnemy(e), "back to its own color");
         }
 
         [Test]
@@ -444,7 +475,7 @@ namespace Technomancer.Tests
             Assert.AreEqual(1, shots);
             var taken = enemies.ConvertAll(e => e.MaxHealth - e.Health);
             taken.Sort();
-            float full = 18.75f * 0.8f;
+            float full = 37.5f * 0.8f;
             Assert.AreEqual(0f, taken[0], 1e-3f);
             Assert.AreEqual(full * 0.5f, taken[1], 1e-3f);
             Assert.AreEqual(full * 0.7f, taken[2], 1e-3f);
@@ -463,7 +494,7 @@ namespace Technomancer.Tests
             Assert.Greater(shots, 1);
             s.SellTower(t);
             TestUtil.Run(s, 12f);
-            Assert.AreEqual(shots * (18.75f + 30f), e.MaxHealth - e.Health, 0.1f);
+            Assert.AreEqual(shots * (37.5f + 60f), e.MaxHealth - e.Health, 0.1f);
             Assert.IsFalse(e.IsBurning);
         }
 
@@ -554,8 +585,8 @@ namespace Technomancer.Tests
             var rail = c.Tower(TowerType.Railgun); var auto = c.Tower(TowerType.Autocannon); var burst = c.Tower(TowerType.Burst);
             var thump = c.Tower(TowerType.Thumper); var laser = c.Tower(TowerType.Laser); var sniper = c.Tower(TowerType.Sniper);
             Assert.Greater(burst.stats.damage, sniper.stats.damage);
-            Assert.Greater(sniper.stats.damage, rail.stats.damage);
-            Assert.Greater(rail.stats.damage, auto.stats.damage);
+            Assert.Greater(rail.stats.damage, sniper.stats.damage);
+            Assert.Greater(sniper.stats.damage, auto.stats.damage);
             Assert.AreEqual(0f, thump.stats.damage);
             Assert.Greater(sniper.stats.range, laser.stats.range);
             Assert.AreEqual(rail.stats.range, laser.stats.range);
