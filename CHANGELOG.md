@@ -16,6 +16,7 @@ First complete version.
 - A Railgun that flashes faster and faster as it charges its next shot
 - Enemies that show what is hitting them: blue when slowed, brown in an Earthquake, crackling with a Tesla Tower's
   lightning, or on fire from Plasma Rounds
+- Autocannon bullets paced to its fire rate: each one lands as the next one leaves
 - Burst missiles that swing outwards before they lock onto their target
 - Five targeting priorities, a 70% sell refund, and stat previews before every upgrade
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses

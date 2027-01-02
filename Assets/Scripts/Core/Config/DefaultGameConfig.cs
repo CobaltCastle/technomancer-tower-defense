@@ -104,7 +104,7 @@ namespace Technomancer.Core
             var l1 = new TowerStats
             {
                 damage = 4f, range = 2.5f, cooldown = 1f / 4f, shotsPerBurst = 1,
-                projectileSpeed = 11.25f, projectileRadius = 0.05f,
+                projectileSpeed = 11.25f, pacedShots = true, projectileRadius = 0.05f,
                 executeMultiplier = 1f, turnSpeed = 720f, aimTolerance = 10f,
             };
             var l2 = Upgrade(l1, Level2, 45, "Double damage", (ref TowerStats s) => s.damage = 8f);

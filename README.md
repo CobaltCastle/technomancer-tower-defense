@@ -64,6 +64,8 @@ and chase a place on your local top 10.
   fires one large beam. Railgun and Sniper shots get bigger.
 - **Effects on enemies:** an enemy slowed by a Thumper turns blue, or brown in an Earthquake. A Tesla Tower zaps enemies
   with lightning, and Plasma Rounds set them on fire.
+- **Paced bullets:** an Autocannon bullet takes one shot interval to reach its target, so you see each of its 4 (or 5)
+  shots per second land as the next one leaves.
 - **Homing missiles:** Burst missiles swing outwards, then lock onto their target and hit nothing on the way. If the
   target is destroyed first, they pick the enemy closest to them.
 - **Targeting:** cycle a tower between First, Last, Strongest, Weakest and Closest.
@@ -175,7 +177,7 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 161 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # 177 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks

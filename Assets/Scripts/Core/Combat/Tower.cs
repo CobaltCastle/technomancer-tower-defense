@@ -18,7 +18,12 @@ namespace Technomancer.Core
         public int shotsPerBurst;
         /// <summary>Seconds between shots inside a burst.</summary>
         public float shotInterval;
+        /// <summary>World units per second. The top speed of paced shots.</summary>
         public float projectileSpeed;
+        /// <summary>
+        /// Paced shots slow down so that each takes one <see cref="cooldown"/> to reach its target: one lands as the next leaves.
+        /// </summary>
+        public bool pacedShots;
         public float projectileRadius;
         /// <summary>Degrees between the aim direction and the direction a homing missile leaves in. Missiles alternate sides.</summary>
         public float launchAngle;
@@ -60,6 +65,13 @@ namespace Technomancer.Core
             c.pierceFalloff = (float[])pierceFalloff?.Clone();
             return c;
         }
+
+        /// <summary>Slowest a paced shot flies, so that one fired at a very close enemy does not hang in the air.</summary>
+        private const float MinPacedSpeed = 1.5f;
+
+        /// <summary>Speed of a shot that has this far to fly.</summary>
+        public float ShotSpeed(float distance) =>
+            pacedShots && cooldown > 0f ? Math.Min(projectileSpeed, Math.Max(MinPacedSpeed, distance / cooldown)) : projectileSpeed;
 
         /// <summary>Rough sustained damage per second against one enemy, with burns at their full stack.</summary>
         public float EstimatedDps(AttackMode mode)
