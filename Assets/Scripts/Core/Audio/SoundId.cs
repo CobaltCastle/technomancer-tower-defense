@@ -35,7 +35,7 @@ namespace Technomancer.Core
 
         /// <summary>True for sounds played from a recording in Resources/Sounds, named after the id, instead of <see cref="SfxSynth"/>.</summary>
         public static bool IsRecorded(SoundId id) =>
-            id == SoundId.ArmoredDestroyed || id == SoundId.TowerUpgraded || id == SoundId.GameOver;
+            id == SoundId.TowerUpgraded || id == SoundId.GameOver;
 
         /// <summary>Minimum seconds between two plays of the same sound (prevents clutter).</summary>
         public static float MinInterval(SoundId id)

@@ -27,17 +27,19 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void SynthesizedDeathSoundsShareALengthAndDifferInPitch()
+        public void DeathSoundsShareALengthAndDifferInPitch()
         {
             const int sr = 22050;
             float[] standard = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Standard), sr);
             float[] scout = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Scout), sr);
             float[] tank = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Tank), sr);
+            float[] armored = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Armored), sr);
 
             Assert.AreEqual(SoundId.ArmoredDestroyed, SoundInfo.ForEnemy(EnemyType.Armored));
             Assert.AreEqual((int)(sr * 0.3f), standard.Length);
             Assert.AreEqual(standard.Length, scout.Length);
             Assert.AreEqual(standard.Length, tank.Length);
+            Assert.AreEqual(standard.Length, armored.Length);
 
             Assert.Greater(Crossings(scout, 0f, 1f), Crossings(standard, 0f, 1f), "the Scout's glass is higher pitched");
             Assert.Less(Crossings(tank, 0f, 1f), Crossings(standard, 0f, 1f) * 0.6, "the Tank is lower pitched");

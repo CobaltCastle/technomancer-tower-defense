@@ -6,7 +6,7 @@ namespace Technomancer.Game
     /// <summary>
     /// Music and sound effects. Music is synthesised in real time by <see cref="MusicSynth"/>
     /// through a streaming AudioClip; effects are pre-rendered by <see cref="SfxSynth"/> at startup,
-    /// except for a few recordings loaded from Resources/Sounds.
+    /// except for two recordings loaded from Resources/Sounds.
     /// A small voice pool with per-sound throttling keeps large battles from becoming noisy.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour
@@ -161,8 +161,7 @@ namespace Technomancer.Game
             _session = null;
         }
 
-        private void OnEnemyKilled(Enemy e, Tower t) =>
-            Play(SoundInfo.ForEnemy(e.Type), e.Type == EnemyType.Tank ? 1f : 0.8f, e.Type == EnemyType.Armored ? 0f : 0.1f);
+        private void OnEnemyKilled(Enemy e, Tower t) => Play(SoundInfo.ForEnemy(e.Type), e.Type == EnemyType.Tank ? 1f : 0.8f, 0.1f);
         private void OnEnemyEscaped(Enemy e)
         {
             // The escape that takes the last life ends the run, and only the power-down should be heard.

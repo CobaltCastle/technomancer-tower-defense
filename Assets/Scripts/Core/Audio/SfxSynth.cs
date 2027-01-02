@@ -18,6 +18,7 @@ namespace Technomancer.Core
                 case SoundId.StandardDestroyed: return Shatter(sampleRate, new Rng(1006), 1f, 1f);
                 case SoundId.ScoutDestroyed: return GlassBreak(sampleRate, new Rng(1017));
                 case SoundId.TankDestroyed: return Shatter(sampleRate, new Rng(1018), 0.4f, 0.12f);
+                case SoundId.ArmoredDestroyed: return MetalHit(sampleRate, new Rng(1019), 0.6f);
                 case SoundId.TowerBuilt: return PowerUp(sampleRate);
                 case SoundId.EnemyEscaped: return Alarm(sampleRate);
                 case SoundId.WaveStart: return Swell(sampleRate, new Rng(1010));
@@ -71,7 +72,7 @@ namespace Technomancer.Core
             for (int i = 0; i < count; i++) b[b.Length - 1 - i] *= i / (float)count;
         }
 
-        /// <summary>Length of the synthesized enemy death sounds.</summary>
+        /// <summary>Length of every enemy death sound.</summary>
         private const float DeathSeconds = 0.3f;
 
         /// <summary>
@@ -135,6 +136,40 @@ namespace Technomancer.Core
             FadeOut(b, sr, 0.05f);
             Saturate(b, 2.5f);
             Normalize(b, 0.8f);
+            return b;
+        }
+
+        /// <summary>A short whoosh into a struck metal plate: a clank, clashing ringing tones and a low body, all scaled by pitch.</summary>
+        private static float[] MetalHit(int sr, Rng n, float pitch)
+        {
+            const float hit = 0.04f;
+            var b = Buffer(sr, DeathSeconds);
+            float[] freqs = { 184f, 434f, 584f, 1375f, 1647f, 2294f, 4119f };
+            float[] gains = { 0.5f, 0.35f, 0.5f, 0.4f, 0.3f, 0.4f, 0.55f };
+            float[] rings = { 0.09f, 0.05f, 0.08f, 0.07f, 0.05f, 0.08f, 0.09f };
+            float low = 0f, band = 0f, strike = 0f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = i / (float)sr;
+                float x = n.Range(-1f, 1f);
+                // Band of noise that swells up to the hit.
+                float w = TwoPi * 550f * pitch / sr;
+                band += w * (x - low - 0.7f * band);
+                low += w * band;
+                float v = band * 1.6f * (t < hit ? (t / hit) * (t / hit) : (float)Math.Exp(-(t - hit) / 0.02f));
+                if (t >= hit)
+                {
+                    float tt = t - hit;
+                    strike += (x - strike) * pitch;
+                    v += strike * Env(tt, 0.0005f, 0.008f) * 0.9f;
+                    for (int k = 0; k < freqs.Length; k++)
+                        v += (float)Math.Sin(TwoPi * freqs[k] * pitch * tt) * Env(tt, 0.0005f, rings[k]) * gains[k];
+                }
+                b[i] = v;
+            }
+            FadeOut(b, sr, 0.06f);
+            Saturate(b, 2.5f);
+            Normalize(b, 0.65f);
             return b;
         }
 

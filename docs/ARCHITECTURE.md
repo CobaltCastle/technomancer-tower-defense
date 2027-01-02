@@ -114,7 +114,7 @@ pixel-space UI camera. Input goes to UI elements first, then to the battlefield.
 The music and most sound effects are synthesized. `MusicSynth` is a streaming, allocation-free synthwave generator: pads, filtered bass,
 arpeggios with delay, lead and drums, moving through Intro, Build, Groove, Breakdown and Peak sections with six
 chord progressions and key changes, so the music doesn't loop audibly. `SfxSynth` pre-renders one clip per
-synthesized sound. Armored deaths, tower upgrades and the lost core are recordings in `Assets/Resources/Sounds`, named after their `SoundId`. Towers fire silently, and each enemy type has its own death sound. The escape that ends a run plays only the power-down. `AudioManager` throttles repeated sounds, caps voices, and applies separate music and SFX volume and mute settings.
+synthesized sound. Tower upgrades and the lost core are recordings in `Assets/Resources/Sounds`, named after their `SoundId`. Towers fire silently, and each enemy type has its own death sound. The escape that ends a run plays only the power-down. `AudioManager` throttles repeated sounds, caps voices, and applies separate music and SFX volume and mute settings.
 
 ## Save file
 
