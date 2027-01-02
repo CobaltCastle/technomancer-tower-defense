@@ -34,7 +34,7 @@ namespace Technomancer.Core
         public static readonly Rgba VeryDarkBlue = Rgba.Hex(0x050C24);
 
         // Towers
-        public static readonly Rgba Railgun = Rgba.Hex(0x00F6FF);      // cyan
+        public static readonly Rgba Railgun = Rgba.Hex(0xFFAE1A);      // yellow-orange
         public static readonly Rgba Autocannon = Rgba.Hex(0xB4FF2A);   // lime
         public static readonly Rgba Burst = Rgba.Hex(0x4D5BFF);        // cobalt
         public static readonly Rgba Thumper = Rgba.Hex(0x00AA8C);      // teal
@@ -43,13 +43,18 @@ namespace Technomancer.Core
 
         // Attacks
         public static readonly Rgba AutocannonAmmo = Rgba.Hex(0x1FFF4A); // green
-        public static readonly Rgba Burn = Rgba.Hex(0xFF7A1F);           // orange
+        public static readonly Rgba Burn = Rgba.Hex(0xFF6A14);           // orange
+        public static readonly Rgba Slowed = Rgba.Hex(0x2F6BFF);         // blue
+        public static readonly Rgba Earthquake = Rgba.Hex(0x96561F);     // brown
+        /// <summary>Darker than <see cref="Earthquake"/>, because a pulse's glow adds light to what is behind it.</summary>
+        public static readonly Rgba EarthquakePulse = Rgba.Hex(0x7A4208);
+        public static readonly Rgba Lightning = Rgba.Hex(0x2E78FF);      // blue
         public static readonly Rgba LaserDark = Rgba.Hex(0x0A38FF);      // dark blue
         public static readonly Rgba LaserLight = Rgba.Hex(0x3FA9FF);     // light blue
 
         // Enemies
         public static readonly Rgba Standard = Rgba.Hex(0xFFE53B);     // yellow
-        public static readonly Rgba Scout = Rgba.Hex(0xFF2BD6);        // magenta
+        public static readonly Rgba Scout = Rgba.Hex(0xFF6AD5);        // pink
         public static readonly Rgba Tank = Rgba.Hex(0xFF1F4B);         // crimson
         public static readonly Rgba Armored = Rgba.Hex(0xFF8A1F);      // orange
 
@@ -83,6 +88,25 @@ namespace Technomancer.Core
 
         /// <summary>Colour of a tower's shots, muzzle flashes and impacts.</summary>
         public static Rgba ForShot(TowerType t) => t == TowerType.Autocannon ? AutocannonAmmo : ForTower(t);
+
+        /// <summary>Colour of a Thumper's pulse. The tower itself stays teal.</summary>
+        public static Rgba ForPulse(Specialization s) => s == Specialization.PathA ? EarthquakePulse : Thumper;
+
+        /// <summary>
+        /// Colour of an enemy right now: brown in an Earthquake, blue when slowed by a Thumper without a specialization,
+        /// otherwise the colour of its type. A Tesla Tower's lightning is drawn on top instead.
+        /// </summary>
+        public static Rgba ForEnemy(Enemy e)
+        {
+            bool slowed = false;
+            for (int i = 0; i < e.SlowCount; i++)
+            {
+                var path = e.SlowSource(i)?.Specialization ?? Specialization.None;
+                if (path == Specialization.PathA) return Earthquake;
+                if (path == Specialization.None) slowed = true;
+            }
+            return slowed ? Slowed : ForEnemy(e.Type);
+        }
 
         public static Rgba ForEnemy(EnemyType t)
         {

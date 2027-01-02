@@ -29,7 +29,10 @@ namespace Technomancer.Game
         public const int TowerBase = 0;
         public const int TowerHead = 2;
         public const int Enemy = 10;
-        public const int EnemyBar = 12;
+        public const int EnemyFire = 11;
+        public const int EnemyShock = 12;
+        public const int EnemyBar = 13;
+        public const int Bolt = 15;
         public const int Projectile = 20;
         public const int Beam = 25;
         public const int Particles = 30;

@@ -486,7 +486,7 @@ namespace Technomancer.Game
             _size = size;
             var filter = _r.GetComponent<MeshFilter>();
             if (filter.sharedMesh != null) UnityEngine.Object.Destroy(filter.sharedMesh);
-            filter.sharedMesh = EnemyMeshes.Build(_type, 0, size * 0.5f, size * 0.07f, size * 0.1f);
+            filter.sharedMesh = EnemyMeshes.Build(_type, 0, size * 0.5f, size * 0.07f, size * 0.1f, Palette.ForEnemy(_type).ToColor());
         }
 
         public void SetPosition(Vector2 p) => T.localPosition = new Vector3(p.x, p.y, 0f);

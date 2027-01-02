@@ -55,7 +55,7 @@ namespace Technomancer.Core
             {
                 case EnemyType.Scout: Spikes(line.points, rng, time); break;
                 case EnemyType.Tank: Thorns(line.points, rng, time); break;
-                case EnemyType.Armored: Curls(line.points, rng, time); break;
+                case EnemyType.Armored: Blocks(line.points, rng, time); break;
                 default: YarnBall(line.points, rng, time); break;
             }
             var def = new ShapeDef();
@@ -129,18 +129,26 @@ namespace Technomancer.Core
             }
         }
 
-        /// <summary>Small tight curls packed together like wire wool.</summary>
-        private static void Curls(List<Vec2> points, Rng rng, float time)
+        /// <summary>
+        /// A boxy scrawl of nothing but straight lines: strokes that run back and forth and up and down in turn, and always
+        /// meet at right angles.
+        /// </summary>
+        private static void Blocks(List<Vec2> points, Rng rng, float time)
         {
-            const int count = 440, curls = 37;
-            Noise reach = new Noise(rng, 3, 9), bend = new Noise(rng, 1, 5), curl = new Noise(rng, 6, 20);
+            const int count = 22;
+            Noise slideX = new Noise(rng, 3, 10), slideY = new Noise(rng, 3, 10);
+            float[] x = new float[count], y = new float[count];
             for (int i = 0; i < count; i++)
             {
-                float u = i / (float)count;
-                float around = Tau * 4f * u + 1.2f * bend.At(u, time);
-                float r = 0.56f + 0.4f * reach.At(u, time);
-                float angle = Tau * (curls * u + time), size = 0.23f + 0.09f * curl.At(u, time);
-                points.Add(new Vec2(r * Cos(around) + size * Cos(angle), r * Sin(around) + size * Sin(angle)));
+                float u = i / (float)count, side = i % 2 == 0 ? 1f : -1f;
+                // Each stroke crosses to the other side, and a third of them run along the edge, which keeps the outline square.
+                x[i] = side * (i % 3 == 0 ? 0.84f : rng.Range(0.12f, 0.84f)) + 0.13f * slideX.At(u, time);
+                y[i] = side * (i % 3 == 1 ? 0.84f : rng.Range(0.12f, 0.84f)) + 0.13f * slideY.At(u, time);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                points.Add(new Vec2(x[i], y[i]));
+                points.Add(new Vec2(x[(i + 1) % count], y[i]));
             }
         }
 

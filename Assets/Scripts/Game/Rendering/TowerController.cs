@@ -14,6 +14,8 @@ namespace Technomancer.Game
         private Tower _tower;
         private MapSettings _map;
         private MeshRenderer _base, _glyph, _head, _emblem, _range, _select;
+        // Railgun only: a brighter copy of the head and a glow between its rails, which flash as it charges.
+        private MeshRenderer _chargeHead, _chargeGlow;
         // One glow and one core line per straight leg of each beam, created when first needed.
         // A laser fires one beam per level (the Amplifier a single large one), and each reflection adds a leg.
         private readonly List<LineRenderer> _beamGlows = new List<LineRenderer>(), _beamCores = new List<LineRenderer>();
@@ -58,6 +60,11 @@ namespace Technomancer.Game
             _select.enabled = false;
             _range.enabled = false;
 
+            if (t.Type == TowerType.Railgun)
+            {
+                _chargeHead = MeshObject.Create("ChargeHead", _head.transform, null, MaterialLibrary.Additive, SortOrder.TowerHead + 1);
+                _chargeGlow = MeshObject.Create("ChargeGlow", _head.transform, ShapeMeshCache.Get(ShapeId.RailgunCharge, _color, r, 0f, 0f), MaterialLibrary.Additive, SortOrder.TowerHead + 1);
+            }
             if (t.Mode == AttackMode.Beam) _beamPoints = new Vec2[BeamPath.MaxPoints];
             Refresh();
         }
@@ -92,6 +99,8 @@ namespace Technomancer.Game
                 MeshObject.SetMesh(_emblem, ShapeMeshCache.Get(id, c, r * (t.Level >= 3 ? 1.08f : 1f), (t.Level >= 3 ? 0.024f : 0.02f) * _k, 0.028f * _k, 0.4f, 0.7f));
             }
             MeshObject.SetMesh(_head, ShapeMeshCache.Get(ShapeLibrary.HeadFor(t.Type, t.Level), _color, r, 0.027f * _k, 0.032f * _k, 0.2f, 0.35f));
+            if (_chargeHead != null)
+                MeshObject.SetMesh(_chargeHead, ShapeMeshCache.Get(ShapeLibrary.HeadFor(t.Type, t.Level), _color, r, 0.034f * _k, 0.09f * _k, 0.6f, 0.6f));
             MeshObject.SetMesh(_range, ShapeMeshCache.Get(ShapeId.RingThin, Palette.White.ToColor().WithAlpha(0.45f), t.Stats.range, 0.025f, 0.08f, 0.3f, 0.4f));
         }
 
@@ -118,6 +127,15 @@ namespace Technomancer.Game
             _glyph.transform.localRotation = Quaternion.Euler(0f, 0f, _glyphAngle);
             _mpb.SetColor(ColorId, new Color(1f, 1f, 1f, 0.55f + 0.45f * readiness));
             _glyph.SetPropertyBlock(_mpb);
+
+            if (_chargeHead != null)
+            {
+                // Charged with nobody to shoot at, the tower holds a soft glow.
+                float charge = readiness >= 1f && t.Target == null ? 0.4f : StatusEffects.ChargeFlash(readiness) * (0.5f + 0.5f * readiness);
+                _mpb.SetColor(ColorId, new Color(1f, 1f, 1f, charge));
+                _chargeHead.SetPropertyBlock(_mpb);
+                _chargeGlow.SetPropertyBlock(_mpb);
+            }
 
             float aim = t.AimAngle;
             float kick = Mathf.Clamp01(1f - t.TimeSinceFire / 0.12f);

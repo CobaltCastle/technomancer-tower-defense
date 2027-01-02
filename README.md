@@ -13,7 +13,7 @@ procedurally generated roads, six towers with branching upgrades, and endless wa
 <table>
   <tr>
     <td align="center"><a href="docs/screenshots/late-battle.png"><img src="docs/screenshots/late-battle.png" alt="Wave 13 on a tall arch, with towers of every type between its legs" width="240"></a><br>Late battle</td>
-    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 8 on a road with four loop-de-loops, with a Laser firing across it" width="240"></a><br>Laser firing</td>
+    <td align="center"><a href="docs/screenshots/early-battle.png"><img src="docs/screenshots/early-battle.png" alt="Wave 9 on a road with four loop-de-loops, with a Laser firing across it" width="240"></a><br>Laser firing</td>
     <td align="center"><a href="docs/screenshots/build.png"><img src="docs/screenshots/build.png" alt="The build bar with all six towers before wave 1" width="240"></a><br>Build bar</td>
   </tr>
   <tr>
@@ -62,6 +62,8 @@ and chase a place on your local top 10.
 - **Attacks grow with level:** the Burst fires one more missile at each level, which share the volley's damage. The
   Autocannon and Laser draw one more line of bullets or beam (one attack's damage in total), except that the Amplifier
   fires one large beam. Railgun and Sniper shots get bigger.
+- **Effects on enemies:** an enemy slowed by a Thumper turns blue, or brown in an Earthquake. A Tesla Tower zaps enemies
+  with lightning, and Plasma Rounds set them on fire.
 - **Homing missiles:** Burst missiles swing outwards, then lock onto their target and hit nothing on the way. If the
   target is destroyed first, they pick the enemy closest to them.
 - **Targeting:** cycle a tower between First, Last, Strongest, Weakest and Closest.
@@ -70,7 +72,7 @@ and chase a place on your local top 10.
 
 | | Tower | Role | Level 3 specializations |
 |---|---|---|---|
-| <img src="docs/screenshots/tower-railgun-base.png" alt="Railgun" width="72"> | Railgun (cyan) | Precise shots | <img src="docs/screenshots/tower-railgun-a.png" alt="Railgun Armor Piercing Rounds" width="72"> <img src="docs/screenshots/tower-railgun-b.png" alt="Railgun Plasma Rounds" width="72"><br>Armor Piercing Rounds (ignores armor, hits 3 enemies) / Plasma Rounds (burns that stack) |
+| <img src="docs/screenshots/tower-railgun-base.png" alt="Railgun" width="72"> | Railgun (yellow-orange) | Precise shots | <img src="docs/screenshots/tower-railgun-a.png" alt="Railgun Armor Piercing Rounds" width="72"> <img src="docs/screenshots/tower-railgun-b.png" alt="Railgun Plasma Rounds" width="72"><br>Armor Piercing Rounds (ignores armor, hits 3 enemies) / Plasma Rounds (burns that stack) |
 | <img src="docs/screenshots/tower-autocannon-base.png" alt="Autocannon" width="72"> | Autocannon (lime) | Rapid sustained fire | <img src="docs/screenshots/tower-autocannon-a.png" alt="Autocannon Accelerator" width="72"> <img src="docs/screenshots/tower-autocannon-b.png" alt="Autocannon Overcharger" width="72"><br>Accelerator (fires faster) / Overcharger (hits harder) |
 | <img src="docs/screenshots/tower-burst-base.png" alt="Burst" width="72"> | Burst (cobalt) | Heavy missiles with a slow reload | <img src="docs/screenshots/tower-burst-a.png" alt="Burst Clusterbomb" width="72"> <img src="docs/screenshots/tower-burst-b.png" alt="Burst Tactical Strike" width="72"><br>Clusterbomb (wide blasts) / Tactical Strike (one target, no splash) |
 | <img src="docs/screenshots/tower-thumper-base.png" alt="Thumper" width="72"> | Thumper (teal) | Slows all enemies in range, without damage | <img src="docs/screenshots/tower-thumper-a.png" alt="Thumper Earthquake" width="72"> <img src="docs/screenshots/tower-thumper-b.png" alt="Thumper Tesla Tower" width="72"><br>Earthquake (adds damage) / Tesla Tower (much stronger slow) |
@@ -80,7 +82,7 @@ and chase a place on your local top 10.
 | | Enemy | Traits | First wave |
 |---|---|---|---|
 | <img src="docs/screenshots/enemy-standard.png" alt="Standard" width="72"> | Standard (yellow) | Balanced speed and health | 1 |
-| <img src="docs/screenshots/enemy-scout.png" alt="Scout" width="72"> | Scout (magenta) | Fast, low health | 1 |
+| <img src="docs/screenshots/enemy-scout.png" alt="Scout" width="72"> | Scout (pink) | Fast, low health | 1 |
 | <img src="docs/screenshots/enemy-tank.png" alt="Tank" width="72"> | Tank (crimson) | Slow, huge health | 4 |
 | <img src="docs/screenshots/enemy-armored.png" alt="Armored" width="72"> | Armored (orange) | Resists small hits | 8 |
 
@@ -92,10 +94,10 @@ Distances are in world units. The battlefield is 10 units wide and 15 tall, and 
 
 | Tower | Level | Cost (total) | Damage | Attack rate | Range | DPS | Armor pierce | Special |
 |---|---|---|---|---|---|---|---|---|
-| **Railgun** | 1 | 70 | 15 | 1 per second | 4 | 15 | 2 | – |
-| | 2 | 60 (130) | 18.75 | 1 per second | 4 | 18.8 | 2 | – |
-| | 3: Armor Piercing Rounds | 110 (240) | 18.75 | 1 per second | 4 | 18.8 | All | Hits 3 enemies for 100%, 70% and 50% damage |
-| | 3: Plasma Rounds | 120 (250) | 18.75 | 1 per second | 4 | 48.8 | 2 | Each hit burns for 3 per second over 10 s, and burns stack |
+| **Railgun** | 1 | 70 | 30 | 1 every 2 s | 4 | 15 | 2 | – |
+| | 2 | 60 (130) | 37.5 | 1 every 2 s | 4 | 18.8 | 2 | – |
+| | 3: Armor Piercing Rounds | 110 (240) | 37.5 | 1 every 2 s | 4 | 18.8 | All | Hits 3 enemies for 100%, 70% and 50% damage |
+| | 3: Plasma Rounds | 120 (250) | 37.5 | 1 every 2 s | 4 | 48.8 | 2 | Each hit burns for 6 per second over 10 s, and burns stack |
 | **Autocannon** | 1 | 45 | 4 | 4 per second | 2.5 | 16 | – | – |
 | | 2 | 45 (90) | 8 | 4 per second | 2.5 | 32 | – | – |
 | | 3: Accelerator | 85 (175) | 8 | 5 per second | 2.5 | 40 | – | – |
@@ -128,10 +130,10 @@ Distances are in world units. The battlefield is 10 units wide and 15 tall, and 
 
 | Enemy | Base health | Health at wave 10 | Health at wave 20 | Health at wave 30 | Speed | Armor | Resistance | Credits | Score |
 |---|---|---|---|---|---|---|---|---|---|
-| **Standard** | 45 | 195 | 618 | 1,311 | 1.25 | 0 | 0% | 3 | 20 |
+| **Standard** | 40 | 173 | 549 | 1,165 | 1.25 | 0 | 0% | 3 | 20 |
 | **Scout** | 19.5 | 84 | 268 | 568 | 2.3 | 0 | 0% | 2 | 10 |
-| **Tank** | 225 | 974 | 3,089 | 6,554 | 0.7 | 1 (+0.5 every 10 waves) | 10% | 9 | 100 |
-| **Armored** | 82.5 | 357 | 1,133 | 2,403 | 1.05 | 4 (+1 every 10 waves) | 20% | 8 | 50 |
+| **Tank** | 125 | 541 | 1,716 | 3,641 | 0.7 | 1 (+0.5 every 10 waves) | 10% | 9 | 100 |
+| **Armored** | 46 | 199 | 632 | 1,340 | 1.05 | 4 (+1 every 10 waves) | 20% | 8 | 50 |
 
 - **Health** grows every wave. At wave *n* it is the base health × (1 + 0.1 × (*n* − 1) + 0.03 × (*n* − 1)²).
 - **Speed** is in units per second. It rises by 0.6% of the base speed per wave, up to 35%.

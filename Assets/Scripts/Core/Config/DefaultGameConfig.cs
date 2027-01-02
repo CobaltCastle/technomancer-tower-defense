@@ -31,7 +31,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Standard() => new EnemyDefinition
         {
             type = EnemyType.Standard, displayName = "Standard",
-            maxHealth = 45f, speed = 1.25f, armor = 0f, damageResistance = 0f, radius = 0.253f,
+            maxHealth = 40f, speed = 1.25f, armor = 0f, damageResistance = 0f, radius = 0.253f,
             creditReward = 3, scorePoints = 20, waveCost = 2, firstWave = 1,
             selectionWeight = 1.0f, lateWaveWeightGrowth = 0f, spawnSpacing = 0.65f, armorGrowth = 0f,
         };
@@ -47,7 +47,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Tank() => new EnemyDefinition
         {
             type = EnemyType.Tank, displayName = "Tank",
-            maxHealth = 225f, speed = 0.7f, armor = 1f, damageResistance = 0.1f, radius = 0.359f,
+            maxHealth = 125f, speed = 0.7f, armor = 1f, damageResistance = 0.1f, radius = 0.359f,
             creditReward = 9, scorePoints = 100, waveCost = 5, firstWave = 4,
             selectionWeight = 0.55f, lateWaveWeightGrowth = 0.25f, spawnSpacing = 1.1f, armorGrowth = 0.5f,
         };
@@ -55,7 +55,7 @@ namespace Technomancer.Core
         public static EnemyDefinition Armored() => new EnemyDefinition
         {
             type = EnemyType.Armored, displayName = "Armored",
-            maxHealth = 82.5f, speed = 1.05f, armor = 4f, damageResistance = 0.2f, radius = 0.285f,
+            maxHealth = 46f, speed = 1.05f, armor = 4f, damageResistance = 0.2f, radius = 0.285f,
             creditReward = 8, scorePoints = 50, waveCost = 8, firstWave = 8,
             selectionWeight = 0.45f, lateWaveWeightGrowth = 0.35f, spawnSpacing = 0.85f, armorGrowth = 1f,
         };
@@ -78,11 +78,11 @@ namespace Technomancer.Core
         {
             var l1 = new TowerStats
             {
-                damage = 15f, range = 4f, cooldown = 1f, shotsPerBurst = 1,
+                damage = 30f, range = 4f, cooldown = 2f, shotsPerBurst = 1,
                 projectileSpeed = 9.75f, projectileRadius = 0.08f, armorPierce = 2f,
                 executeMultiplier = 1f, turnSpeed = 300f, aimTolerance = 4f,
             };
-            var l2 = Upgrade(l1, Level2, 60, "+25% damage", (ref TowerStats s) => s.damage = 18.75f);
+            var l2 = Upgrade(l1, Level2, 60, "+25% damage", (ref TowerStats s) => s.damage = 37.5f);
             return new TowerDefinition
             {
                 type = TowerType.Railgun, displayName = "Railgun", role = "Precise shots",
@@ -94,8 +94,8 @@ namespace Technomancer.Core
                         s.pierceFalloff = new[] { 0.7f, 0.5f };
                         s.armorPierce = TowerStats.IgnoresArmor;
                     }),
-                pathB = Upgrade(l2.stats, "Plasma Rounds", 120, "Each hit burns for 3 damage per second over 10 s, and burns stack",
-                    (ref TowerStats s) => { s.burnDamagePerSecond = 3f; s.burnDuration = 10f; }),
+                pathB = Upgrade(l2.stats, "Plasma Rounds", 120, "Each hit burns for 6 damage per second over 10 s, and burns stack",
+                    (ref TowerStats s) => { s.burnDamagePerSecond = 6f; s.burnDuration = 10f; }),
             };
         }
 

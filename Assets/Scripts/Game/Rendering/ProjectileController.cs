@@ -51,6 +51,9 @@ namespace Technomancer.Game
             if (_p == null) return;
             transform.position = _p.Position.ToV3();
             transform.rotation = Quaternion.Euler(0f, 0f, _p.Velocity.AngleDegrees);
+            // The Railgun's flash flickers as it flies.
+            bool flash = _p.SourceType == TowerType.Railgun;
+            transform.localScale = flash ? new Vector3(Random.Range(0.85f, 1.15f), Random.Range(0.8f, 1.15f), 1f) : Vector3.one;
         }
     }
 }

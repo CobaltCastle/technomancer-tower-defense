@@ -55,6 +55,10 @@ namespace Technomancer.Core
         public float CurrentSpeed => BaseSpeed * (1f - SlowAmount);
         public bool IsSlowed => SlowAmount > 0f;
 
+        /// <summary>Every slow on the enemy, including those a stronger one overrides. The tower is null for slows without one.</summary>
+        public int SlowCount => _slows.Count;
+        public Tower SlowSource(int index) => _slows[index].source;
+
         internal void Init(int id, EnemyDefinition def, float healthMultiplier, float speedMultiplier, float armorBonus, int wave, float rewardMultiplier = 1f)
         {
             Id = id;
