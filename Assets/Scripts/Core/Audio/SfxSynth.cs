@@ -18,7 +18,7 @@ namespace Technomancer.Core
                 case SoundId.StandardDestroyed: return Shatter(sampleRate, new Rng(1006), 1f, 1f);
                 case SoundId.ScoutDestroyed: return GlassBreak(sampleRate, new Rng(1017));
                 case SoundId.TankDestroyed: return Shatter(sampleRate, new Rng(1018), 0.4f, 0.12f);
-                case SoundId.ArmoredDestroyed: return MetalHit(sampleRate, new Rng(1019), 0.6f);
+                case SoundId.ArmoredDestroyed: return MetalCrack(sampleRate, new Rng(1020));
                 case SoundId.TowerBuilt: return PowerUp(sampleRate);
                 case SoundId.EnemyEscaped: return Alarm(sampleRate);
                 case SoundId.WaveStart: return Swell(sampleRate, new Rng(1010));
@@ -139,37 +139,59 @@ namespace Technomancer.Core
             return b;
         }
 
-        /// <summary>A short whoosh into a struck metal plate: a clank, clashing ringing tones and a low body, all scaled by pitch.</summary>
-        private static float[] MetalHit(int sr, Rng n, float pitch)
+        /// <summary>
+        /// Heavy metal cracking apart: four cracks, the second the heaviest, each a burst of grit that sets the
+        /// plate ringing, with a tearing groan between them and a deep boom underneath.
+        /// </summary>
+        private static float[] MetalCrack(int sr, Rng n)
         {
-            const float hit = 0.04f;
             var b = Buffer(sr, DeathSeconds);
-            float[] freqs = { 184f, 434f, 584f, 1375f, 1647f, 2294f, 4119f };
-            float[] gains = { 0.5f, 0.35f, 0.5f, 0.4f, 0.3f, 0.4f, 0.55f };
-            float[] rings = { 0.09f, 0.05f, 0.08f, 0.07f, 0.05f, 0.08f, 0.09f };
-            float low = 0f, band = 0f, strike = 0f;
+            float[] cracks = { 0f, 0.06f, 0.11f, 0.18f };
+            float[] grit = { 0.9f, 0.6f, 0.6f, 0.3f };
+            float[] weight = { 0.6f, 1f, 0.4f, 0.12f };
+            float[] freqs = { 204f, 259f, 368f, 461f, 750f, 1065f, 1867f, 3450f, 4513f };
+            float[] gains = { 0.4f, 0.35f, 0.35f, 0.55f, 0.3f, 0.3f, 0.2f, 0.22f, 0.12f };
+            for (int c = 0; c < cracks.Length; c++)
+            {
+                int start = (int)(cracks[c] * sr);
+                float lp = 0f;
+                for (int i = start; i < b.Length; i++)
+                {
+                    float t = (i - start) / (float)sr;
+                    float x = n.Range(-1f, 1f);
+                    lp += (x - lp) * 0.3f;
+                    float v = (x * Env(t, 0.0005f, 0.007f) + lp * Env(t, 0.0005f, 0.02f)) * grit[c];
+                    for (int k = 0; k < freqs.Length; k++)
+                    {
+                        // Each crack shifts the plate's tones a little, and high tones die sooner than low ones.
+                        float f = freqs[k] * (1f + 0.03f * c);
+                        float ring = 0.012f + 9f / (freqs[k] + 150f);
+                        v += (float)Math.Sin(TwoPi * f * t + k) * Env(t, 0.0005f, ring) * gains[k] * weight[c];
+                    }
+                    b[i] += v;
+                }
+            }
+            // The tearing between the cracks: many tiny clanks, too close together to tell apart.
+            for (int g = 0; g < 26; g++)
+            {
+                int start = (int)(n.Range(0.005f, 0.13f) * sr);
+                float f = 200f * (float)Math.Pow(2.0, n.Range(0f, 2.6f));
+                float gain = n.Range(0.15f, 0.4f);
+                for (int i = start; i < b.Length; i++)
+                {
+                    float t = (i - start) / (float)sr;
+                    b[i] += (float)Math.Sin(TwoPi * f * t) * Env(t, 0.0005f, 0.01f) * gain;
+                }
+            }
             for (int i = 0; i < b.Length; i++)
             {
                 float t = i / (float)sr;
-                float x = n.Range(-1f, 1f);
-                // Band of noise that swells up to the hit.
-                float w = TwoPi * 550f * pitch / sr;
-                band += w * (x - low - 0.7f * band);
-                low += w * band;
-                float v = band * 1.6f * (t < hit ? (t / hit) * (t / hit) : (float)Math.Exp(-(t - hit) / 0.02f));
-                if (t >= hit)
-                {
-                    float tt = t - hit;
-                    strike += (x - strike) * pitch;
-                    v += strike * Env(tt, 0.0005f, 0.008f) * 0.9f;
-                    for (int k = 0; k < freqs.Length; k++)
-                        v += (float)Math.Sin(TwoPi * freqs[k] * pitch * tt) * Env(tt, 0.0005f, rings[k]) * gains[k];
-                }
-                b[i] = v;
+                float boom = (float)Math.Sin(TwoPi * 42f * t) * 0.25f + (float)Math.Sin(TwoPi * 92f * t) * 0.35f;
+                b[i] += boom * Env(t, 0.06f, 0.08f);
             }
             FadeOut(b, sr, 0.06f);
-            Saturate(b, 2.5f);
-            Normalize(b, 0.65f);
+            Saturate(b, 3f);
+            Normalize(b, 0.75f);
             return b;
         }
 
