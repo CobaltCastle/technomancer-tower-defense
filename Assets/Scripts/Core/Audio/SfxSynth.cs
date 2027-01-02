@@ -4,7 +4,7 @@ namespace Technomancer.Core
 {
     /// <summary>
     /// Procedural sound-effect synthesiser. Every effect is generated from oscillators, noise and
-    /// envelopes. The tower upgrade is the exception in the game: a recording in Resources/Sounds replaces it.
+    /// envelopes. The few sounds for which <see cref="SoundInfo.IsRecorded"/> is true are recordings instead.
     /// </summary>
     public static class SfxSynth
     {
@@ -18,13 +18,10 @@ namespace Technomancer.Core
                 case SoundId.StandardDestroyed: return Shatter(sampleRate, new Rng(1006), 1f, 1f);
                 case SoundId.ScoutDestroyed: return GlassBreak(sampleRate, new Rng(1017));
                 case SoundId.TankDestroyed: return Shatter(sampleRate, new Rng(1018), 0.4f, 0.12f);
-                case SoundId.ArmoredDestroyed: return MetalHit(sampleRate, new Rng(1019));
                 case SoundId.TowerBuilt: return PowerUp(sampleRate);
-                case SoundId.TowerUpgraded: return Arpeggio(sampleRate, new[] { 0, 4, 7, 12, 16 }, 0.065f, 587.33f, 0.45f, true);
                 case SoundId.EnemyEscaped: return Alarm(sampleRate);
                 case SoundId.WaveStart: return Swell(sampleRate, new Rng(1010));
                 case SoundId.WaveComplete: return Arpeggio(sampleRate, new[] { 0, 3, 7, 10, 12 }, 0.09f, 440f, 0.4f, true);
-                case SoundId.GameOver: return PowerDown(sampleRate, new Rng(1011));
                 case SoundId.UiClick: return Blip(sampleRate, 1320f, 0.035f);
                 case SoundId.TowerSold: return Arpeggio(sampleRate, new[] { 12, 7, 0 }, 0.06f, 440f, 0.4f, false);
                 case SoundId.Invalid: return Buzz(sampleRate);
@@ -74,7 +71,7 @@ namespace Technomancer.Core
             for (int i = 0; i < count; i++) b[b.Length - 1 - i] *= i / (float)count;
         }
 
-        /// <summary>Length of every enemy death sound.</summary>
+        /// <summary>Length of the synthesized enemy death sounds.</summary>
         private const float DeathSeconds = 0.3f;
 
         /// <summary>
@@ -141,39 +138,6 @@ namespace Technomancer.Core
             return b;
         }
 
-        /// <summary>A short whoosh into a struck metal plate: a clank, a few clashing ringing tones and a low body.</summary>
-        private static float[] MetalHit(int sr, Rng n)
-        {
-            const float hit = 0.04f;
-            var b = Buffer(sr, DeathSeconds);
-            float[] freqs = { 184f, 434f, 584f, 1375f, 1647f, 2294f, 4119f };
-            float[] gains = { 0.5f, 0.35f, 0.5f, 0.4f, 0.3f, 0.4f, 0.55f };
-            float[] rings = { 0.09f, 0.05f, 0.08f, 0.07f, 0.05f, 0.08f, 0.09f };
-            float low = 0f, band = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                float x = n.Range(-1f, 1f);
-                // Band of noise around 550 Hz that swells up to the hit.
-                float w = TwoPi * 550f / sr;
-                band += w * (x - low - 0.7f * band);
-                low += w * band;
-                float v = band * 1.6f * (t < hit ? (t / hit) * (t / hit) : (float)Math.Exp(-(t - hit) / 0.02f));
-                if (t >= hit)
-                {
-                    float tt = t - hit;
-                    v += x * Env(tt, 0.0005f, 0.008f) * 0.9f;
-                    for (int k = 0; k < freqs.Length; k++)
-                        v += (float)Math.Sin(TwoPi * freqs[k] * tt) * Env(tt, 0.0005f, rings[k]) * gains[k];
-                }
-                b[i] = v;
-            }
-            FadeOut(b, sr, 0.06f);
-            Saturate(b, 2.5f);
-            Normalize(b, 0.8f);
-            return b;
-        }
-
         /// <summary>A machine coming online: a hum that spins up and brightens, then locks onto a steady bright tone.</summary>
         private static float[] PowerUp(int sr)
         {
@@ -203,38 +167,6 @@ namespace Technomancer.Core
             }
             FadeOut(b, sr, 0.1f);
             Normalize(b, 0.6f);
-            return b;
-        }
-
-        /// <summary>
-        /// A machine losing power: a steady hum of clashing low tones that winds down ever faster, then dies away.
-        /// </summary>
-        private static float[] PowerDown(int sr, Rng n)
-        {
-            const float length = 3f;
-            var b = Buffer(sr, length);
-            // Ratios to the lowest tone. The upper ones keep the hum audible on a phone's small speaker.
-            float[] ratios = { 1f, 1.95f, 2.45f, 3f, 5.8f };
-            float[] gains = { 0.9f, 0.4f, 0.6f, 0.4f, 0.2f };
-            var phases = new float[ratios.Length];
-            float lp = 0f, air = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                float k = t / length;
-                float drop = (float)Math.Pow(2.0, -2.3 * Math.Pow(k, 1.5)); // falls a little over two octaves
-                float v = 0f;
-                for (int h = 0; h < ratios.Length; h++)
-                {
-                    phases[h] += 120f * ratios[h] * drop / sr;
-                    v += (Saw(phases[h]) * 0.5f + (float)Math.Sin(phases[h] * TwoPi) * 0.5f) * gains[h];
-                }
-                lp += (v - lp) * (0.03f + 0.2f * drop);
-                air += (n.Range(-1f, 1f) - air) * 0.08f * drop;
-                float env = Math.Min(1f, t / 0.02f) * (k < 0.55f ? 1f : (float)Math.Cos((k - 0.55f) / 0.45f * Math.PI * 0.5));
-                b[i] = (lp + air * 0.4f) * env;
-            }
-            Normalize(b, 0.8f);
             return b;
         }
 

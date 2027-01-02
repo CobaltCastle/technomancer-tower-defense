@@ -7,14 +7,15 @@ namespace Technomancer.Tests
     public class AudioSynthTests
     {
         [Test]
-        public void EverySoundEffectRendersCleanAudio()
+        public void EverySynthesizedSoundEffectRendersCleanAudio()
         {
             for (int i = 0; i < SoundInfo.Count; i++)
             {
                 var id = (SoundId)i;
+                if (SoundInfo.IsRecorded(id)) continue;
                 float[] b = SfxSynth.Render(id, 22050);
                 Assert.Greater(b.Length, 200, id.ToString());
-                Assert.LessOrEqual(b.Length, 22050 * (id == SoundId.GameOver ? 3 : 2), id + " should be short");
+                Assert.LessOrEqual(b.Length, 22050 * 2, id + " should be short");
                 float peak = 0f;
                 foreach (var s in b)
                 {
@@ -26,31 +27,27 @@ namespace Technomancer.Tests
         }
 
         [Test]
-        public void EachEnemyTypeHasItsOwnDeathSoundOfTheSameLength()
+        public void SynthesizedDeathSoundsShareALengthAndDifferInPitch()
         {
             const int sr = 22050;
             float[] standard = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Standard), sr);
             float[] scout = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Scout), sr);
             float[] tank = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Tank), sr);
-            float[] armored = SfxSynth.Render(SoundInfo.ForEnemy(EnemyType.Armored), sr);
 
             Assert.AreEqual(SoundId.ArmoredDestroyed, SoundInfo.ForEnemy(EnemyType.Armored));
             Assert.AreEqual((int)(sr * 0.3f), standard.Length);
             Assert.AreEqual(standard.Length, scout.Length);
             Assert.AreEqual(standard.Length, tank.Length);
-            Assert.AreEqual(standard.Length, armored.Length);
 
             Assert.Greater(Crossings(scout, 0f, 1f), Crossings(standard, 0f, 1f), "the Scout's glass is higher pitched");
             Assert.Less(Crossings(tank, 0f, 1f), Crossings(standard, 0f, 1f) * 0.6, "the Tank is lower pitched");
         }
 
         [Test]
-        public void TowersPowerUpAndTheCorePowersDown()
+        public void PlacedTowersPowerUp()
         {
             float[] built = SfxSynth.Render(SoundId.TowerBuilt, 22050);
             Assert.Greater(Crossings(built, 0.45f, 0.6f), Crossings(built, 0f, 0.15f) * 2);
-            float[] lost = SfxSynth.Render(SoundId.GameOver, 22050);
-            Assert.Less(Crossings(lost, 0.8f, 0.95f), Crossings(lost, 0f, 0.15f) * 0.5);
         }
 
         /// <summary>Counts zero crossings in part of a sound, as a rough measure of its pitch.</summary>
