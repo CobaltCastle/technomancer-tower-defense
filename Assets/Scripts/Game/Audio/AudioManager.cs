@@ -130,7 +130,6 @@ namespace Technomancer.Game
             Unbind();
             _session = s;
             var ev = s.Events;
-            ev.TowerFired += OnTowerFired;
             ev.EnemyKilled += OnEnemyKilled;
             ev.EnemyEscaped += OnEnemyEscaped;
             ev.TowerBuilt += OnTowerBuilt;
@@ -138,7 +137,6 @@ namespace Technomancer.Game
             ev.TowerSold += OnTowerSold;
             ev.WaveStarted += OnWaveStarted;
             ev.WaveCompleted += OnWaveCompleted;
-            ev.ProjectileImpact += OnImpact;
             ev.RunEnded += OnRunEnded;
         }
 
@@ -146,7 +144,6 @@ namespace Technomancer.Game
         {
             if (_session == null) return;
             var ev = _session.Events;
-            ev.TowerFired -= OnTowerFired;
             ev.EnemyKilled -= OnEnemyKilled;
             ev.EnemyEscaped -= OnEnemyEscaped;
             ev.TowerBuilt -= OnTowerBuilt;
@@ -154,20 +151,21 @@ namespace Technomancer.Game
             ev.TowerSold -= OnTowerSold;
             ev.WaveStarted -= OnWaveStarted;
             ev.WaveCompleted -= OnWaveCompleted;
-            ev.ProjectileImpact -= OnImpact;
             ev.RunEnded -= OnRunEnded;
             _session = null;
         }
 
-        private void OnTowerFired(Tower t) => Play(SoundInfo.ForTower(t.Type));
-        private void OnEnemyKilled(Enemy e, Tower t) => Play(SoundId.EnemyDestroyed, e.Type == EnemyType.Tank ? 1f : 0.8f, 0.1f);
-        private void OnEnemyEscaped(Enemy e) => Play(SoundId.EnemyEscaped);
+        private void OnEnemyKilled(Enemy e, Tower t) => Play(SoundInfo.ForEnemy(e.Type), e.Type == EnemyType.Tank ? 1f : 0.8f, 0.1f);
+        private void OnEnemyEscaped(Enemy e)
+        {
+            // The escape that takes the last life ends the run, and only the power-down should be heard.
+            if (_session.Lives > 0) Play(SoundId.EnemyEscaped);
+        }
         private void OnTowerBuilt(Tower t) => Play(SoundId.TowerBuilt, 1f, 0f);
         private void OnTowerUpgraded(Tower t) => Play(SoundId.TowerUpgraded, 1f, 0f);
         private void OnTowerSold(Tower t, int refund) => Play(SoundId.TowerSold, 1f, 0f);
         private void OnWaveStarted(WavePlan p) => Play(SoundId.WaveStart, 1f, 0f);
         private void OnWaveCompleted(int w, int r) => Play(SoundId.WaveComplete, 1f, 0f);
-        private void OnImpact(Vec2 at, float radius, TowerType type) { if (radius > 0f) Play(SoundId.Explosion, 0.6f, 0.1f); }
         private void OnRunEnded() => Play(SoundId.GameOver, 1f, 0f);
     }
 }
