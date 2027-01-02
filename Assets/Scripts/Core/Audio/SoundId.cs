@@ -2,53 +2,50 @@ namespace Technomancer.Core
 {
     public enum SoundId
     {
-        Railgun = 0,
-        Autocannon = 1,
-        Burst = 2,
-        Thumper = 3,
-        Laser = 4,
-        Sniper = 5,
-        EnemyDestroyed = 6,
-        TowerBuilt = 7,
-        TowerUpgraded = 8,
-        EnemyEscaped = 9,
-        WaveStart = 10,
-        GameOver = 11,
-        UiClick = 12,
-        TowerSold = 13,
-        Invalid = 14,
-        Explosion = 15,
-        WaveComplete = 16,
+        StandardDestroyed = 0,
+        ScoutDestroyed = 1,
+        TankDestroyed = 2,
+        ArmoredDestroyed = 3,
+        TowerBuilt = 4,
+        TowerUpgraded = 5,
+        EnemyEscaped = 6,
+        WaveStart = 7,
+        GameOver = 8,
+        UiClick = 9,
+        TowerSold = 10,
+        Invalid = 11,
+        WaveComplete = 12,
     }
 
     public static class SoundInfo
     {
-        public const int Count = 17;
+        public const int Count = 13;
 
-        public static SoundId ForTower(TowerType t)
+        /// <summary>The sound an enemy makes when it is destroyed.</summary>
+        public static SoundId ForEnemy(EnemyType t)
         {
             switch (t)
             {
-                case TowerType.Railgun: return SoundId.Railgun;
-                case TowerType.Autocannon: return SoundId.Autocannon;
-                case TowerType.Burst: return SoundId.Burst;
-                case TowerType.Thumper: return SoundId.Thumper;
-                case TowerType.Laser: return SoundId.Laser;
-                default: return SoundId.Sniper;
+                case EnemyType.Scout: return SoundId.ScoutDestroyed;
+                case EnemyType.Tank: return SoundId.TankDestroyed;
+                case EnemyType.Armored: return SoundId.ArmoredDestroyed;
+                default: return SoundId.StandardDestroyed;
             }
         }
+
+        /// <summary>True for sounds played from a recording in Resources/Sounds, named after the id, instead of <see cref="SfxSynth"/>.</summary>
+        public static bool IsRecorded(SoundId id) =>
+            id == SoundId.TowerUpgraded || id == SoundId.GameOver;
 
         /// <summary>Minimum seconds between two plays of the same sound (prevents clutter).</summary>
         public static float MinInterval(SoundId id)
         {
             switch (id)
             {
-                case SoundId.Autocannon: return 0.07f;
-                case SoundId.EnemyDestroyed: return 0.05f;
-                case SoundId.Explosion: return 0.08f;
-                case SoundId.Burst: return 0.06f;
-                case SoundId.Sniper: return 0.06f;
-                case SoundId.Thumper: return 0.12f;
+                case SoundId.StandardDestroyed:
+                case SoundId.ScoutDestroyed:
+                case SoundId.TankDestroyed:
+                case SoundId.ArmoredDestroyed: return 0.05f;
                 case SoundId.UiClick: return 0.03f;
                 default: return 0.04f;
             }
@@ -59,9 +56,10 @@ namespace Technomancer.Core
         {
             switch (id)
             {
-                case SoundId.Autocannon: return 3;
-                case SoundId.EnemyDestroyed: return 4;
-                case SoundId.Explosion: return 3;
+                case SoundId.StandardDestroyed: return 4;
+                case SoundId.ScoutDestroyed:
+                case SoundId.TankDestroyed:
+                case SoundId.ArmoredDestroyed: return 3;
                 case SoundId.GameOver:
                 case SoundId.WaveStart:
                 case SoundId.WaveComplete: return 1;
@@ -73,11 +71,11 @@ namespace Technomancer.Core
         {
             switch (id)
             {
-                case SoundId.Autocannon: return 0.35f;
-                case SoundId.EnemyDestroyed: return 0.5f;
+                case SoundId.StandardDestroyed:
+                case SoundId.ScoutDestroyed:
+                case SoundId.TankDestroyed:
+                case SoundId.ArmoredDestroyed: return 0.5f;
                 case SoundId.UiClick: return 0.45f;
-                case SoundId.Laser: return 0.55f;
-                case SoundId.Thumper: return 0.7f;
                 default: return 0.75f;
             }
         }

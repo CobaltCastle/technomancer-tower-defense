@@ -177,7 +177,7 @@ The gameplay simulation is an engine-independent C# library (`Assets/Scripts/Cor
 plain .NET as well as inside Unity's Test Runner (EditMode).
 
 ```sh
-dotnet test Tests/Technomancer.Core.Tests          # 177 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
+dotnet test Tests/Technomancer.Core.Tests          # 179 NUnit tests (maps, combat, upgrades, waves, saves, flow, audio)
 dotnet build Tests/UnityCompileCheck               # compiles the Unity layer against Unity reference assemblies
 dotnet run --project tools/SimLab -- maps 2000     # generates and validates 2,000 procedural maps
 dotnet run --project tools/SimLab -- sim 6 mixed   # headless bot plays full runs for balance checks
@@ -271,4 +271,6 @@ and the Android version code must increase with each release. Changes are listed
 
 Code and art: [Personal Use, Non-Commercial License](LICENSE).
 Fonts: [Orbitron](Assets/Resources/Fonts/OFL-Orbitron.txt) and [Rajdhani](Assets/Resources/Fonts/OFL-Rajdhani.txt),
-both under the SIL Open Font License 1.1. All music and sound effects are synthesized at runtime by the game's own code.
+both under the SIL Open Font License 1.1. Music and sound effects are synthesized at runtime by the game's own code, except two
+recordings, trimmed and with their volume adjusted: the tower upgrade ("UI Sci-Fi Sound" by freesound_community) and the
+lost core ("Power Down" by freesound_community).

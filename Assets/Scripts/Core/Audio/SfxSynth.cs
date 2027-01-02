@@ -4,7 +4,7 @@ namespace Technomancer.Core
 {
     /// <summary>
     /// Procedural sound-effect synthesiser. Every effect is generated from oscillators, noise and
-    /// envelopes, so the game ships with no third-party audio assets.
+    /// envelopes. The few sounds for which <see cref="SoundInfo.IsRecorded"/> is true are recordings instead.
     /// </summary>
     public static class SfxSynth
     {
@@ -12,26 +12,20 @@ namespace Technomancer.Core
 
         public static float[] Render(SoundId id, int sampleRate)
         {
-            var noise = new Rng(1000 + (int)id);
             switch (id)
             {
-                case SoundId.Railgun: return Railgun(sampleRate, noise);
-                case SoundId.Autocannon: return Autocannon(sampleRate, noise);
-                case SoundId.Burst: return BurstShot(sampleRate, noise);
-                case SoundId.Thumper: return Thump(sampleRate, noise);
-                case SoundId.Laser: return LaserHum(sampleRate, noise);
-                case SoundId.Sniper: return SniperCrack(sampleRate, noise);
-                case SoundId.EnemyDestroyed: return Shatter(sampleRate, noise);
-                case SoundId.TowerBuilt: return Arpeggio(sampleRate, new[] { 0, 7, 12 }, 0.075f, 523.25f, 0.5f, false);
-                case SoundId.TowerUpgraded: return Arpeggio(sampleRate, new[] { 0, 4, 7, 12, 16 }, 0.065f, 587.33f, 0.45f, true);
+                // The noise seeds are part of each sound: another seed changes how it sounds.
+                case SoundId.StandardDestroyed: return Shatter(sampleRate, new Rng(1006), 1f, 1f);
+                case SoundId.ScoutDestroyed: return GlassBreak(sampleRate, new Rng(1017));
+                case SoundId.TankDestroyed: return Shatter(sampleRate, new Rng(1018), 0.4f, 0.12f);
+                case SoundId.ArmoredDestroyed: return MetalCrack(sampleRate, new Rng(1020));
+                case SoundId.TowerBuilt: return PowerUp(sampleRate);
                 case SoundId.EnemyEscaped: return Alarm(sampleRate);
-                case SoundId.WaveStart: return Swell(sampleRate, noise);
+                case SoundId.WaveStart: return Swell(sampleRate, new Rng(1010));
                 case SoundId.WaveComplete: return Arpeggio(sampleRate, new[] { 0, 3, 7, 10, 12 }, 0.09f, 440f, 0.4f, true);
-                case SoundId.GameOver: return GameOverTheme(sampleRate);
                 case SoundId.UiClick: return Blip(sampleRate, 1320f, 0.035f);
                 case SoundId.TowerSold: return Arpeggio(sampleRate, new[] { 12, 7, 0 }, 0.06f, 440f, 0.4f, false);
                 case SoundId.Invalid: return Buzz(sampleRate);
-                case SoundId.Explosion: return Explosion(sampleRate, noise);
                 default: return new float[1];
             }
         }
@@ -64,112 +58,33 @@ namespace Technomancer.Core
             }
         }
 
-        private static float[] Railgun(int sr, Rng n)
+        /// <summary>Rounds off the sharpest peaks, so a sound with a hard attack is as loud as the others.</summary>
+        private static void Saturate(float[] b, float drive)
         {
-            var b = Buffer(sr, 0.45f);
-            float phase = 0f, lp = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                float f = 2400f * (float)Math.Exp(-t * 9f) + 140f;
-                phase += f / sr;
-                lp += (n.Range(-1f, 1f) - lp) * 0.25f;
-                float zap = (Saw(phase) * 0.6f + (float)Math.Sin(phase * TwoPi * 0.5f) * 0.4f) * Env(t, 0.002f, 0.12f);
-                float crack = lp * Env(t, 0.001f, 0.03f) * 1.4f;
-                b[i] = zap + crack;
-            }
-            Normalize(b, 0.9f);
-            return b;
+            Normalize(b, drive);
+            for (int i = 0; i < b.Length; i++) b[i] = (float)Math.Tanh(b[i]);
         }
 
-        private static float[] Autocannon(int sr, Rng n)
+        /// <summary>Fades the end of a sound that would otherwise still be ringing when it stops.</summary>
+        private static void FadeOut(float[] b, int sr, float seconds)
         {
-            var b = Buffer(sr, 0.07f);
-            float phase = 0f, hp = 0f, prev = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                phase += (520f - t * 3000f) / sr;
-                float x = n.Range(-1f, 1f);
-                hp = 0.7f * (hp + x - prev);
-                prev = x;
-                b[i] = (hp * 0.8f + Square(phase, 0.3f) * 0.35f) * Env(t, 0.001f, 0.018f);
-            }
-            Normalize(b, 0.8f);
-            return b;
+            int count = Math.Min(b.Length, (int)(sr * seconds));
+            for (int i = 0; i < count; i++) b[b.Length - 1 - i] *= i / (float)count;
         }
 
-        private static float[] BurstShot(int sr, Rng n)
-        {
-            var b = Buffer(sr, 0.18f);
-            float phase = 0f, lp = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                phase += (330f * (float)Math.Exp(-t * 14f) + 90f) / sr;
-                lp += (n.Range(-1f, 1f) - lp) * 0.15f;
-                b[i] = ((float)Math.Sin(phase * TwoPi) * 0.8f + Square(phase * 2f) * 0.15f) * Env(t, 0.002f, 0.06f) + lp * Env(t, 0.001f, 0.025f);
-            }
-            Normalize(b, 0.85f);
-            return b;
-        }
+        /// <summary>Length of every enemy death sound.</summary>
+        private const float DeathSeconds = 0.3f;
 
-        private static float[] Thump(int sr, Rng n)
+        /// <summary>
+        /// Three falling chimes over a burst of noise. <paramref name="pitch"/> scales the chimes, and
+        /// <paramref name="noiseTone"/> darkens the noise (1 leaves it white).
+        /// </summary>
+        private static float[] Shatter(int sr, Rng n, float pitch, float noiseTone)
         {
-            var b = Buffer(sr, 0.38f);
-            float phase = 0f, lp = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                phase += (150f * (float)Math.Exp(-t * 18f) + 42f) / sr;
-                lp += (n.Range(-1f, 1f) - lp) * 0.05f;
-                b[i] = (float)Math.Sin(phase * TwoPi) * Env(t, 0.003f, 0.12f) + lp * 1.2f * Env(t, 0.002f, 0.05f);
-            }
-            Normalize(b, 0.95f);
-            return b;
-        }
-
-        private static float[] LaserHum(int sr, Rng n)
-        {
-            var b = Buffer(sr, 0.7f);
-            float p1 = 0f, p2 = 0f, lp = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                float vib = 1f + 0.01f * (float)Math.Sin(t * TwoPi * 22f);
-                float f = (660f + 220f * (float)Math.Exp(-t * 6f)) * vib;
-                p1 += f / sr;
-                p2 += f * 1.503f / sr;
-                float raw = Saw(p1) * 0.6f + Square(p2, 0.25f) * 0.25f;
-                lp += (raw - lp) * 0.35f;
-                float env = t < 0.04f ? t / 0.04f : (t > 0.45f ? Math.Max(0f, 1f - (t - 0.45f) / 0.25f) : 1f);
-                b[i] = lp * env;
-            }
-            Normalize(b, 0.6f);
-            return b;
-        }
-
-        private static float[] SniperCrack(int sr, Rng n)
-        {
-            var b = Buffer(sr, 0.25f);
-            float phase = 0f, hp = 0f, prev = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                phase += (1600f * (float)Math.Exp(-t * 25f) + 260f) / sr;
-                float x = n.Range(-1f, 1f);
-                hp = 0.85f * (hp + x - prev);
-                prev = x;
-                b[i] = hp * Env(t, 0.0005f, 0.02f) * 1.3f + (float)Math.Sin(phase * TwoPi) * Env(t, 0.001f, 0.07f) * 0.7f;
-            }
-            Normalize(b, 0.85f);
-            return b;
-        }
-
-        private static float[] Shatter(int sr, Rng n)
-        {
-            var b = Buffer(sr, 0.3f);
-            float[] freqs = { 1760f, 1320f, 990f };
+            var b = Buffer(sr, DeathSeconds);
+            float[] freqs = { 1760f * pitch, 1320f * pitch, 990f * pitch };
+            float lp = 0f;
+            float noiseGain = 0.5f / (float)Math.Sqrt(noiseTone);
             for (int i = 0; i < b.Length; i++)
             {
                 float t = i / (float)sr;
@@ -181,25 +96,134 @@ namespace Technomancer.Core
                     float tt = t - start;
                     v += (float)Math.Sin(TwoPi * freqs[k] * tt) * Env(tt, 0.001f, 0.05f) * 0.5f;
                 }
-                v += n.Range(-1f, 1f) * Env(t, 0.001f, 0.035f) * 0.5f;
+                lp += (n.Range(-1f, 1f) - lp) * noiseTone;
+                v += lp * Env(t, 0.001f, 0.035f) * noiseGain;
                 b[i] = v;
             }
             Normalize(b, 0.7f);
             return b;
         }
 
-        private static float[] Explosion(int sr, Rng n)
+        /// <summary>A sharp crack, then a scatter of small high shards that ring out of tune with each other.</summary>
+        private static float[] GlassBreak(int sr, Rng n)
         {
-            var b = Buffer(sr, 0.35f);
-            float lp = 0f, phase = 0f;
+            var b = Buffer(sr, DeathSeconds);
+            float hp = 0f, prev = 0f;
             for (int i = 0; i < b.Length; i++)
             {
                 float t = i / (float)sr;
-                lp += (n.Range(-1f, 1f) - lp) * (0.3f * (float)Math.Exp(-t * 6f) + 0.03f);
-                phase += (120f * (float)Math.Exp(-t * 10f) + 50f) / sr;
-                b[i] = lp * 2f * Env(t, 0.002f, 0.1f) + (float)Math.Sin(phase * TwoPi) * Env(t, 0.002f, 0.08f) * 0.6f;
+                float x = n.Range(-1f, 1f);
+                hp = 0.6f * (hp + x - prev);
+                prev = x;
+                b[i] = hp * (Env(t, 0.0005f, 0.012f) * 1.2f + Env(t, 0.002f, 0.06f) * 0.2f);
             }
+            const int shards = 22;
+            for (int k = 0; k < shards; k++)
+            {
+                // The first few ring at the moment of the break. The rest fall after it, ever more quietly.
+                float at = k < 5 ? k * 0.002f : n.Range(0.015f, 0.2f);
+                float f = n.Range(2600f, 7800f);
+                float ring = n.Range(0.012f, 0.04f);
+                float gain = n.Range(0.2f, 0.45f) * (float)Math.Exp(-at * 6f);
+                int start = (int)(at * sr);
+                for (int i = start; i < b.Length; i++)
+                {
+                    float t = (i - start) / (float)sr;
+                    float tone = (float)Math.Sin(TwoPi * f * t) + 0.4f * (float)Math.Sin(TwoPi * f * 1.37f * t);
+                    b[i] += tone * Env(t, 0.0005f, ring) * gain;
+                }
+            }
+            FadeOut(b, sr, 0.05f);
+            Saturate(b, 2.5f);
             Normalize(b, 0.8f);
+            return b;
+        }
+
+        /// <summary>
+        /// Heavy metal cracking apart: four cracks, the second the heaviest, each a burst of grit that sets the
+        /// plate ringing, with a tearing groan between them and a deep boom underneath.
+        /// </summary>
+        private static float[] MetalCrack(int sr, Rng n)
+        {
+            var b = Buffer(sr, DeathSeconds);
+            float[] cracks = { 0f, 0.06f, 0.11f, 0.18f };
+            float[] grit = { 0.9f, 0.6f, 0.6f, 0.3f };
+            float[] weight = { 0.6f, 1f, 0.4f, 0.12f };
+            float[] freqs = { 204f, 259f, 368f, 461f, 750f, 1065f, 1867f, 3450f, 4513f };
+            float[] gains = { 0.4f, 0.35f, 0.35f, 0.55f, 0.3f, 0.3f, 0.2f, 0.22f, 0.12f };
+            for (int c = 0; c < cracks.Length; c++)
+            {
+                int start = (int)(cracks[c] * sr);
+                float lp = 0f;
+                for (int i = start; i < b.Length; i++)
+                {
+                    float t = (i - start) / (float)sr;
+                    float x = n.Range(-1f, 1f);
+                    lp += (x - lp) * 0.3f;
+                    float v = (x * Env(t, 0.0005f, 0.007f) + lp * Env(t, 0.0005f, 0.02f)) * grit[c];
+                    for (int k = 0; k < freqs.Length; k++)
+                    {
+                        // Each crack shifts the plate's tones a little, and high tones die sooner than low ones.
+                        float f = freqs[k] * (1f + 0.03f * c);
+                        float ring = 0.012f + 9f / (freqs[k] + 150f);
+                        v += (float)Math.Sin(TwoPi * f * t + k) * Env(t, 0.0005f, ring) * gains[k] * weight[c];
+                    }
+                    b[i] += v;
+                }
+            }
+            // The tearing between the cracks: many tiny clanks, too close together to tell apart.
+            for (int g = 0; g < 26; g++)
+            {
+                int start = (int)(n.Range(0.005f, 0.13f) * sr);
+                float f = 200f * (float)Math.Pow(2.0, n.Range(0f, 2.6f));
+                float gain = n.Range(0.15f, 0.4f);
+                for (int i = start; i < b.Length; i++)
+                {
+                    float t = (i - start) / (float)sr;
+                    b[i] += (float)Math.Sin(TwoPi * f * t) * Env(t, 0.0005f, 0.01f) * gain;
+                }
+            }
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = i / (float)sr;
+                float boom = (float)Math.Sin(TwoPi * 42f * t) * 0.25f + (float)Math.Sin(TwoPi * 92f * t) * 0.35f;
+                b[i] += boom * Env(t, 0.06f, 0.08f);
+            }
+            FadeOut(b, sr, 0.06f);
+            Saturate(b, 3f);
+            Normalize(b, 0.75f);
+            return b;
+        }
+
+        /// <summary>A machine coming online: a hum that spins up and brightens, then locks onto a steady bright tone.</summary>
+        private static float[] PowerUp(int sr)
+        {
+            const float length = 0.9f, rise = 0.55f;
+            var b = Buffer(sr, length);
+            float p1 = 0f, p2 = 0f, chime = 0f, lp = 0f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = i / (float)sr;
+                float k = Math.Min(1f, t / rise);
+                float eased = k * k * (3f - 2f * k);
+                float f = 110f * (float)Math.Pow(2.0, 2.0 * eased); // 110 Hz up two octaves to 440 Hz
+                p1 += f / sr;
+                p2 += f * 1.498f / sr;
+                float raw = Saw(p1) * 0.5f + Saw(p2) * 0.3f + Tri(p1 * 0.5f) * 0.3f;
+                lp += (raw - lp) * (0.06f + 0.34f * eased);
+                float throb = 1f - 0.3f * (1f - eased) * (0.5f + 0.5f * (float)Math.Sin(TwoPi * 18f * t));
+                float env = Math.Min(1f, t / 0.04f) * (0.45f + 0.55f * eased);
+                if (t > rise) env *= (float)Math.Exp(-(t - rise) / 0.13f);
+                float v = lp * throb * env;
+                if (t > rise)
+                {
+                    chime += 880f / sr;
+                    v += ((float)Math.Sin(chime * TwoPi) + 0.5f * (float)Math.Sin(chime * 1.5f * TwoPi)) * Env(t - rise, 0.006f, 0.11f) * 0.3f;
+                }
+                b[i] = v;
+            }
+            FadeOut(b, sr, 0.1f);
+            Normalize(b, 0.6f);
             return b;
         }
 
@@ -265,33 +289,6 @@ namespace Technomancer.Core
                 b[i] = lp * env;
             }
             Normalize(b, 0.6f);
-            return b;
-        }
-
-        private static float[] GameOverTheme(int sr)
-        {
-            var b = Buffer(sr, 1.8f);
-            float[] notes = { 440f, 349.23f, 293.66f, 220f };
-            for (int k = 0; k < notes.Length; k++)
-            {
-                int start = (int)(k * 0.22f * sr);
-                float phase = 0f, lp = 0f;
-                for (int i = start; i < b.Length; i++)
-                {
-                    float t = (i - start) / (float)sr;
-                    phase += notes[k] / sr;
-                    lp += (Saw(phase) - lp) * 0.12f;
-                    b[i] += lp * Env(t, 0.01f, k == notes.Length - 1 ? 0.6f : 0.25f) * 0.5f;
-                }
-            }
-            float dp = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / (float)sr;
-                dp += 55f / sr;
-                b[i] += (float)Math.Sin(dp * TwoPi) * 0.35f * Math.Min(1f, t / 0.3f) * Math.Max(0f, 1f - t / 1.8f);
-            }
-            Normalize(b, 0.7f);
             return b;
         }
 
