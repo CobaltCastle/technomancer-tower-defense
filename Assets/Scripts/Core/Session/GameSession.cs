@@ -397,6 +397,14 @@ namespace Technomancer.Core
 
         private float MuzzleDistance => Config.map.towerRadius * 0.8f;
 
+        /// <summary>How far a shot flies to a target at the aim point. Paced shots are timed to the moment they touch its edge.</summary>
+        private float FlightDistance(Tower t, TowerStats s, Vec2 aimPoint)
+        {
+            float d = Vec2.Distance(t.Position, aimPoint) - MuzzleDistance;
+            if (s.pacedShots && t.Target != null) d -= t.Target.Radius + s.projectileRadius;
+            return Math.Max(0f, d);
+        }
+
         private Vec2 PredictPosition(Enemy e, float seconds)
         {
             return Map.Road.Sample(e.Distance + e.CurrentSpeed * seconds);
@@ -419,8 +427,8 @@ namespace Technomancer.Core
                 aimPoint = t.Target.Position;
                 for (int k = 0; k < 3; k++)
                 {
-                    float flight = Math.Max(0f, Vec2.Distance(t.Position, aimPoint) - MuzzleDistance);
-                    aimPoint = PredictPosition(t.Target, flight / Math.Max(1f, s.projectileSpeed));
+                    float flight = FlightDistance(t, s, aimPoint);
+                    aimPoint = PredictPosition(t.Target, flight / Math.Max(1f, s.ShotSpeed(flight)));
                 }
                 aimed = AimAt(t, s, aimPoint, dt);
             }
@@ -460,13 +468,14 @@ namespace Technomancer.Core
                 t.LaunchSide = -t.LaunchSide;
             }
             p.Position = t.Position + dir * MuzzleDistance;
-            p.Velocity = dir * s.projectileSpeed;
+            float speed = s.ShotSpeed(FlightDistance(t, s, aimPoint));
+            p.Velocity = dir * speed;
             p.Radius = s.projectileRadius;
             p.AoeRadius = s.aoeRadius;
             p.SplashDamage = s.splashDamage;
             p.PierceRemaining = s.pierce;
             p.PierceFalloff = s.pierceFalloff;
-            p.Lifetime = (s.range * 1.3f + 0.6f) / Math.Max(0.1f, s.projectileSpeed);
+            p.Lifetime = (s.range * 1.3f + 0.6f) / Math.Max(0.1f, speed);
             if (p.IsHoming) p.Lifetime += s.launchTime + HomingExtraLifetime;
             p.IsAlive = true;
             p.HitCount = 0;

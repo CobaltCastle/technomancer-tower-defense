@@ -108,6 +108,31 @@ namespace Technomancer.Tests
             Assert.AreEqual(4f, rate, 0.05f);
         }
 
+        [TestCase(1, Specialization.None, 4f)]
+        [TestCase(2, Specialization.None, 4f)]
+        [TestCase(3, Specialization.PathA, 5f)]
+        [TestCase(3, Specialization.PathB, 4f)]
+        public void AutocannonBulletsTakeOneShotIntervalToReachTheirTarget(int level, Specialization path, float shotsPerSecond)
+        {
+            var s = Setup(TowerType.Autocannon, out var t, out float d);
+            TestUtil.UpgradeTo(s, t, level, path);
+            while (Vec2.Distance(s.Map.Road.Sample(d), t.Position) < 1.5f) d += 0.05f;
+            s.DebugSpawn(EnemyType.Standard, d).Health = 1e6f;
+            var launches = new List<float>();
+            var impacts = new List<float>();
+            int mostInFlight = 0;
+            s.Events.ProjectileSpawned += _ => launches.Add(s.SimTime);
+            s.Events.ProjectileImpact += (at, radius, type) => impacts.Add(s.SimTime);
+            for (int i = 0; i < 180; i++)
+            {
+                TestUtil.Run(s, 1f / 60f);
+                mostInFlight = System.Math.Max(mostInFlight, s.Projectiles.Count);
+            }
+            Assert.Greater(impacts.Count, 2f * shotsPerSecond);
+            for (int i = 0; i < impacts.Count; i++) Assert.AreEqual(1f / shotsPerSecond, impacts[i] - launches[i], 0.035f);
+            Assert.LessOrEqual(mostInFlight, 2, "the next bullet leaves as the last one lands");
+        }
+
         [TestCase(TowerType.Autocannon, true)]
         [TestCase(TowerType.Burst, false)]
         [TestCase(TowerType.Laser, true)]
