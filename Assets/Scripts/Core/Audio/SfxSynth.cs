@@ -4,7 +4,7 @@ namespace Technomancer.Core
 {
     /// <summary>
     /// Procedural sound-effect synthesiser. Every effect is generated from oscillators, noise and
-    /// envelopes, so the game ships with no third-party audio assets.
+    /// envelopes. The tower upgrade is the exception in the game: a recording in Resources/Sounds replaces it.
     /// </summary>
     public static class SfxSynth
     {

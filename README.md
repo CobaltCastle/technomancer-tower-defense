@@ -271,4 +271,5 @@ and the Android version code must increase with each release. Changes are listed
 
 Code and art: [Personal Use, Non-Commercial License](LICENSE).
 Fonts: [Orbitron](Assets/Resources/Fonts/OFL-Orbitron.txt) and [Rajdhani](Assets/Resources/Fonts/OFL-Rajdhani.txt),
-both under the SIL Open Font License 1.1. All music and sound effects are synthesized at runtime by the game's own code.
+both under the SIL Open Font License 1.1. Music and sound effects are synthesized at runtime by the game's own code, except the
+tower upgrade sound, which is a trimmed and amplified copy of "UI Sci-Fi Sound" by freesound_community.

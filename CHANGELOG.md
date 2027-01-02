@@ -21,7 +21,7 @@ First complete version.
 - Five targeting priorities, a 70% sell refund, and stat previews before every upgrade
 - Endless budget-based waves with debut waves for Tanks (wave 4) and Armored (wave 8), plus early-start bonuses
 - Scoring, local top 10 with map seeds, and lifetime statistics including per-tower usage
-- Procedurally synthesized synthwave soundtrack and sound effects, with separate music and SFX volume and mute
+- Procedurally synthesized synthwave soundtrack and sound effects (the tower upgrade is a recording), with separate music and SFX volume and mute
 - A different sound for each enemy type destroyed (a chime, breaking glass, a deep chime and struck metal), towers that
   power up when placed, and a core that powers down when the run is lost
 - App icon: a constellation tower on a rune-ringed summoning circle (vector source in docs/app-icon.svg),

@@ -5,7 +5,8 @@ namespace Technomancer.Game
 {
     /// <summary>
     /// Music and sound effects. Music is synthesised in real time by <see cref="MusicSynth"/>
-    /// through a streaming AudioClip; effects are pre-rendered by <see cref="SfxSynth"/> at startup.
+    /// through a streaming AudioClip; effects are pre-rendered by <see cref="SfxSynth"/> at startup, unless
+    /// Resources/Sounds holds a recording named after the <see cref="SoundId"/>, which is played instead.
     /// A small voice pool with per-sound throttling keeps large battles from becoming noisy.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour
@@ -39,6 +40,12 @@ namespace Technomancer.Game
             _clips = new AudioClip[SoundInfo.Count];
             for (int i = 0; i < SoundInfo.Count; i++)
             {
+                var recording = Resources.Load<AudioClip>("Sounds/" + (SoundId)i);
+                if (recording != null)
+                {
+                    _clips[i] = recording;
+                    continue;
+                }
                 float[] data = SfxSynth.Render((SoundId)i, SfxSampleRate);
                 var c = AudioClip.Create(((SoundId)i).ToString(), data.Length, 1, SfxSampleRate, false);
                 c.SetData(data, 0);
